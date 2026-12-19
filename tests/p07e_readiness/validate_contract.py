@@ -59,7 +59,7 @@ def validate():
             errors.append(f"corpus binding cardinality mismatch: {case.get('case_id')}")
         if case.get("expected_corpus_ids_sha256") != corpus_digest:
             errors.append(f"corpus binding checksum mismatch: {case.get('case_id')}")
-        if any(not re.fullmatch(r"(ent-\\d{6}|rev-\\d{6}|rel-\\d{7}|doc-\\d{6}|actor-\\d{5})", x) for x in corpus_ids):
+        if any(not re.fullmatch(r"(ent-[0-9]{6}|rev-[0-9]{6}|rel-[0-9]{7}|doc-[0-9]{6}|actor-[0-9]{5})", x) for x in corpus_ids):
             errors.append(f"invalid stable corpus ID namespace: {case.get('case_id')}")
 
     sample = manifest.get("sample_fixture", {})
