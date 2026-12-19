@@ -1,0 +1,95 @@
+name: HLA WS-C ARM64 Python import and libpq smoke check
+
+on:
+  push:
+    branches:
+      - stage-03/p07-wsc-wse-contracts-v1
+    paths:
+      - "uv.lock"
+      - "pyproject.toml"
+      - ".python-version"
+      - ".github/workflows/p07-wsc-arm64-python-import-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hla-wsc-arm64-python-import-smoke
+  cancel-in-progress: false
+
+jobs:
+  import-smoke:
+    name: Import clients and inspect libpq (linux/arm64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Checkout WS-C branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up exact Python runtime
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13.18"
+          architecture: arm64
+
+      - name: Install pinned uv resolver
+        run: python -m pip install --disable-pip-version-check "uv==0.10.0"
+
+      - name: Install locked dependencies without source builds
+        run: uv sync --locked --no-install-project --no-build
+
+      - name: Verify libpq and import all clients without connecting
+        run: |
+          set -euo pipefail
+          echo "## System libpq"
+          if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists libpq; then
+            echo "pkg-config libpq version: $(pkg-config --modversion libpq)"
+            echo "pkg-config libpq library dirs: $(pkg-config --libs-only-L libpq)"
+          else
+            echo "pkg-config has no libpq metadata"
+          fi
+          if command -v ldconfig >/dev/null 2>&1; then
+            ldconfig -p | grep -E 'libpq\.so' || true
+          fi
+          .venv/bin/python - <<'PY'
+          import ctypes.util
+          import importlib.metadata as metadata
+          import platform
+          import sys
+
+          assert sys.version_info[:3] == (3, 13, 18), sys.version
+          assert platform.machine().lower() in {"aarch64", "arm64"}, platform.machine()
+
+          import psycopg
+          import psycopg.pq
+          import psycopg_pool
+          from opensearchpy import OpenSearch
+
+          libpq = ctypes.util.find_library("pq")
+          assert libpq, "libpq shared library not discoverable by ctypes.util.find_library"
+          pq_version = psycopg.pq.version()
+          assert pq_version > 0, f"Invalid libpq version: {pq_version}"
+
+          expected = {
+              "psycopg": "3.3.10",
+              "psycopg-pool": "3.3.4",
+              "opensearch-py": "3.2.0",
+          }
+          for package, version in expected.items():
+              actual = metadata.version(package)
+              assert actual == version, f"{package}: expected {version}, got {actual}"
+
+          assert callable(OpenSearch), "OpenSearch client import failed"
+          print(f"Python: {sys.version.split()[0]}")
+          print(f"Architecture: {platform.machine()}")
+          print(f"libpq shared library: {libpq}")
+          print(f"libpq runtime version: {pq_version}")
+          print(f"psycopg: {metadata.version('psycopg')}")
+          print(f"psycopg_pool: {metadata.version('psycopg-pool')}")
+          print(f"opensearch-py: {metadata.version('opensearch-py')}")
+          print("Imports: psycopg, psycopg.pq, psycopg_pool, opensearchpy — SUCCESS")
+          print("Network/database/search connections: NOT ATTEMPTED")
+          PY
