@@ -359,7 +359,7 @@ function renderChapterPage(state) {
         ${isFirstChapter ? `
           <div class="chapter-article-list">
             ${chapterArticles.map((article, index) => {
-              const isReadable = ['01-01', '01-02'].includes(article.id);
+              const isReadable = ['01-01', '01-02', '01-03'].includes(article.id);
               return `
                 <button class="chapter-article-row${isReadable ? '' : ' is-unavailable'}" data-article="${article.id}" type="button" ${isReadable ? '' : 'disabled aria-disabled="true"'}>
                   <span class="chapter-article-number">${String(index + 1).padStart(2, '0')}</span>
