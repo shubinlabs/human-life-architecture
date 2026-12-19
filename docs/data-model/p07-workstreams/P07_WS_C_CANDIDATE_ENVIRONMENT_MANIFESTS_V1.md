@@ -230,3 +230,23 @@ PostgreSQL's platform was verified from the owner's Docker Buildx manifest inspe
 Still OWNER REQUIRED: PostgreSQL extensions and versions; OpenSearch plugins and versions; runtime, driver and client versions; remaining physical topology and runner details; numeric CPU, memory, storage, network, duration and spend ceilings; and unresolved WS-E retention/evidence decisions. R-10 remains OPEN because complete source/runtime/configuration/topology pins are not yet present. R-16 remains PARTIAL; R-17 remains OPEN. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
 
 No final candidate architecture is selected. No provisioning, candidate loading, engine-backed validation or campaign start is authorized.
+
+
+## WS-C owner decision — runtime, drivers and extension/plugin scope — 2026-12-20
+
+The owner explicitly approved the following exact profile for **disposable synthetic validation only**:
+
+| Layer | Approved pin / policy | Scope |
+|---|---|---|
+| Runtime | Python `3.13.18` | Shared application/adapter runtime for PG-FTS, OS-AUTH and HYBRID |
+| PostgreSQL driver | `psycopg==3.3.10` | PostgreSQL client adapter |
+| PostgreSQL pool | `psycopg_pool==3.3.4` | PostgreSQL client-side pooling |
+| OpenSearch client | `opensearch-py==3.2.0` | OpenSearch client adapter |
+| PostgreSQL extensions | No additional extensions | Use PostgreSQL 17 built-in capabilities only; no `pg_trgm` or other extension is approved |
+| OpenSearch plugins | No additional plugins | Use the selected OpenSearch 2.19.1 distribution as pinned; no separately added plugin is approved |
+
+These are owner-approved version pins/policies, not evidence that dependency installation, ARM64 wheel availability, lockfile generation, runtime compatibility tests or engine-backed validation have been executed. Those checks remain pending and must be completed as documentary or otherwise separately authorized synthetic-validation preparation. Any transitive dependencies must be resolved into a reproducible lock artifact before a future run; this decision does not approve unlisted direct dependency versions.
+
+This profile applies only to the disposable synthetic-validation candidate environments. It does not authorize pulling images, provisioning or creating containers, installing/running engines, loading candidates, running engine-backed tests, benchmark execution or campaign start. No production runtime, dependency, extension or plugin choice is made by this decision.
+
+The previously approved image pins remain unchanged. Still OWNER REQUIRED: physical runner/topology details; numeric CPU, memory, storage, network, wall-clock and spend ceilings; any additional direct dependencies beyond the exact pins above; and unresolved WS-E retention/replay/backup and evidence-custody decisions. R-10 remains OPEN pending complete source/runtime/configuration/topology evidence; R-16 remains PARTIAL; R-17 remains OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No final candidate architecture is selected.
