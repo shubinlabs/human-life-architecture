@@ -116,7 +116,7 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-16 | P07-A candidate-comparable execution environment | Existing CI evidence identifies Ubuntu-hosted runners and Python 3.13.x for synthetic checks only; candidate runtime versions, topology, storage, network and cache environment are not pinned | PARTIAL |
 | R-17 | Resource/cost envelope and stop limits | No approved CPU, memory, storage, network, duration or spend ceilings | OPEN |
 | R-18 | Evidence storage, integrity, access and retention | GitHub Actions artifacts are available, but existing workflows use finite 14/30-day retention; no approved durable campaign evidence location/retention policy is recorded | OPEN |
-| R-19 | P07-E disposable harness and known-answer self-test | Existing generator and bounded ACL oracle are not the integrated three-candidate harness; P07-E known-answer suite has not been implemented or validated | OPEN |
+| R-19 | P07-E disposable harness and known-answer self-test | Seven-case synthetic contract smoke suite passed in run 50527039426 on head 7f9c78b108331208b4df7baf6508d2e93a5e271d; this is not the full P07-E harness or Q01–Q18/candidate suite | OPEN |
 | R-20 | Revision-007 freeze and protected boundaries reconfirmed | Profile explicitly forbids changing revision-007; this manifest preserves no-run/no-production/no-merge boundaries | PASS |
 
 **Readiness result:** 5 PASS, 4 PARTIAL, 8 OPEN, 3 NOT EVALUABLE. R-03 remains PASS. Owner-approved NOT EVALUABLE dispositions apply only to R-12 (`W_public`), R-13 (relevance) and R-15 (numeric operational targets); they are not PASS and do not waive security, correctness, recovery-contract or evidence requirements. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
@@ -208,3 +208,8 @@ The remaining 15 readiness items are consolidated in [P07-E Readiness Closure Bu
 ## Owner approval and workstream disposition — 2026-12-19
 
 OD-01–OD-08 were explicitly approved by the owner (“Утверждаю”). The approval record is [P07-E-OD-WSC v1.0.0](./P07_E_OD_APPROVAL_AND_WORKSTREAM_CLOSURE_RECORD_v1.0.0.md). R-12, R-13 and R-15 are now recorded as owner-approved NOT EVALUABLE dispositions, not PASS. WS-A–WS-F status and remaining evidence are detailed in that record. Campaign execution remains unauthorized.
+
+
+### R-19 evidence note — synthetic smoke test
+
+GitHub Actions run [50527039426](https://github.com/shubinlabs/human-life-architecture/actions/runs/50527039426) completed SUCCESS on the exact self-test workflow head. It validates only synthetic metadata/contract invariants. R-19 remains OPEN until the full disposable harness, known-answer catalogue, ACL/zero-leak and recovery evidence are implemented and validated. The run does not authorize or represent an engine-backed campaign.
