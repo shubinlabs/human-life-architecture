@@ -1,6 +1,7 @@
 """Validate the bounded P07-E synthetic fixture contract; no engine access."""
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -49,6 +50,17 @@ def validate():
             errors.append(f"known-answer ID checksum mismatch: {case.get('case_id')}")
         if case.get("case_checksum_sha256") != case_digest:
             errors.append(f"known-answer case checksum mismatch: {case.get('case_id')}")
+
+        corpus_ids = case.get("expected_corpus_ids", [])
+        corpus_digest = hashlib.sha256(json.dumps(
+            corpus_ids, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")).hexdigest()
+        if len(corpus_ids) != len(case.get("expected_ids", [])) or not corpus_ids:
+            errors.append(f"corpus binding cardinality mismatch: {case.get('case_id')}")
+        if case.get("expected_corpus_ids_sha256") != corpus_digest:
+            errors.append(f"corpus binding checksum mismatch: {case.get('case_id')}")
+        if any(not re.fullmatch(r"(ent-\\d{6}|rev-\\d{6}|rel-\\d{7}|doc-\\d{6}|actor-\\d{5})", x) for x in corpus_ids):
+            errors.append(f"invalid stable corpus ID namespace: {case.get('case_id')}")
 
     sample = manifest.get("sample_fixture", {})
     entity_ids = {e.get("id") for e in sample.get("entities", [])}
