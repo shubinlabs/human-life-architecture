@@ -296,3 +296,10 @@ Observed on the runner:
 **Closure disposition:** the shared base and libpq package candidate are technically pinned, but runtime parity is not fully closed. The Debian snapshot and transitive OS package closure remain unresolved; the derived runtime image has not been built and its digest is UNKNOWN; owner ratification of the exact base/package pins is pending.
 
 No image layers were pulled, no derived image built, no package installed, no containers or engines started, no candidate data loaded, and no benchmark/campaign run. No provisioning or engine-backed validation is authorized. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C runner/container topology — documentary proposal — 2026-12-20
+
+The manifest now contains an owner-reviewable proposal (§11): one ephemeral \`ubuntu-24.04-arm\` runner for the sequential candidate sequence; candidate-local adapter/engine containers; unique private networks and volumes; no public service ports, production endpoints/credentials or general service-container egress during measurement; verified teardown before the next candidate; and capture of actual runner/hardware/runtime/network metadata.
+
+**Disposition:** proposal only; not owner-approved. The runner class, Docker Engine/runtime pin policy, egress boundary, cache protocol, physical resource ceilings and operational limits remain OWNER REQUIRED. The proposal does not authorize image pulls, image builds, provisioning, container creation, candidate loading, engine-backed tests or campaign start.
