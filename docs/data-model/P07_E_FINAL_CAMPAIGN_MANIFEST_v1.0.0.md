@@ -422,15 +422,15 @@ The owner approved the principle of one common pinned ARM64 runtime base for PG-
 
 | Layer | Candidate pin | Verification |
 |---|---|---|
-| Python base | \`docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72\` | \`linux/arm64/v8\` child manifest; OCI index and child digest verified |
-| OCI index | \`sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534\` | Raw index SHA-256 verified |
-| OS / Python | Debian 13 Trixie / Python \`3.13.18\` | OCI config reports \`linux/arm64\`; Python config pin checked |
-| PostgreSQL client library | \`libpq5=17.12-0+deb13u1\`, \`arm64\` | Debian package metadata and bytes verified |
-| Package SHA-256 | \`bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb\` | Download checksum matched; package not installed |
+| Python base | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` | `linux/arm64/v8` child manifest; OCI index and child digest verified |
+| OCI index | `sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534` | Raw index SHA-256 verified |
+| OS / Python | Debian 13 Trixie / Python `3.13.18` | OCI config reports `linux/arm64`; Python config pin checked |
+| PostgreSQL client library | `libpq5=17.12-0+deb13u1`, `arm64` | Debian package metadata and bytes verified |
+| Package SHA-256 | `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` | Download checksum matched; package not installed |
 
-**Evidence:** metadata-only GitHub Actions run [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit \`989334aca37c3ecc731e96627faa441f4cce982a\`, native \`ubuntu-24.04-arm\` runner. The workflow verifies the raw OCI index digest, resolves and verifies the ARM64 child manifest, checks OCI config architecture and Python version, and downloads/checksums/inspects the Debian ARM64 package without installing it.
+**Evidence:** metadata-only GitHub Actions run [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit `989334aca37c3ecc731e96627faa441f4cce982a`, native `ubuntu-24.04-arm` runner. The workflow verifies the raw OCI index digest, resolves and verifies the ARM64 child manifest, checks OCI config architecture and Python version, and downloads/checksums/inspects the Debian ARM64 package without installing it.
 
-Detailed evidence: \`docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md\`.
+Detailed evidence: `docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
 
 The prior runner observation of libpq 19.0 is not part of the selected candidate runtime; the candidate system library is libpq 17.12 from Debian Trixie.
 
@@ -441,9 +441,9 @@ This audit did not pull image layers, build/publish a runtime image, install the
 
 ## WS-C runner/container topology proposal — 2026-12-20
 
-A concrete topology proposal is recorded in \`docs/data-model/p07-workstreams/P07_WS_C_CANDIDATE_ENVIRONMENT_MANIFESTS_V1.md\` §11 for owner review:
+A concrete topology proposal is recorded in `docs/data-model/p07-workstreams/P07_WS_C_CANDIDATE_ENVIRONMENT_MANIFESTS_V1.md` §11 for owner review:
 
-- One ephemeral \`ubuntu-24.04-arm\` runner job for the full sequential candidate sequence, to reduce between-host variance.
+- One ephemeral `ubuntu-24.04-arm` runner job for the full sequential candidate sequence, to reduce between-host variance.
 - Candidate-local adapter/engine containers, dedicated private network and volumes for each candidate.
 - No public database/search ports, no production credentials/endpoints, no general service-container egress during measurement.
 - Full candidate teardown and empty-namespace verification before advancing to the next candidate.
