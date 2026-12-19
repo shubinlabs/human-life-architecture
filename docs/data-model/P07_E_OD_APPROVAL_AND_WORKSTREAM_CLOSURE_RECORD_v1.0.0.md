@@ -38,7 +38,7 @@ This approval authorizes readiness-closure work within the boundaries above. It 
 |---|---|---|---|
 | WS-A — Fixture/generator/parity (R-05/R-06) | Added the owner-approved Synthetic Validation Profile v1.0, full deterministic streaming generator, exact distribution checks, realized-distribution manifest and successful 1.46m-record CI artifact (run 50530115978). | R-05/R-06: PARTIAL | Candidate-specific transformations, three candidate load receipts, source/projection watermark reconciliation and actual parity remain absent; no engine was loaded. |
 | WS-B — Q01–Q18/workload (R-07/R-08) | Added stable `expected_corpus_ids` for every logical Q01–Q18 expected ID; validator scanned the full 1.46m-record corpus and confirmed all 22 unique bindings in run 50531589317. | R-07: PARTIAL; R-08: OPEN | Identity binding is complete, but candidate query semantics/execution, request/read-write mix, lifecycle transitions and phase schedule remain unfrozen. The bindings are corpus anchors, not search relevance labels or candidate results. |
-| WS-C — Candidates/environment/resources (R-10/R-16/R-17) | Fixed candidate IDs and authority boundaries; specified unknown-preserving manifest requirements. | OPEN / PARTIAL | No candidate image/runtime/topology pins; no complete environment comparability or numeric owner resource ceiling. No provisioning is allowed. |
+| WS-C — Candidates/environment/resources (R-10/R-16/R-17) | Fixed candidate IDs and authority boundaries; approved immutable engine image pins and Python runtime/client profile; generated reproducible dependency lock and passed native ARM64 binary-only installation check. | OPEN / PARTIAL | Physical topology, complete environment comparability and numeric owner resource ceilings remain unresolved. Application-level module initialization/libpq checks and engine tests have not run. No provisioning is allowed. |
 | WS-D — Synthetic ACL/freshness/relevance (R-11/R-12/R-13) | Added synthetic public/restricted/closed principals/resources, ACL-01–10 and REV-01–06 known-answer cases, deny-by-default oracle and post-commit zero-leak contract assertions. | R-11: PARTIAL; R-12/R-13: NOT EVALUABLE (owner-approved) | Matrix is a bounded synthetic contract, not a production policy-owner approval or full P07-E ACL/graph/facet/race suite. No production IAM/RLS. |
 | WS-E — Recovery/operations/evidence (R-14/R-15/R-18) | Recorded OD-06 dispositions: RPO/RTO/availability/durability NOT EVALUABLE; defined the recovery/evidence contract fields required. | R-15: NOT EVALUABLE (owner-approved); R-14/R-18: OPEN | Concrete replay/rebuild/reconciliation contract and durable evidence location/retention/export policy remain unresolved. |
 | WS-F — Disposable harness/self-test (R-19) | Added fixture validator, machine-readable query/ACL fixtures and expanded standard-library self-tests; first expanded workflow run completed SUCCESS on commit e560198bb377de1f3fad3785a06efa6e00dd31d8. | PARTIAL | Validator-inclusive workflow run 50527451342 completed SUCCESS on commit d4501f60a0313f5a9d53940eb3ac47b3184f3f01; full 65-test matrix, durable evidence export and engine adapters remain out of scope/not authorized. |
@@ -235,8 +235,33 @@ The owner explicitly approved the following exact profile for **disposable synth
 | PostgreSQL extensions | No additional extensions | Use PostgreSQL 17 built-in capabilities only; no `pg_trgm` or other extension is approved |
 | OpenSearch plugins | No additional plugins | Use the selected OpenSearch 2.19.1 distribution as pinned; no separately added plugin is approved |
 
-These are owner-approved version pins/policies, not evidence that dependency installation, ARM64 wheel availability, lockfile generation, runtime compatibility tests or engine-backed validation have been executed. Those checks remain pending and must be completed as documentary or otherwise separately authorized synthetic-validation preparation. Any transitive dependencies must be resolved into a reproducible lock artifact before a future run; this decision does not approve unlisted direct dependency versions.
+These are owner-approved direct version pins/policies. The reproducible transitive lock and native ARM64 binary-only installation check have since completed successfully; see the WS-C ARM64 dependency verification record below. Application-level module initialization, libpq availability, connectivity and engine-backed validation remain untested. The lock does not approve additional direct dependencies beyond the listed pins.
 
 This profile applies only to the disposable synthetic-validation candidate environments. It does not authorize pulling images, provisioning or creating containers, installing/running engines, loading candidates, running engine-backed tests, benchmark execution or campaign start. No production runtime, dependency, extension or plugin choice is made by this decision.
 
 The previously approved image pins remain unchanged. Still OWNER REQUIRED: physical runner/topology details; numeric CPU, memory, storage, network, wall-clock and spend ceilings; any additional direct dependencies beyond the exact pins above; and unresolved WS-E retention/replay/backup and evidence-custody decisions. R-10 remains OPEN pending complete source/runtime/configuration/topology evidence; R-16 remains PARTIAL; R-17 remains OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No final candidate architecture is selected.
+
+
+## WS-C ARM64 dependency lock and binary-wheel verification — 2026-12-20
+
+The owner-approved Python profile now has a reproducible universal dependency lock and a successful native ARM64 binary-install check.
+
+| Item | Verified result |
+|---|---|
+| Python pin | `3.13.18` in `.python-version` and `pyproject.toml` |
+| Direct dependencies | `psycopg==3.3.10`, `psycopg_pool==3.3.4`, `opensearch-py==3.2.0` |
+| Resolver | `uv==0.10.0` |
+| Lock | `uv.lock`, lock format v1 / revision 3; SHA-256 hashes recorded for resolved distributions |
+| Runner used for dependency verification | GitHub-hosted `ubuntu-24.04-arm`; Linux / ARM64 |
+| Install verification | `uv sync --locked --no-install-project --no-build` — SUCCESS |
+| Direct-version verification | All three installed distribution metadata versions matched the owner-approved pins |
+| Source builds | Disabled; the resolved dependency set installed from binary distributions |
+| Extensions / plugins | No additional PostgreSQL extensions; no separately installed OpenSearch plugins |
+
+**Evidence:** workflow [50538794527](https://github.com/shubinlabs/human-life-architecture/actions/runs/50538794527), conclusion SUCCESS, run number 1, executed from source commit `51c97d9becdf06fe0c9953ef86edc607a4e159bb`. The generated lock and audit evidence were committed at `8804a1046aa015d162e28f5bdb15b6c27f1a54c4`.
+
+**Files:** `.python-version`, `pyproject.toml`, `uv.lock`, `.github/workflows/p07-wsc-arm64-dependency-lock.yml`, and `docs/data-model/p07-workstreams/WS_C_ARM64_DEPENDENCY_AUDIT.md`.
+
+**Verification boundary:** this proves dependency resolution and successful binary-only installation on the target Python/ARM64 combination. It does not prove application-level module initialization, libpq system-library availability, database/search connectivity, engine behavior, or benchmark performance. No PostgreSQL/OpenSearch images were pulled, no containers or engines were started, and no candidate data was loaded.
+
+Physical topology and numeric CPU/memory/storage/network/time/spend ceilings remain unresolved. R-10 remains OPEN; R-16 PARTIAL; R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No candidate architecture is selected.
