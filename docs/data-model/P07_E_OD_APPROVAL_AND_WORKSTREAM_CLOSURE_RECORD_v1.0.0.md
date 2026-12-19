@@ -130,3 +130,18 @@ Evidence:
 - Artifact ID `17326838451`, digest `sha256:1175f9a05121e8252982bb15b12b7374b440f02703c487a96c1d131d1a65b9df`.
 
 This closes the identity-binding subtask only. It does not turn the anchors into engine search results or relevance labels. R-07 remains PARTIAL; R-08 remains OPEN. No candidate engine, performance run, expanded campaign, production integration or Revision-007 change occurred.
+
+
+## 12. WS-B Workload Contract v1.0.0 — owner approval and implementation — 2026-12-20
+
+The owner explicitly approved the proposed request mix, lifecycle transitions and phase structure with durations left open.
+
+- Read/write operation mix: 90% reads / 10% writes. Operation-family shares are recorded in the machine-readable contract and total exactly 100%.
+- Initial lifecycle state distribution remains the previously approved Active 70% / Retired 20% / Merged 10%.
+- A separate deterministic 10,000-event lifecycle overlay is fixed at Active→Retired 60%, Active→Merged 20%, Retired→Active 15%, Retired→Merged 5%. Merged is terminal. The overlay is a fixture/state-transition validation input, not an additional request stream or part of the request-mix denominator.
+- Ordered phases P0–P8 are approved. Existing targets remain 100 sustained / 500 burst and five cold / five warm repeats. Phase durations, ramp/arrival model, hold intervals and cache preparation/verification remain explicitly OPEN.
+- Normative document: `docs/data-model/p07-workload/P07E_WSB_WORKLOAD_CONTRACT_V1.md`.
+- Machine-readable contract: `tests/p07e_readiness/fixtures/workload_contract.json`.
+- Structural validator and unit tests now cover operation-share totals, lifecycle transition totals and terminal state, phase order, target/repeat preservation, open durations and Revision-007 freeze.
+
+R-08 moves OPEN→PASS for the defined mix/lifecycle/phase-semantics scope. R-09 remains PARTIAL; WS-C and WS-E remain to be completed. Current readiness is 6 PASS / 6 PARTIAL / 5 OPEN / 3 NOT EVALUABLE. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. No candidate loading, engine-backed run, campaign start, provisioning, production DDL/migrations/IAM/RLS, engine selection, Revision-007 change or PR #42 merge is authorized.
