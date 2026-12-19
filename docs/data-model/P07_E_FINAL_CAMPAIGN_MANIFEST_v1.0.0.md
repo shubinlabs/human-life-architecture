@@ -437,3 +437,16 @@ The prior runner observation of libpq 19.0 is not part of the selected candidate
 **Still open:** pin a Debian snapshot timestamp and complete transitive OS package closure; define the derived runtime image recipe and hardening; obtain owner ratification of the base child digest and libpq package pin. The final derived runtime image digest remains UNKNOWN because it has not been built.
 
 This audit did not pull image layers, build/publish a runtime image, install the package, create containers, start PostgreSQL/OpenSearch, load candidate data or run a benchmark. It does not authorize provisioning or campaign start. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C runner/container topology proposal — 2026-12-20
+
+A concrete topology proposal is recorded in \`docs/data-model/p07-workstreams/P07_WS_C_CANDIDATE_ENVIRONMENT_MANIFESTS_V1.md\` §11 for owner review:
+
+- One ephemeral \`ubuntu-24.04-arm\` runner job for the full sequential candidate sequence, to reduce between-host variance.
+- Candidate-local adapter/engine containers, dedicated private network and volumes for each candidate.
+- No public database/search ports, no production credentials/endpoints, no general service-container egress during measurement.
+- Full candidate teardown and empty-namespace verification before advancing to the next candidate.
+- Capture actual runner image, kernel, Docker Engine, CPU, memory, storage, region and network metadata.
+
+This is **PROPOSED / OWNER REQUIRED**, not an approved physical topology. Runner class acceptance, Docker runtime pin policy, egress allowlist, cache protocol, numeric resource/time/spend ceilings and physical engine topology remain unresolved. No provisioning or candidate run is authorized.
