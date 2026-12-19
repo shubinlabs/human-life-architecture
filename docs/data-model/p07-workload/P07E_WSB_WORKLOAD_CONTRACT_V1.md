@@ -18,7 +18,7 @@ The denominator is 100% of logical request operations in the defined workload. *
 
 | Operation family | Share | Q cases |
 |---|---:|---|
-| Search, filters, multilingual discovery | 25% | Q01–Q05 |
+| Search, filters, multilingual discovery | 25% | Q01–Q05, Q11 |
 | Entity and content reads | 25% | Q07–Q08 |
 | Graph navigation | 15% | Q06, Q12 |
 | Evidence and revision reads | 10% | Q09–Q10 |
