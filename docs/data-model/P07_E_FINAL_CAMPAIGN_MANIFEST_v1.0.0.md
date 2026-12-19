@@ -198,3 +198,8 @@ Stop the affected path immediately on confirmed unauthorized disclosure, data co
 Complete only the outstanding readiness items, preserving the current scope. Record owner decisions and source evidence in versioned documents. When all mandatory rows are PASS or have an explicitly permitted owner-approved NOT EVALUABLE disposition, produce a final readiness delta and request **one separate explicit authorization** to start the complete P07-E campaign.
 
 No implicit authorization is created by completing this manifest, updating the checklist, a successful CI run, or the existing Package 5 synthetic evidence.
+
+
+## Readiness closure bundle — R-05–R-19
+
+The remaining 15 readiness items are consolidated in [P07-E Readiness Closure Bundle v1.0.0](./P07_E_READINESS_CLOSURE_BUNDLE_v1.0.0.md). It defines six integrated workstreams, required evidence for every R-05–R-19 item, one consolidated owner-decision batch (OD-01–OD-08), and a single-batch closure sequence. This is a preparation/control artifact only: **readiness statuses remain 5 PASS / 4 PARTIAL / 11 OPEN** until evidence is implemented, validated and read back. The bundle does not authorize campaign start or expanded measurements.
