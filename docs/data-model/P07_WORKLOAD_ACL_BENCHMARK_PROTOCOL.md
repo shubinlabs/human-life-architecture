@@ -254,3 +254,17 @@ Comparability boundary: both engines now use the same per-worker connection owne
 - Interpretation: query latency excludes client setup; request latency includes a recovery/retry if one occurs. The observed run had no retries, timeouts or connection errors. Persistent per-worker connection ownership is aligned, but driver/protocol differences remain. Results are directional, environment-specific and not an engine selection.
 - Limitations remain: host page cache not purged; 100k search-only synthetic corpus rather than integrated entity/relation/revision/actor growth data; PostgreSQL `simple` text configuration; no Russian morphology/relevance judgments, production ACL adapter, write/revocation propagation or numeric SLO.
 - P07-G04 remains OPEN. No production DDL, migrations, physical-model acceptance, engine selection, main synchronization, merge or deployment.
+
+## Package 5 — comparable transport and protocol readiness measurements (revision 007)
+
+The next refinement separates two different setup layers without pretending PostgreSQL and OpenSearch share the same application protocol:
+
+1. **Comparable transport baseline:** before opening each actual persistent client, the harness performs a standalone TCP connect probe to the same engine endpoint using the same Python `socket.create_connection` implementation, records its latency and probe attempt/success/timeout/error counters, then closes the probe socket. This is a separate endpoint measurement, not a claim that the probe socket is the client's query socket.
+2. **Protocol-specific client readiness:** PostgreSQL measures `psycopg.connect` through PostgreSQL startup and authentication. OpenSearch measures persistent `HTTPConnection.connect()` followed by a successful `GET /` response. These readiness timings remain protocol-specific and must not be ranked as equivalent operations.
+3. **Query timing:** continues only after the persistent client is ready. TCP probe and client readiness timings are excluded from search-query latency.
+4. **Existing counters:** connection attempts, successful connections, reconnects, retries, timeouts and connection errors are preserved. New transport probe counters and latency distributions are separate. The legacy `connection_setup_latency` field remains as an alias for protocol-specific client readiness to avoid breaking older artifact readers.
+5. **Workload:** unchanged approved profile — 100,000 synthetic documents per engine, 5 cold service restarts, 5 warm repeats (500 requests/engine), 100×10 sustained and 500×1 burst.
+
+The implementation is on branch `stage-03/p07-integrated-closure-2026-12-19-v2`, code commit `772cd870cdf6ebf7e39528dce9410b4b5c0de928`. GitHub Actions benchmark run [50519257528](https://github.com/shubinlabs/human-life-architecture/actions/runs/50519257528) was observed in progress at the last check, still initializing its service containers. No run-007 latency values or artifact are claimed until the exact-head job and uploaded JSON are verified.
+
+P07-G04 remains OPEN. No engine selection, production DDL/migrations, physical-model acceptance, merge or deployment.
