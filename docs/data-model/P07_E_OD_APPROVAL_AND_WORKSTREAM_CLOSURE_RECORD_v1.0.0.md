@@ -193,3 +193,12 @@ The three candidates must not run concurrently against shared candidate infrastr
 This closes the owner-decision subtask for WS-C execution sequencing and client-side caps only. It does not pin physical topology, server settings, images, extensions/plugins, runtime/driver/client versions or resource ceilings. The decision is documentary and does not authorize provisioning, candidate loading, engine-backed tests, benchmark execution or campaign start.
 
 R-10 remains OPEN; R-16 remains PARTIAL; R-17 remains OPEN. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C owner decision — common runner architecture — 2026-12-20
+
+The owner approved `linux/arm64` as the mandatory runner architecture for all three candidate runs: PG-FTS, OS-AUTH and HYBRID. This is a shared architecture constraint for future disposable synthetic validation; it does not select physical runner hardware, node/cluster topology, CPU/RAM/storage/network allocations, region/co-tenancy, or a final candidate architecture.
+
+The approval does not authorize provisioning, candidate loading, engine-backed tests, benchmark execution or campaign start. Immutable platform-specific image manifest digests must still be verified for `linux/arm64`; PostgreSQL extensions, OpenSearch plugins, runtime/driver/client versions, and numerical resource/time/spend ceilings remain OWNER REQUIRED. No other previously unknown parameter is approved by this decision.
+
+Readiness remains R-10 OPEN, R-16 PARTIAL and R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
