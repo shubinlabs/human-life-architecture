@@ -251,7 +251,7 @@ def write_corpus(seed: int, output: Path, counts: Counts = APPROVED_COUNTS) -> d
             "publication_percent": {"Published": 70, "Draft": 20, "Retracted": 10},
             "visibility_percent": {"Public": 70, "Restricted": 20, "Private": 10},
             "projection_freshness_percent": {"current": 90, "stale": 10},
-            "search_source_kinds": {kind: docs_per_kind for kind in SOURCE_KINDS},
+            "search_source_kinds": {kind: counts.search_documents // len(SOURCE_KINDS) for kind in SOURCE_KINDS},
             "concurrency_targets": {"sustained": 100, "burst": 500}, "repeats_per_phase": 5,
         },
         "realized_distributions": {k: dict(sorted(v.items())) for k, v in dist.items() if k != "locale"},
