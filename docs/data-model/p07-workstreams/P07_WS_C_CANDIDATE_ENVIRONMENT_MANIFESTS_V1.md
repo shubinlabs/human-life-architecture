@@ -322,7 +322,7 @@ The common base applies identically to PG-FTS, OS-AUTH and HYBRID. It does not s
 
 ### 11.1 Runner proposal
 
-- One ephemeral GitHub-hosted \`ubuntu-24.04-arm\` runner job for the complete sequential PG-FTS → OS-AUTH → HYBRID comparison.
+- One ephemeral GitHub-hosted `ubuntu-24.04-arm` runner job for the complete sequential PG-FTS → OS-AUTH → HYBRID comparison.
 - Use the same runner instance for all three candidates to reduce host-level hardware variance.
 - Run candidates strictly one at a time. Do not use a parallel matrix or shared live candidate services.
 - Capture actual runner image version, Ubuntu build, kernel, Docker Engine version, CPU model/core allocation, memory, storage, region and relevant network metadata for every campaign.
