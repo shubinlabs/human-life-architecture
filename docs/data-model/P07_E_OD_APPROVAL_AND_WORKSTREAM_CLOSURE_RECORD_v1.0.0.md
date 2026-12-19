@@ -36,12 +36,12 @@ This approval authorizes readiness-closure work within the boundaries above. It 
 
 | Workstream | Work completed in this record | Evidence-backed disposition | Remaining closure condition |
 |---|---|---|---|
-| WS-A — Fixture/generator/parity (R-05/R-06) | Reconciled approved cardinalities, seed and existing corpus hash; separated shared logical identity from candidate-specific load identities. | PARTIAL | Generator file/dependency lock, distributions, transformation/load receipts, candidate parity and validator execution remain absent. |
-| WS-B — Q01–Q18/workload (R-07/R-08) | Confirmed P07-B as normative source; defined the required catalogue fields and separation of fixture distributions from request mix. | OPEN | Concrete per-query payloads, deterministic expected IDs/counts/forbidden IDs, operation mix and lifecycle proportions must be committed and validated. |
+| WS-A — Fixture/generator/parity (R-05/R-06) | Added a small deterministic sample fixture manifest, approved growth-profile metadata, referential-integrity validator and three-candidate logical parity receipt contract. | PARTIAL | Full 1.46m-record generator/transformation provenance, realized distributions, candidate load receipts and actual three-candidate parity remain absent. |
+| WS-B — Q01–Q18/workload (R-07/R-08) | Added versioned machine-readable Q01–Q18 cases with request strings, language, principal, expected synthetic IDs and assertion semantics. | R-07: PARTIAL; R-08: OPEN | Catalogue is not yet fully bound to generated corpus entities and executable engine query semantics; operation mix, lifecycle proportions and phase schedule remain unapproved/unfrozen. |
 | WS-C — Candidates/environment/resources (R-10/R-16/R-17) | Fixed candidate IDs and authority boundaries; specified unknown-preserving manifest requirements. | OPEN / PARTIAL | No candidate image/runtime/topology pins; no complete environment comparability or numeric owner resource ceiling. No provisioning is allowed. |
-| WS-D — Synthetic ACL/freshness/relevance (R-11/R-12/R-13) | Recorded OD-05 dispositions: W_public NOT EVALUABLE; relevance NOT EVALUABLE. Existing 22/22 ACL evidence retained as bounded evidence only. | R-12 and R-13: NOT EVALUABLE (owner-approved); R-11: OPEN | Full synthetic principal/action/resource/context matrix, zero-leak oracle and deterministic matrix tests remain required. No production IAM/RLS. |
+| WS-D — Synthetic ACL/freshness/relevance (R-11/R-12/R-13) | Added synthetic public/restricted/closed principals/resources, ACL-01–10 and REV-01–06 known-answer cases, deny-by-default oracle and post-commit zero-leak contract assertions. | R-11: PARTIAL; R-12/R-13: NOT EVALUABLE (owner-approved) | Matrix is a bounded synthetic contract, not a production policy-owner approval or full P07-E ACL/graph/facet/race suite. No production IAM/RLS. |
 | WS-E — Recovery/operations/evidence (R-14/R-15/R-18) | Recorded OD-06 dispositions: RPO/RTO/availability/durability NOT EVALUABLE; defined the recovery/evidence contract fields required. | R-15: NOT EVALUABLE (owner-approved); R-14/R-18: OPEN | Concrete replay/rebuild/reconciliation contract and durable evidence location/retention/export policy remain unresolved. |
-| WS-F — Disposable harness/self-test (R-19) | OD-07 authorizes synthetic-only harness/self-test implementation; prohibited integrations and result semantics are fixed. | OPEN pending implementation and test result | Commit the bounded harness, deterministic fixture/oracle tests, machine-readable output and successful CI/read-back. No candidate engine execution. |
+| WS-F — Disposable harness/self-test (R-19) | Added fixture validator, machine-readable query/ACL fixtures and expanded standard-library self-tests; first expanded workflow run completed SUCCESS on commit e560198bb377de1f3fad3785a06efa6e00dd31d8. | PARTIAL | Await final workflow run including the standalone fixture validator; full 65-test matrix, durable evidence export and engine adapters remain out of scope/not authorized. |
 
 ## 4. Phase-definition constraints (OD-03)
 
@@ -82,3 +82,16 @@ Implement the OD-07 synthetic-only known-answer harness and the concrete WS-A/WS
 - Result: **SUCCESS**. Job `synthetic-contract` completed successfully; the `Run synthetic-only contract tests` step succeeded. Seven unittest cases are present in the suite.
 - Scope: synthetic metadata/contract smoke tests only (approved baseline constants, candidate IDs, canonical hash, idempotency/order, outcome semantics and owner-approved NOT EVALUABLE boundaries). This does not establish full Q01–Q18 coverage, three-candidate fixture parity, complete ACL matrix, recovery correctness, engine-backed behavior or full P07-E harness readiness.
 - Accordingly R-19 remains OPEN pending the complete bounded harness/evidence contract; no readiness item is promoted to PASS by this smoke test alone.
+
+
+## 9. WS-A/WS-B/WS-D implementation delta — 2026-12-20
+
+Added the following bounded synthetic-only artifacts:
+- `tests/p07e_readiness/fixtures/fixture_manifest.json` — approved baseline metadata plus a small sample graph; full-corpus distributions remain UNKNOWN and candidate load receipts are absent.
+- `tests/p07e_readiness/fixtures/query_catalog.json` — concrete Q01–Q18 synthetic request/expected-ID catalogue, with en/ru/de language tags and principal references.
+- `tests/p07e_readiness/fixtures/acl_matrix.json` — public/restricted/closed synthetic resources, five principals, ACL-01–10 and REV-01–06 cases, plus the zero-post-commit disclosure invariant.
+- `tests/p07e_readiness/validate_contract.py` — standalone fixture/query/ACL structural validator; explicitly reports engine-backed parity as NOT EVALUABLE without candidate receipts.
+- `tests/p07e_readiness/test_contract.py` — expanded deterministic tests for fixture integrity, Q01–Q18 completeness, ACL/revocation oracle, fail-closed behavior, logical parity receipt validation, idempotency and outcome semantics.
+- `.github/workflows/p07e-readiness-selftest.yml` now runs the validator before unittest discovery.
+
+A prior expanded suite run 50527425876 succeeded on test-code commit `e560198bb377de1f3fad3785a06efa6e00dd31d8`. The final run including the validator was queued as run 50527439168 on head `76ffad4b1b0bf206a891059026cdd147e611059a` at last check; its terminal result must be verified before treating the complete validator+test workflow as successful. No candidate engine or benchmark was contacted.
