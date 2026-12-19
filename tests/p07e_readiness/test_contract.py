@@ -220,6 +220,8 @@ class P07EReadinessContractTests(unittest.TestCase):
         self.assertEqual(sum(x["percent"] for x in operations), 100)
         self.assertEqual((mix["read_percent"], mix["write_percent"]), (90, 10))
         self.assertTrue(all(x["query_cases"] for x in operations))
+        mapped = {case_id for operation in operations for case_id in operation["query_cases"]}
+        self.assertEqual(mapped, {f"Q{i:02d}" for i in range(1, 19)})
 
     def test_wsb_lifecycle_overlay_preserves_baseline_and_terminal_merged(self):
         lifecycle = self.workload["lifecycle"]
