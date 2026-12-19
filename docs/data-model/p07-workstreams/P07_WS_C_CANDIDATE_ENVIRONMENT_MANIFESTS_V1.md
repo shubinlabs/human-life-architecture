@@ -212,3 +212,21 @@ The owner approved `linux/arm64` as the mandatory runner architecture for all th
 The approval does not authorize provisioning, candidate loading, engine-backed tests, benchmark execution or campaign start. Immutable platform-specific image manifest digests must still be verified for `linux/arm64`; PostgreSQL extensions, OpenSearch plugins, runtime/driver/client versions, and numerical resource/time/spend ceilings remain OWNER REQUIRED. No other previously unknown parameter is approved by this decision.
 
 Readiness remains R-10 OPEN, R-16 PARTIAL and R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C owner decision — immutable platform image digests — 2026-12-20
+
+The owner explicitly approved both exact platform-specific image manifest digests for **disposable synthetic validation only**. These are child-manifest digests for the mandatory `linux/arm64/v8` platform, not multi-platform index digests:
+
+| Component | Immutable image reference | Platform | Approved digest |
+|---|---|---|---|
+| PostgreSQL 17 | `docker.io/library/postgres:17@sha256:25d7ddff033c235c4b4e88271cbb401ad75d2fc90a9cc5f8a1d65c6421bc7ab7` | `linux/arm64/v8` | `sha256:25d7ddff033c235c4b4e88271cbb401ad75d2fc90a9cc5f8a1d65c6421bc7ab7` |
+| OpenSearch 2.19.1 | `docker.io/opensearchproject/opensearch:2.19.1@sha256:a270ae3fadaed7b93ecbc4d1ae6538b51d77ff4528bc3517115583849430fdf4` | `linux/arm64` | `sha256:a270ae3fadaed7b93ecbc4d1ae6538b51d77ff4528bc3517115583849430fdf4` |
+
+PostgreSQL's platform was verified from the owner's Docker Buildx manifest inspection output, which reported `architecture=arm64`, `os=linux`, `variant=v8`. The OpenSearch digest is the previously verified official image's `linux/arm64` child manifest. The approved references are immutable for the selected platform and must be used instead of floating tags in any future disposable synthetic-validation manifest.
+
+**Scope:** these pins apply only to disposable synthetic validation. They do not authorize image pulling as part of provisioning, container creation, candidate loading, engine-backed tests, benchmark execution, or campaign start. No engine has been provisioned or run by this decision.
+
+Still OWNER REQUIRED: PostgreSQL extensions and versions; OpenSearch plugins and versions; runtime, driver and client versions; remaining physical topology and runner details; numeric CPU, memory, storage, network, duration and spend ceilings; and unresolved WS-E retention/evidence decisions. R-10 remains OPEN because complete source/runtime/configuration/topology pins are not yet present. R-16 remains PARTIAL; R-17 remains OPEN. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
+
+No final candidate architecture is selected. No provisioning, candidate loading, engine-backed validation or campaign start is authorized.
