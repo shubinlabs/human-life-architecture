@@ -6,7 +6,7 @@ synthetic and exists only to exercise the two engines with identical documents.
 No HLA production schema, data, IAM adapter, or deployment is touched.
 """
 from __future__ import annotations
-import concurrent.futures, json, os, statistics, time, threading, urllib.request, urllib.error, subprocess, re
+import concurrent.futures, json, os, statistics, time, threading, urllib.request, urllib.error, subprocess, re, socket
 from http.client import HTTPConnection
 from urllib.parse import urlsplit
 from pathlib import Path
@@ -20,6 +20,63 @@ _OS_PARSED = urlsplit(OS_URL)
 _OS_HOST = _OS_PARSED.hostname or "localhost"
 _OS_PORT = _OS_PARSED.port or (443 if _OS_PARSED.scheme == "https" else 80)
 _os_http_local = threading.local()
+_METRIC_LOCK = threading.Lock()
+_METRICS = {
+    engine: {"connection_attempts": 0, "successful_connections": 0, "reconnects": 0,
+             "retries": 0, "timeouts": 0, "connection_errors": 0,
+             "connection_setup_ms": []}
+    for engine in ("postgresql", "opensearch")
+}
+def record_metric(engine, key, value=1):
+    with _METRIC_LOCK:
+        if key == "connection_setup_ms":
+            _METRICS[engine][key].append(round(value, 3))
+        else:
+            _METRICS[engine][key] += value
+
+def connect_pg(reconnect=False):
+    record_metric("postgresql", "connection_attempts")
+    if reconnect:
+        record_metric("postgresql", "reconnects")
+    started = time.perf_counter()
+    try:
+        conn = psycopg.connect(PG_DSN, connect_timeout=90)
+        record_metric("postgresql", "successful_connections")
+        record_metric("postgresql", "connection_setup_ms", (time.perf_counter()-started)*1000)
+        return conn
+    except (TimeoutError, socket.timeout):
+        record_metric("postgresql", "timeouts")
+        record_metric("postgresql", "connection_errors")
+        raise
+    except Exception:
+        record_metric("postgresql", "connection_errors")
+        raise
+
+def prepare_os_connection(reconnect=False):
+    conn = getattr(_os_http_local, "conn", None)
+    if conn is not None and conn.sock is not None:
+        return conn
+    record_metric("opensearch", "connection_attempts")
+    if reconnect:
+        record_metric("opensearch", "reconnects")
+    started = time.perf_counter()
+    conn = HTTPConnection(_OS_HOST, _OS_PORT, timeout=60)
+    try:
+        conn.connect()
+        _os_http_local.conn = conn
+        record_metric("opensearch", "successful_connections")
+        record_metric("opensearch", "connection_setup_ms", (time.perf_counter()-started)*1000)
+        return conn
+    except (TimeoutError, socket.timeout):
+        record_metric("opensearch", "timeouts")
+        record_metric("opensearch", "connection_errors")
+        _os_http_local.conn = None
+        raise
+    except Exception:
+        record_metric("opensearch", "connection_errors")
+        _os_http_local.conn = None
+        raise
+
 BATCH = 1000
 VOCAB = {
     "en": ["knowledge", "science", "learning", "evidence", "research", "history", "system", "content"],
@@ -114,10 +171,7 @@ def os_search(locale, term):
        "filter":[{"term":{"locale":locale}},{"term":{"publication_state":"Published"}},
                  {"term":{"visibility":"Public"}},{"term":{"is_current":True}}]}}}
     for attempt in range(2):
-        conn=getattr(_os_http_local,"conn",None)
-        if conn is None:
-            conn=HTTPConnection(_OS_HOST,_OS_PORT,timeout=60)
-            _os_http_local.conn=conn
+        conn=prepare_os_connection()
         try:
             conn.request("POST",f"/{INDEX}/_search",body=json.dumps(q),
                          headers={"Content-Type":"application/json"})
@@ -126,11 +180,23 @@ def os_search(locale, term):
             if response.status>=400:
                 raise RuntimeError(f"OpenSearch HTTP {response.status}: {raw[:400]!r}")
             return [x["_id"] for x in json.loads(raw)["hits"]["hits"]]
-        except OSError:
+        except (TimeoutError, socket.timeout):
+            record_metric("opensearch", "timeouts")
+            record_metric("opensearch", "connection_errors")
             try: conn.close()
             except Exception: pass
             _os_http_local.conn=None
-            if attempt==1: raise
+            if attempt == 1: raise
+            record_metric("opensearch", "retries")
+            prepare_os_connection(reconnect=True)
+        except OSError:
+            record_metric("opensearch", "connection_errors")
+            try: conn.close()
+            except Exception: pass
+            _os_http_local.conn=None
+            if attempt == 1: raise
+            record_metric("opensearch", "retries")
+            prepare_os_connection(reconnect=True)
 
 def summarize(values):
     values=sorted(values)
@@ -213,10 +279,11 @@ def resource_summary(samples):
     return {"sampling_interval_seconds":1,"containers":by_container,
             "sampling_errors":[x["sampling_error"] for x in samples if "sampling_error" in x]}
 
-def measure_batch(fn,n):
+def measure_batch(fn,n,prepare=None):
     values=[]
     for i in range(n):
         locale,term=QUERIES[i%len(QUERIES)]
+        if prepare is not None: prepare()
         t=time.perf_counter(); fn(locale,term); values.append((time.perf_counter()-t)*1000)
     return values
 
@@ -230,16 +297,34 @@ def run_concurrent(engine,workers,requests_per_worker):
     def worker(worker_id):
         conn=None
         try:
+            # Both clients establish one persistent connection per worker before
+            # the synchronized request phase; connection setup is measured separately.
+            if engine=="postgresql": conn=connect_pg()
+            else: prepare_os_connection()
             barrier.wait(timeout=180)
-            if engine=="postgresql": conn=psycopg.connect(PG_DSN,connect_timeout=90)
             for j in range(requests_per_worker):
                 locale,term=QUERIES[(worker_id*requests_per_worker+j)%len(QUERIES)]
                 t=time.perf_counter()
                 try:
-                    if engine=="postgresql": pg_search(conn,locale,term)
-                    else: os_search(locale,term)
+                    try:
+                        if engine=="postgresql": pg_search(conn,locale,term)
+                        else: os_search(locale,term)
+                    except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+                        record_metric("postgresql", "connection_errors")
+                        if isinstance(exc, (TimeoutError, socket.timeout)):
+                            record_metric("postgresql", "timeouts")
+                        record_metric("postgresql", "retries")
+                        if conn is not None:
+                            try: conn.close()
+                            except Exception: pass
+                        conn=connect_pg(reconnect=True)
+                        pg_search(conn,locale,term)
                     elapsed=(time.perf_counter()-t)*1000
                     with lock: latencies.append(elapsed)
+                except (TimeoutError, socket.timeout) as exc:
+                    record_metric(engine, "timeouts")
+                    if engine == "postgresql": record_metric(engine, "connection_errors")
+                    with lock: errors.append(str(exc)[:240])
                 except Exception as exc:
                     with lock: errors.append(str(exc)[:240])
         except Exception as exc:
@@ -287,7 +372,7 @@ def os_diagnostics():
 
 def main():
     docs=list(make_docs())
-    conn=psycopg.connect(PG_DSN)
+    conn=connect_pg()
     # The official postgres image does not accept max_connections as an initdb flag.
     # Persist it with ALTER SYSTEM, then restart the disposable service before tests.
     conn.autocommit=True
@@ -336,14 +421,16 @@ def main():
                 try: stale_http.close()
                 except Exception: pass
                 _os_http_local.conn=None
-            conn=psycopg.connect(PG_DSN,connect_timeout=90)
+            conn=connect_pg(reconnect=True)
+            prepare_os_connection(reconnect=True)
             for locale,term in QUERIES:
                 t=time.perf_counter(); pg_search(conn,locale,term)
                 cold["postgresql"].append((time.perf_counter()-t)*1000)
+                prepare_os_connection()
                 t=time.perf_counter(); os_search(locale,term)
                 cold["opensearch"].append((time.perf_counter()-t)*1000)
             warm["postgresql"].extend(measure_batch(lambda l,t:pg_search(conn,l,t),100))
-            warm["opensearch"].extend(measure_batch(os_search,100))
+            warm["opensearch"].extend(measure_batch(os_search,100,prepare=prepare_os_connection))
         concurrency={
           "sustained_100": {
             "postgresql":run_concurrent("postgresql",100,10),
@@ -381,6 +468,16 @@ def main():
           "postgresql_fts":summarize(warm["postgresql"]),
           "opensearch":summarize(warm["opensearch"])}},
       "concurrency":concurrency,
+      "connection_metrics":{
+        engine:{**{k:v for k,v in _METRICS[engine].items() if k!="connection_setup_ms"},
+          "connection_setup_latency":summarize(_METRICS[engine]["connection_setup_ms"])}
+        for engine in ("postgresql","opensearch")},
+      "latency_separation":{
+        "query_latency_excludes_client_connection_setup":True,
+        "connection_setup_latency_reported_separately":True,
+        "client_model":"one eager persistent connection per worker for each engine; sequential phases reuse one connection",
+        "driver_protocol_differences":"remain and are documented; measurements are directional"
+      },
       "diagnostics":{"postgresql":pg_diag,"opensearch":os_diag},
       "resource_observations":resource,
       "limitations":[
@@ -388,12 +485,12 @@ def main():
         "The synthetic corpus is 100k search documents, not the full entities/relations/revisions/actors dataset.",
         "PostgreSQL simple text configuration is a baseline; Russian morphology and relevance are not evaluated.",
         "No production ACL adapter, HLA schema, write/revocation propagation or numeric SLO is tested.",
-        "Results are environment-specific and do not select an engine."
+        "Results are environment-specific and do not select an engine.",
+        "Driver/protocol implementations differ; connection lifecycle is aligned but not identical at transport level."
       ]}
     Path("artifacts").mkdir(exist_ok=True)
     Path("artifacts/p07-search-benchmark-result.json").write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))
     conn.close()
 
-if __name__=="__main__": main()
 if __name__=="__main__": main()
