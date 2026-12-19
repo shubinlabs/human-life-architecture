@@ -354,3 +354,19 @@ Using one ephemeral runner for the sequence reduces between-host variance but do
 Still OWNER REQUIRED: acceptance of the runner class and single-runner sequence; exact Docker Engine/runtime/kernel pin policy; network egress allowlist and evidence-upload boundary; cache protocol; physical resource ceilings; wall-clock and spend ceilings. Node/cluster/shard/replica/failover choices remain separate and unresolved.
 
 No provisioning, image-layer pull, container creation, candidate loading, engine-backed test, benchmark execution or campaign start is authorized by this proposal.
+
+
+## 12. WS-C owner decision — common ARM64 runtime pins — 2026-12-20
+
+The owner explicitly ratified the exact common runtime inputs for **disposable synthetic validation only**:
+
+| Layer | Ratified pin | Scope |
+|---|---|---|
+| Python base | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` | `linux/arm64/v8`; common base for PG-FTS, OS-AUTH and HYBRID |
+| PostgreSQL client system library | `libpq5=17.12-0+deb13u1`, ARM64; SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` | Debian Trixie package; exact package bytes/metadata previously verified |
+
+This ratification supersedes the earlier pending-owner-ratification status for these two pins only. The OCI index digest remains `sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534`.
+
+Still unresolved: Debian snapshot timestamp and complete transitive OS package closure; derived runtime recipe/hardening and final image digest; runner/container/network topology; cache protocol; physical topology; numeric CPU/memory/storage/network, wall-clock and spend ceilings.
+
+No image pull/build, package installation, provisioning, container/engine start, candidate loading or benchmark execution is authorized by this ratification. Revision-007 remains FROZEN / UNCHANGED.
