@@ -30,7 +30,8 @@ class ArchitectureApp {
     this.lastProgressWrite = 0;
     this.progressFramePending = false;
     const initialUrl = new URL(window.location.href);
-    const initialArticleOpen = initialUrl.searchParams.get('article') === '01-02';
+    const initialArticleId = initialUrl.searchParams.get('article');
+    const initialArticleOpen = ['01-02', '01-03'].includes(initialArticleId);
     const requestedVersion = initialUrl.searchParams.get('version');
     const initialArticleVersion = ARTICLE_02_VERSIONS.has(requestedVersion) ? requestedVersion : DEFAULT_ARTICLE_02_VERSION;
 
@@ -47,7 +48,7 @@ class ArchitectureApp {
       currentPage: initialArticleOpen ? 'article' : 'home',
       currentBook: '01',
       currentChapter: 0,
-      currentArticle: initialArticleOpen ? '01-02' : '01-01',
+      currentArticle: initialArticleOpen ? initialArticleId : '01-01',
       currentArticleVersion: initialArticleVersion,
       selectedAuthor: 'vygotsky',
       readingProgress: this.readingProgress.getSnapshot(),
@@ -234,7 +235,7 @@ class ArchitectureApp {
 
   syncArticleUrl(push = false) {
     const url = new URL(window.location.href);
-    if (this.state.currentPage === 'article' && this.state.currentArticle === '01-02') {
+    if (this.state.currentPage === 'article' && ['01-02', '01-03'].includes(this.state.currentArticle)) {
       url.searchParams.set('article', '01-02'); url.searchParams.set('version', this.state.currentArticleVersion || DEFAULT_ARTICLE_02_VERSION);
     } else { url.searchParams.delete('article'); url.searchParams.delete('version'); }
     const nextUrl = `${url.pathname}${url.search}${url.hash}`;
@@ -252,11 +253,12 @@ class ArchitectureApp {
 
   handleArticleVersionPopstate() {
     const url = new URL(window.location.href);
-    if (url.searchParams.get('article') === '01-02') {
+    if (['01-02', '01-03'].includes(url.searchParams.get('article'))) {
+      const articleId = url.searchParams.get('article');
       const version = url.searchParams.get('version');
-      this.state.currentPage = 'article'; this.state.currentArticle = '01-02';
-      this.state.currentArticleVersion = ARTICLE_02_VERSIONS.has(version) ? version : DEFAULT_ARTICLE_02_VERSION;
-    } else if (this.state.currentPage === 'article' && this.state.currentArticle === '01-02') this.state.currentPage = 'home';
+      this.state.currentPage = 'article'; this.state.currentArticle = articleId;
+      if (articleId === '01-02') this.state.currentArticleVersion = ARTICLE_02_VERSIONS.has(version) ? version : DEFAULT_ARTICLE_02_VERSION;
+    } else if (this.state.currentPage === 'article' && ['01-02', '01-03'].includes(this.state.currentArticle)) this.state.currentPage = 'home';
     else return;
     this.render(); const location = this.getCurrentReadingLocation();
     if (location) this.restoreReadingPosition(location); else window.scrollTo({ top: 0, behavior: 'auto' });
