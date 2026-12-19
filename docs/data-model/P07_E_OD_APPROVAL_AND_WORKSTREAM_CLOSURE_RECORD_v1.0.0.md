@@ -285,13 +285,13 @@ Observed on the runner:
 
 **Owner decision:** the principle of one common pinned ARM64 runtime base for PG-FTS, OS-AUTH and HYBRID is approved. Exact technical pins below are selected and verified, pending owner ratification.
 
-- Python base: \`docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72\`.
-- Platform: \`linux/arm64/v8\`; OCI index digest \`sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534\`.
-- Base OS / Python: Debian 13 Trixie / Python \`3.13.18\`.
-- PostgreSQL client system library: Debian \`libpq5=17.12-0+deb13u1\`, architecture \`arm64\`.
-- Debian package SHA-256: \`bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb\`.
+- Python base: `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`.
+- Platform: `linux/arm64/v8`; OCI index digest `sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534`.
+- Base OS / Python: Debian 13 Trixie / Python `3.13.18`.
+- PostgreSQL client system library: Debian `libpq5=17.12-0+deb13u1`, architecture `arm64`.
+- Debian package SHA-256: `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
 
-**Verification:** [GitHub Actions run 50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit \`989334aca37c3ecc731e96627faa441f4cce982a\`, SUCCESS. Raw OCI index and child-manifest digests were checked; platform and Python config were checked; Debian package bytes and metadata were checked without installation. Full record: \`docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md\`.
+**Verification:** [GitHub Actions run 50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit `989334aca37c3ecc731e96627faa441f4cce982a`, SUCCESS. Raw OCI index and child-manifest digests were checked; platform and Python config were checked; Debian package bytes and metadata were checked without installation. Full record: `docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
 
 **Closure disposition:** the shared base and libpq package candidate are technically pinned, but runtime parity is not fully closed. The Debian snapshot and transitive OS package closure remain unresolved; the derived runtime image has not been built and its digest is UNKNOWN; owner ratification of the exact base/package pins is pending.
 
@@ -300,6 +300,6 @@ No image layers were pulled, no derived image built, no package installed, no co
 
 ## WS-C runner/container topology — documentary proposal — 2026-12-20
 
-The manifest now contains an owner-reviewable proposal (§11): one ephemeral \`ubuntu-24.04-arm\` runner for the sequential candidate sequence; candidate-local adapter/engine containers; unique private networks and volumes; no public service ports, production endpoints/credentials or general service-container egress during measurement; verified teardown before the next candidate; and capture of actual runner/hardware/runtime/network metadata.
+The manifest now contains an owner-reviewable proposal (§11): one ephemeral `ubuntu-24.04-arm` runner for the sequential candidate sequence; candidate-local adapter/engine containers; unique private networks and volumes; no public service ports, production endpoints/credentials or general service-container egress during measurement; verified teardown before the next candidate; and capture of actual runner/hardware/runtime/network metadata.
 
 **Disposition:** proposal only; not owner-approved. The runner class, Docker Engine/runtime pin policy, egress boundary, cache protocol, physical resource ceilings and operational limits remain OWNER REQUIRED. The proposal does not authorize image pulls, image builds, provisioning, container creation, candidate loading, engine-backed tests or campaign start.
