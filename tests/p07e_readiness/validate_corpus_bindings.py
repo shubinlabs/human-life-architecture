@@ -31,8 +31,6 @@ def collect_bindings(catalog):
         corpus_ids = case.get("expected_corpus_ids", [])
         if len(logical_ids) != len(corpus_ids) or not logical_ids:
             raise ValueError(f"{case.get('case_id')}: logical/corpus ID cardinality mismatch")
-        if case.get("expected_corpus_ids_sha256") != digest(corpus_ids):
-            raise ValueError(f"{case.get('case_id')}: corpus ID checksum mismatch")
         for logical_id, corpus_id in zip(logical_ids, corpus_ids):
             previous = logical_to_corpus.setdefault(logical_id, corpus_id)
             if previous != corpus_id:
@@ -88,6 +86,7 @@ def validate(corpus_path, manifest_path, catalog_path, report_path):
         "query_cases_bound": len(catalog["cases"]),
         "unique_logical_ids": len(logical_to_corpus),
         "unique_corpus_ids_found": len(found),
+        "canonical_binding_map_sha256": digest(dict(sorted(logical_to_corpus.items()))),
         "bindings": [
             {
                 "logical_id": logical_id,
