@@ -122,7 +122,7 @@ class P07EReadinessContractTests(unittest.TestCase):
     def test_q01_q18_bind_to_unique_stable_full_corpus_ids(self):
         logical_to_corpus = {}
         corpus_to_logical = {}
-        allowed = re.compile(r"^(ent-\\d{6}|rev-\\d{6}|rel-\\d{7}|doc-\\d{6}|actor-\\d{5})$")
+        allowed = re.compile(r"^(ent-[0-9]{6}|rev-[0-9]{6}|rel-[0-9]{7}|doc-[0-9]{6}|actor-[0-9]{5})$")
         for case in self.queries["cases"]:
             logical_ids = case["expected_ids"]
             corpus_ids = case["expected_corpus_ids"]
