@@ -58,21 +58,29 @@ The generator:
 - validates a deterministic reduced fixture, exact Graph B degree quotas, and revision quotas before the full generation;
 - writes no database, search-engine, or production artifacts.
 
-## 4. Local pre-CI verification
+## 4. GitHub Actions execution — PASS
 
-Two complete runs with seed `20261219` produced identical logical and compressed corpus bytes.
+- Workflow run: [50530115978](https://github.com/shubinlabs/human-life-architecture/actions/runs/50530115978).
+- Exact head: `6b0c36aeda982f4b0daaf0de8700818c5d1df65f`.
+- Runtime: CPython 3.13.18.
+- Job: `generate-approved-synthetic-profile` — completed/success.
+- Result: **1,460,000 records** generated; all count and distribution assertions passed.
+- Logical JSONL SHA-256: `5f038954f35ce5ad88a6230ae6edd4377d57df663a4ea7d482653dca4a7875a5`.
+- Compressed corpus size: 12,071,364 bytes.
+- Artifact: `hla-p07e-synthetic-validation-profile-v1`, ID `17325924502`, digest `sha256:25d6fe32116c21987f6899e0ea798d2d4f0329cce0857fa8bb1c721ea6df9796`, configured retention 14 days.
 
-- Status: PASS.
-- Records: 1,460,000.
-- Logical JSONL SHA-256: `66f5cbe9321e9c63957d3a306c51fe22cc46ca8538b1e08f209ce2e9321b1efa`.
-- Compressed corpus size: 11,994,368 bytes.
-- Graph B realized: 80,000 / 15,000 / 5,000 entities at degrees 4 / 12 / 100.
-- Revisions realized: 50,000 / 30,000 / 15,000 / 5,000 entities at 1 / 2 / 4 / 16 revisions.
-- Search text bands realized: 50,000 short / 35,000 medium / 15,000 long.
-- Alias buckets realized: 60,000 none / 30,000 few / 10,000 many.
-- Source kinds realized: 20,000 per kind.
+Realized distributions from the run:
+- Graph B: 80,000 / 15,000 / 5,000 entities at out-degrees 4 / 12 / 100.
+- Revisions: 50,000 / 30,000 / 15,000 / 5,000 entities at 1 / 2 / 4 / 16 revisions.
+- Text bands: 50,000 short / 35,000 medium / 15,000 long.
+- Alias buckets: 60,000 none / 30,000 with 1–3 / 10,000 with 4–12.
+- Lifecycle: 70,000 Active / 20,000 Retired / 10,000 Merged.
+- Search source kinds: 20,000 per kind.
+- Publication and visibility: 70,000 / 20,000 / 10,000 for each approved three-way split.
+- Projection freshness: 90,000 current / 10,000 stale.
+- Entity, revision and search-document language quotas are en/ru/de equalized per dataset, with maximum count difference 1.
 
-This is local generator verification. GitHub Actions execution and artifact read-back are still required before treating the repository run as verified evidence.
+The artifact is a synthetic corpus and manifest only. The run does not exercise candidate engines, concurrent requests, performance, production IAM, or campaign readiness.
 
 ## 5. Q01–Q18 known-answer checksums
 
