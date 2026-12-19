@@ -30,14 +30,14 @@ This approval authorizes readiness-closure work within the boundaries above. It 
 - P07-B Q01–Q18 are workload families; concrete request payloads and expected-result assertions must be explicitly frozen in the closure artefact.
 - Existing synthetic growth corpus: 100k/1m/250k/100k/10k, seed 20261219, logical JSONL SHA-256 `ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461`.
 - Existing bounded ACL evidence: run 50426314265, 22/22 assertions; it is not the full P07-E ACL matrix.
-- The source fixture's undisclosed distributions, candidate-specific transformations and expected-result hashes are not inferred.
+- The owner subsequently approved Synthetic Validation Profile v1.0 on 2026-12-20, including graph variant B and all proposed distributions. The exact profile and realized distributions are recorded in `P07E_SYNTHETIC_VALIDATION_PROFILE_V1.md`; Q01–Q18 expected-ID and case checksums are now explicit. Candidate-specific transformations/load receipts and engine parity are still absent.
 
 ## 3. Workstream execution record
 
 | Workstream | Work completed in this record | Evidence-backed disposition | Remaining closure condition |
 |---|---|---|---|
-| WS-A — Fixture/generator/parity (R-05/R-06) | Added a small deterministic sample fixture manifest, approved growth-profile metadata, referential-integrity validator and three-candidate logical parity receipt contract. | PARTIAL | Full 1.46m-record generator/transformation provenance, realized distributions, candidate load receipts and actual three-candidate parity remain absent. |
-| WS-B — Q01–Q18/workload (R-07/R-08) | Added versioned machine-readable Q01–Q18 cases with request strings, language, principal, expected synthetic IDs and assertion semantics. | R-07: PARTIAL; R-08: OPEN | Catalogue is not yet fully bound to generated corpus entities and executable engine query semantics; operation mix, lifecycle proportions and phase schedule remain unapproved/unfrozen. |
+| WS-A — Fixture/generator/parity (R-05/R-06) | Added the owner-approved Synthetic Validation Profile v1.0, full deterministic streaming generator, exact distribution checks, realized-distribution manifest and successful 1.46m-record CI artifact (run 50530115978). | R-05/R-06: PARTIAL | Candidate-specific transformations, three candidate load receipts, source/projection watermark reconciliation and actual parity remain absent; no engine was loaded. |
+| WS-B — Q01–Q18/workload (R-07/R-08) | Added machine-readable Q01–Q18 cases with expected IDs, SHA-256 checksums for each ID list and case descriptor, plus validator/unit-test enforcement. | R-07: PARTIAL; R-08: OPEN | Known-answer cases remain small contract fixtures, not yet mapped to full generated-corpus IDs or executable engine semantics; request/read-write mix, lifecycle transitions and phase schedule remain unfrozen. |
 | WS-C — Candidates/environment/resources (R-10/R-16/R-17) | Fixed candidate IDs and authority boundaries; specified unknown-preserving manifest requirements. | OPEN / PARTIAL | No candidate image/runtime/topology pins; no complete environment comparability or numeric owner resource ceiling. No provisioning is allowed. |
 | WS-D — Synthetic ACL/freshness/relevance (R-11/R-12/R-13) | Added synthetic public/restricted/closed principals/resources, ACL-01–10 and REV-01–06 known-answer cases, deny-by-default oracle and post-commit zero-leak contract assertions. | R-11: PARTIAL; R-12/R-13: NOT EVALUABLE (owner-approved) | Matrix is a bounded synthetic contract, not a production policy-owner approval or full P07-E ACL/graph/facet/race suite. No production IAM/RLS. |
 | WS-E — Recovery/operations/evidence (R-14/R-15/R-18) | Recorded OD-06 dispositions: RPO/RTO/availability/durability NOT EVALUABLE; defined the recovery/evidence contract fields required. | R-15: NOT EVALUABLE (owner-approved); R-14/R-18: OPEN | Concrete replay/rebuild/reconciliation contract and durable evidence location/retention/export policy remain unresolved. |
@@ -57,7 +57,7 @@ The approved intended shape remains 100 sustained workers, 500 burst workers, fi
 
 ## 6. Current readiness disposition
 
-Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R-15. They are **not PASS** and do not waive any security/correctness gate. R-05/R-06/R-09/R-16 remain PARTIAL. R-07/R-08/R-10/R-11/R-14/R-17/R-18/R-19 remain OPEN until their required artifacts and test evidence exist.
+Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R-15. They are **not PASS** and do not waive any security/correctness gate. R-05/R-06/R-07/R-09/R-11/R-16/R-19 remain PARTIAL. R-08/R-10/R-14/R-17/R-18 remain OPEN. R-07 is not complete because its small known-answer cases are not yet bound to full-corpus generated IDs or executable candidate queries.
 
 ## 7. Protected boundaries
 
@@ -72,7 +72,7 @@ Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R
 
 ## 8. Next action
 
-Implement the OD-07 synthetic-only known-answer harness and the concrete WS-A/WS-B/WS-D fixtures as one bounded change set. Update the readiness manifest only from observed test output and exact read-back; do not infer PASS from this approval record.
+Next: bind the Q01–Q18 known-answer groups to stable IDs in the full generated corpus and extend structural validation without invoking candidate engines. Then address the still-open WS-B request mix/phase contract. Keep candidate loading, engine-backed parity and campaign execution out of scope until separately authorized.
 
 
 ## 9. Synthetic self-test result — 2026-12-19
@@ -100,3 +100,16 @@ A prior expanded suite run 50527425876 succeeded on test-code commit `e560198bb3
 ### CI evidence update — 2026-12-20
 
 P07-E readiness workflow run `50527451342` completed SUCCESS on `d4501f60a0313f5a9d53940eb3ac47b3184f3f01`. The fixture validator and synthetic unittest steps both passed. The subsequent Package 2 workflow run `50527493739` also completed SUCCESS on `02eae0985e396f2d8c86c43dba1d8af755320d50`. These are branch-level checks, not full CI-green evidence for PR #42; Mermaid validation status must be checked separately. R-19 remains PARTIAL.
+
+
+## 10. Owner-approved Synthetic Validation Profile v1.0 — 2026-12-20
+
+The owner approved graph variant B and all other proposed distributions. The full generator and CI execution are now implemented:
+- Profile: `P07E-SYNTHETIC-VALIDATION-PROFILE-1.0`; seed 20261219.
+- Workflow run [50530115978](https://github.com/shubinlabs/human-life-architecture/actions/runs/50530115978) completed SUCCESS on exact head `6b0c36aeda982f4b0daaf0de8700818c5d1df65f`.
+- 1,460,000 records; logical JSONL SHA-256 `5f038954f35ce5ad88a6230ae6edd4377d57df663a4ea7d482653dca4a7875a5`.
+- Artifact `hla-p07e-synthetic-validation-profile-v1`, ID 17325924502, digest `sha256:25d6fe32116c21987f6899e0ea798d2d4f0329cce0857fa8bb1c721ea6df9796`.
+- Exact Graph B, revision, alias, text-length, locale, lifecycle, relation-type, publication, visibility, freshness and source-kind distributions were checked against the approved profile and reported in the machine manifest.
+- Q01–Q18 ID-list and case-descriptor SHA-256 values are now validated by `validate_contract.py` and the unit suite.
+
+Disposition remains bounded: R-05/R-06 PARTIAL because no candidate-specific load receipts or actual three-candidate parity exist; R-07 PARTIAL because known-answer groups are not yet bound to full-corpus generated IDs/engine query execution; R-08 OPEN because operation mix, lifecycle transitions and phase semantics are not frozen. No candidate engine, expanded benchmark, production adapter, provisioning, production DDL/migrations or revision-007 change occurred.
