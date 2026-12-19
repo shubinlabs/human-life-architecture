@@ -37,7 +37,7 @@ This approval authorizes readiness-closure work within the boundaries above. It 
 | Workstream | Work completed in this record | Evidence-backed disposition | Remaining closure condition |
 |---|---|---|---|
 | WS-A — Fixture/generator/parity (R-05/R-06) | Added the owner-approved Synthetic Validation Profile v1.0, full deterministic streaming generator, exact distribution checks, realized-distribution manifest and successful 1.46m-record CI artifact (run 50530115978). | R-05/R-06: PARTIAL | Candidate-specific transformations, three candidate load receipts, source/projection watermark reconciliation and actual parity remain absent; no engine was loaded. |
-| WS-B — Q01–Q18/workload (R-07/R-08) | Added machine-readable Q01–Q18 cases with expected IDs, SHA-256 checksums for each ID list and case descriptor, plus validator/unit-test enforcement. | R-07: PARTIAL; R-08: OPEN | Known-answer cases remain small contract fixtures, not yet mapped to full generated-corpus IDs or executable engine semantics; request/read-write mix, lifecycle transitions and phase schedule remain unfrozen. |
+| WS-B — Q01–Q18/workload (R-07/R-08) | Added stable `expected_corpus_ids` for every logical Q01–Q18 expected ID; validator scanned the full 1.46m-record corpus and confirmed all 22 unique bindings in run 50531589317. | R-07: PARTIAL; R-08: OPEN | Identity binding is complete, but candidate query semantics/execution, request/read-write mix, lifecycle transitions and phase schedule remain unfrozen. The bindings are corpus anchors, not search relevance labels or candidate results. |
 | WS-C — Candidates/environment/resources (R-10/R-16/R-17) | Fixed candidate IDs and authority boundaries; specified unknown-preserving manifest requirements. | OPEN / PARTIAL | No candidate image/runtime/topology pins; no complete environment comparability or numeric owner resource ceiling. No provisioning is allowed. |
 | WS-D — Synthetic ACL/freshness/relevance (R-11/R-12/R-13) | Added synthetic public/restricted/closed principals/resources, ACL-01–10 and REV-01–06 known-answer cases, deny-by-default oracle and post-commit zero-leak contract assertions. | R-11: PARTIAL; R-12/R-13: NOT EVALUABLE (owner-approved) | Matrix is a bounded synthetic contract, not a production policy-owner approval or full P07-E ACL/graph/facet/race suite. No production IAM/RLS. |
 | WS-E — Recovery/operations/evidence (R-14/R-15/R-18) | Recorded OD-06 dispositions: RPO/RTO/availability/durability NOT EVALUABLE; defined the recovery/evidence contract fields required. | R-15: NOT EVALUABLE (owner-approved); R-14/R-18: OPEN | Concrete replay/rebuild/reconciliation contract and durable evidence location/retention/export policy remain unresolved. |
@@ -57,7 +57,7 @@ The approved intended shape remains 100 sustained workers, 500 burst workers, fi
 
 ## 6. Current readiness disposition
 
-Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R-15. They are **not PASS** and do not waive any security/correctness gate. R-05/R-06/R-07/R-09/R-11/R-16/R-19 remain PARTIAL. R-08/R-10/R-14/R-17/R-18 remain OPEN. R-07 is not complete because its small known-answer cases are not yet bound to full-corpus generated IDs or executable candidate queries.
+Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R-15. They are **not PASS** and do not waive any security/correctness gate. R-05/R-06/R-07/R-09/R-11/R-16/R-19 remain PARTIAL. R-08/R-10/R-14/R-17/R-18 remain OPEN. R-07 remains PARTIAL because stable corpus identity bindings are verified, but candidate query semantics and execution are not.
 
 ## 7. Protected boundaries
 
@@ -72,7 +72,7 @@ Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R
 
 ## 8. Next action
 
-Next: bind the Q01–Q18 known-answer groups to stable IDs in the full generated corpus and extend structural validation without invoking candidate engines. Then address the still-open WS-B request mix/phase contract. Keep candidate loading, engine-backed parity and campaign execution out of scope until separately authorized.
+Next: freeze the separate WS-B workload contract—request/read-write mix, lifecycle transition rates and phase schedule—without changing the approved corpus scale or invoking candidate engines. Keep candidate loading, engine-backed parity and campaign execution out of scope until separately authorized.
 
 
 ## 9. Synthetic self-test result — 2026-12-19
@@ -113,3 +113,20 @@ The owner approved graph variant B and all other proposed distributions. The ful
 - Q01–Q18 ID-list and case-descriptor SHA-256 values are now validated by `validate_contract.py` and the unit suite.
 
 Disposition remains bounded: R-05/R-06 PARTIAL because no candidate-specific load receipts or actual three-candidate parity exist; R-07 PARTIAL because known-answer groups are not yet bound to full-corpus generated IDs/engine query execution; R-08 OPEN because operation mix, lifecycle transitions and phase semantics are not frozen. No candidate engine, expanded benchmark, production adapter, provisioning, production DDL/migrations or revision-007 change occurred.
+
+
+## 11. P-07.5 Q01–Q18 full-corpus identity binding — 2026-12-20
+
+The next controlled WS-B task was implemented without expanding benchmark scope:
+- `query_catalog.json` preserves all original Q01–Q18 logical expected IDs and adds positional `expected_corpus_ids` stable record anchors.
+- `validate_corpus_bindings.py` scans the generated JSONL.GZ stream, verifies every binding exists exactly once in the expected dataset namespace, and emits a machine-readable report.
+- `validate_contract.py` and `test_contract.py` check mapping cardinality, namespace format, stable one-to-one mapping and consistency across repeated logical IDs.
+- Package workflow now runs the full-corpus binding validator and uploads the binding report with the corpus and manifest.
+
+Evidence:
+- [Run 50531589317](https://github.com/shubinlabs/human-life-architecture/actions/runs/50531589317) SUCCESS on exact head `73c5a434bfb89a2a3c90580f14f6063e4f10c9ee`.
+- 1,460,000 records scanned; all 18 cases; 22 unique logical IDs; 22 unique corpus IDs found exactly once.
+- Canonical logical-to-corpus map SHA-256: `6010ef3b0b61e7d3ed58c43d739e5b5e522030a47e29a23d9cee8ef17450b244`.
+- Artifact ID `17326838451`, digest `sha256:1175f9a05121e8252982bb15b12b7374b440f02703c487a96c1d131d1a65b9df`.
+
+This closes the identity-binding subtask only. It does not turn the anchors into engine search results or relevance labels. R-07 remains PARTIAL; R-08 remains OPEN. No candidate engine, performance run, expanded campaign, production integration or Revision-007 change occurred.
