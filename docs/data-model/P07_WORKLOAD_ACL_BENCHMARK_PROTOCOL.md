@@ -381,3 +381,8 @@ The remaining P-07 work is consolidated into one coordinated execution campaign 
 - Owner explicitly approved the exact `P07-E-EP v1.0.0` as the final executable profile with the confirmation: “Подтверждаю”. The approval is tied to the profile already pinned in the protocol source lock: HLA commit `54e9bcb4d2c4d391360fca24286253e495639809`, profile blob `ffc844e45e427696256acaa96a6b6bcf42319aaf`.
 - This closes readiness item R-03 only. It does **not** authorize campaign start, harness implementation, candidate provisioning, or any expanded benchmark. A separate explicit authorization to start the entire P07-E campaign remains mandatory after all other readiness blockers are resolved.
 - Readiness changes from 4 PASS / 5 PARTIAL / 11 OPEN to **5 PASS / 4 PARTIAL / 11 OPEN**. All other checklist statuses and execution boundaries remain unchanged.
+
+
+### P07-E readiness closure bundle
+- Consolidated the 15 remaining readiness items R-05–R-19 into `P07_E_READINESS_CLOSURE_BUNDLE_v1.0.0.md` (commit `7416dd56af68cb87407dabb950b841d7025a394e`). The bundle groups all work into six coordinated workstreams and one owner-decision batch OD-01–OD-08.
+- The bundle is not a campaign-start authorization. No expanded benchmark, candidate provisioning, production DDL/migrations/IAM/RLS or engine selection is authorized. Readiness remains 5 PASS / 4 PARTIAL / 11 OPEN until each item has its required evidence.
