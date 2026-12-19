@@ -414,3 +414,26 @@ Observed on the runner:
 - No database or search endpoint was contacted; no network/database/search connection was attempted.
 
 **Interpretation and boundary:** the ARM64 GitHub-hosted runner provides a discoverable and loadable system libpq, and all approved Python client modules initialize successfully in this disposable runner context. The observed libpq 19.0 is a runner-provided system-library fact, not an owner-approved libpq pin, not a PostgreSQL server version, and not yet a guarantee that a future candidate image will contain the same library. Candidate runtime image/system-library parity remains to be specified. No image was pulled; no container or engine was started; no candidate data or benchmark was run.
+
+
+## WS-C common ARM64 adapter runtime base — technical audit — 2026-12-20
+
+The owner approved the principle of one common pinned ARM64 runtime base for PG-FTS, OS-AUTH and HYBRID. The technical audit selected the following base and system-library inputs, pending owner ratification:
+
+| Layer | Candidate pin | Verification |
+|---|---|---|
+| Python base | \`docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72\` | \`linux/arm64/v8\` child manifest; OCI index and child digest verified |
+| OCI index | \`sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534\` | Raw index SHA-256 verified |
+| OS / Python | Debian 13 Trixie / Python \`3.13.18\` | OCI config reports \`linux/arm64\`; Python config pin checked |
+| PostgreSQL client library | \`libpq5=17.12-0+deb13u1\`, \`arm64\` | Debian package metadata and bytes verified |
+| Package SHA-256 | \`bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb\` | Download checksum matched; package not installed |
+
+**Evidence:** metadata-only GitHub Actions run [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit \`989334aca37c3ecc731e96627faa441f4cce982a\`, native \`ubuntu-24.04-arm\` runner. The workflow verifies the raw OCI index digest, resolves and verifies the ARM64 child manifest, checks OCI config architecture and Python version, and downloads/checksums/inspects the Debian ARM64 package without installing it.
+
+Detailed evidence: \`docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md\`.
+
+The prior runner observation of libpq 19.0 is not part of the selected candidate runtime; the candidate system library is libpq 17.12 from Debian Trixie.
+
+**Still open:** pin a Debian snapshot timestamp and complete transitive OS package closure; define the derived runtime image recipe and hardening; obtain owner ratification of the base child digest and libpq package pin. The final derived runtime image digest remains UNKNOWN because it has not been built.
+
+This audit did not pull image layers, build/publish a runtime image, install the package, create containers, start PostgreSQL/OpenSearch, load candidate data or run a benchmark. It does not authorize provisioning or campaign start. Revision-007 remains FROZEN / UNCHANGED.
