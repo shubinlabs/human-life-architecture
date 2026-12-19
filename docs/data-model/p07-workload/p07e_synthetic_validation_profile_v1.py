@@ -224,6 +224,7 @@ def write_corpus(seed: int, output: Path, counts: Counts = APPROVED_COUNTS) -> d
     expected_dist = {
         "node_type": Counter(dict(zip(NODE_TYPES, equal_counts(counts.entities, len(NODE_TYPES))))),
         "lifecycle": Counter(dict(zip(("Active", "Retired", "Merged"), quotas(counts.entities, (70, 20, 10))))),
+        "entity_locale": Counter(dict(zip(LOCALES, equal_counts(counts.entities, len(LOCALES))))),
         "relation_type": Counter(dict(zip(RELATION_TYPES, equal_counts(counts.relations, len(RELATION_TYPES))))),
         "alias_bucket": Counter(dict(zip(("none", "few", "many"), quotas(counts.entities, (60, 30, 10))))),
         "out_degree": Counter({"4": counts.entities * 80 // 100, "12": counts.entities * 15 // 100, "100": counts.entities * 5 // 100}),
