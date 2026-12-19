@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Disposable, synthetic-only PostgreSQL FTS vs OpenSearch benchmark.
 
+P-07-007 adds a like-for-like TCP endpoint probe and separate protocol readiness metrics.
+
 The corpus is derived deterministically from the approved P-07 profile. Search text is
 synthetic and exists only to exercise the two engines with identical documents.
 No HLA production schema, data, IAM adapter, or deployment is touched.
