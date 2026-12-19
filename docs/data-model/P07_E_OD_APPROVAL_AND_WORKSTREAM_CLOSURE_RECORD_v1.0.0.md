@@ -1,0 +1,75 @@
+# P07-E — Owner Approval and Workstream Closure Record
+
+**Record ID:** P07-E-OD-WSC  
+**Version:** 1.0.0  
+**Date:** 2026-12-19  
+**Branch:** `stage-03/p07-integrated-closure-2026-12-19-v2`  
+**Governing profile:** P07-E-EP v1.0.0  
+**Campaign:** NOT STARTED — separate start authorization still required
+
+## 1. Owner approval record
+
+The owner explicitly approved the complete consolidated decision batch OD-01–OD-08 with the response **“Утверждаю.”** This record captures that approval against the exact OD-01–OD-08 definitions in [P07-E Readiness Closure Bundle v1.0.0](./P07_E_READINESS_CLOSURE_BUNDLE_v1.0.0.md).
+
+| Decision | Recorded approval and permitted scope |
+|---|---|
+| OD-01 | Reuse the already-approved synthetic baseline: 100,000 entities; 1,000,000 relations; 250,000 revisions; 100,000 search documents; 10,000 synthetic actors; seed 20261219. Deterministic documentary fixture/parity validation is permitted. Undocumented distributions remain UNKNOWN/TBD. |
+| OD-02 | Create the concrete Q01–Q18 known-answer catalogue and synthetic request/lifecycle mix, preserving P07-B semantics and leaving revision-007 unchanged. |
+| OD-03 | Define phase semantics for the already-approved intended shape of 100 sustained / 500 burst and five cold/five warm repeats. Definition work only; actual execution remains reserved. |
+| OD-04 | Prepare disposable-only candidate configuration and synthetic authorization contracts. Production IAM/RLS and production adapters remain prohibited. |
+| OD-05 | Accept NOT EVALUABLE for W_public absent an owner-approved numeric target, and NOT EVALUABLE for relevance absent adjudicated labels/method. Security freshness, revocation and zero-leak hard gates remain mandatory. |
+| OD-06 | Prepare synthetic-only recovery/replay/rebuild and evidence-custody contracts. RPO, RTO, availability and durability are NOT EVALUABLE absent numeric owner targets. |
+| OD-07 | Implement and run deterministic known-answer self-tests on synthetic fixtures only. No engine-backed benchmark, candidate service, production integration or provisioning. |
+| OD-08 | Prepare a common disposable-environment/resource-stop manifest. Pin only observable facts; hardware/cost values not evidenced remain UNKNOWN. No provisioning. |
+
+This approval authorizes readiness-closure work within the boundaries above. It does **not** authorize the P07-E campaign, expanded benchmark, candidate provisioning/deployment, production DDL/schema/ORM/migrations, production IAM/RLS, final engine selection, or PR #42 merge.
+
+## 2. Normative inputs rechecked
+
+- P07-A/B/C/D/E v1.0.0 and P07-E-EP v1.0.0 remain the governing source set.
+- P07-B Q01–Q18 are workload families; concrete request payloads and expected-result assertions must be explicitly frozen in the closure artefact.
+- Existing synthetic growth corpus: 100k/1m/250k/100k/10k, seed 20261219, logical JSONL SHA-256 `ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461`.
+- Existing bounded ACL evidence: run 50426314265, 22/22 assertions; it is not the full P07-E ACL matrix.
+- The source fixture's undisclosed distributions, candidate-specific transformations and expected-result hashes are not inferred.
+
+## 3. Workstream execution record
+
+| Workstream | Work completed in this record | Evidence-backed disposition | Remaining closure condition |
+|---|---|---|---|
+| WS-A — Fixture/generator/parity (R-05/R-06) | Reconciled approved cardinalities, seed and existing corpus hash; separated shared logical identity from candidate-specific load identities. | PARTIAL | Generator file/dependency lock, distributions, transformation/load receipts, candidate parity and validator execution remain absent. |
+| WS-B — Q01–Q18/workload (R-07/R-08) | Confirmed P07-B as normative source; defined the required catalogue fields and separation of fixture distributions from request mix. | OPEN | Concrete per-query payloads, deterministic expected IDs/counts/forbidden IDs, operation mix and lifecycle proportions must be committed and validated. |
+| WS-C — Candidates/environment/resources (R-10/R-16/R-17) | Fixed candidate IDs and authority boundaries; specified unknown-preserving manifest requirements. | OPEN / PARTIAL | No candidate image/runtime/topology pins; no complete environment comparability or numeric owner resource ceiling. No provisioning is allowed. |
+| WS-D — Synthetic ACL/freshness/relevance (R-11/R-12/R-13) | Recorded OD-05 dispositions: W_public NOT EVALUABLE; relevance NOT EVALUABLE. Existing 22/22 ACL evidence retained as bounded evidence only. | R-12 and R-13: NOT EVALUABLE (owner-approved); R-11: OPEN | Full synthetic principal/action/resource/context matrix, zero-leak oracle and deterministic matrix tests remain required. No production IAM/RLS. |
+| WS-E — Recovery/operations/evidence (R-14/R-15/R-18) | Recorded OD-06 dispositions: RPO/RTO/availability/durability NOT EVALUABLE; defined the recovery/evidence contract fields required. | R-15: NOT EVALUABLE (owner-approved); R-14/R-18: OPEN | Concrete replay/rebuild/reconciliation contract and durable evidence location/retention/export policy remain unresolved. |
+| WS-F — Disposable harness/self-test (R-19) | OD-07 authorizes synthetic-only harness/self-test implementation; prohibited integrations and result semantics are fixed. | OPEN pending implementation and test result | Commit the bounded harness, deterministic fixture/oracle tests, machine-readable output and successful CI/read-back. No candidate engine execution. |
+
+## 4. Phase-definition constraints (OD-03)
+
+The approved intended shape remains 100 sustained workers, 500 burst workers, five cold and five warm repeats. The following are mandatory explicit fields in the phase manifest and must not be guessed: ramp/arrival model, hold duration, phase transition, warm-up, cold-cache reset and verification, repeat-to-candidate mapping, timeout/retry policy, cancellation and dropped-work accounting. Until those values are approved and pinned, R-09 remains PARTIAL and no phase is executed.
+
+## 5. Environment and resource stop policy (OD-08)
+
+- Use a disposable CI/test environment only; no production credentials, data, services or network dependencies.
+- Record runner image/OS/architecture, runtime and dependency versions only when observable from the actual run.
+- Unknown CPU model, memory ceiling, storage throughput, network characteristics, region, co-tenancy and spend remain UNKNOWN; do not substitute generic GitHub-hosted runner assumptions for observed facts.
+- The self-test must be bounded by an explicit wall-clock timeout and terminate on malformed input, fixture mismatch, secret leakage or unexpected external access.
+- No candidate services are started and no infrastructure is provisioned by this closure record.
+
+## 6. Current readiness disposition
+
+Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R-15. They are **not PASS** and do not waive any security/correctness gate. R-05/R-06/R-09/R-16 remain PARTIAL. R-07/R-08/R-10/R-11/R-14/R-17/R-18/R-19 remain OPEN until their required artifacts and test evidence exist.
+
+## 7. Protected boundaries
+
+- Revision-007: FROZEN / UNCHANGED.
+- P07-E expanded campaign: NOT STARTED; campaign ID and run IDs unassigned.
+- No engine-backed candidate test, load, concurrency, cold/warm measurement or performance comparison.
+- No candidate provisioning/deployment.
+- No production DDL/schema/ORM/migrations or production IAM/RLS/adapters.
+- No final engine selection.
+- PR #42 remains Open/Draft/Unmerged unless separately authorized.
+- P07-G04 remains OPEN; P07-G10 remains NOT PASSED; P-07 closure remains incomplete.
+
+## 8. Next action
+
+Implement the OD-07 synthetic-only known-answer harness and the concrete WS-A/WS-B/WS-D fixtures as one bounded change set. Update the readiness manifest only from observed test output and exact read-back; do not infer PASS from this approval record.
