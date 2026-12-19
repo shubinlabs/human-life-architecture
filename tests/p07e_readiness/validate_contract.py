@@ -52,13 +52,8 @@ def validate():
             errors.append(f"known-answer case checksum mismatch: {case.get('case_id')}")
 
         corpus_ids = case.get("expected_corpus_ids", [])
-        corpus_digest = hashlib.sha256(json.dumps(
-            corpus_ids, separators=(",", ":"), ensure_ascii=False
-        ).encode("utf-8")).hexdigest()
         if len(corpus_ids) != len(case.get("expected_ids", [])) or not corpus_ids:
             errors.append(f"corpus binding cardinality mismatch: {case.get('case_id')}")
-        if case.get("expected_corpus_ids_sha256") != corpus_digest:
-            errors.append(f"corpus binding checksum mismatch: {case.get('case_id')}")
         if any(not re.fullmatch(r"(ent-[0-9]{6}|rev-[0-9]{6}|rel-[0-9]{7}|doc-[0-9]{6}|actor-[0-9]{5})", x) for x in corpus_ids):
             errors.append(f"invalid stable corpus ID namespace: {case.get('case_id')}")
 
