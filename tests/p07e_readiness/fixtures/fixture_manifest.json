@@ -192,7 +192,15 @@
       "stale": 10
     },
     "search_source_kinds_each": 20000,
-    "status": "APPROVED_PROFILE; CI execution pending",
-    "profile_boundary": "synthetic fixture generation only; does not modify Revision-007 or authorize engine-backed benchmark execution"
+    "status": "PASS",
+    "profile_boundary": "synthetic fixture generation only; does not modify Revision-007 or authorize engine-backed benchmark execution",
+    "workflow_run": 50530115978,
+    "workflow_head": "6b0c36aeda982f4b0daaf0de8700818c5d1df65f",
+    "logical_jsonl_sha256": "5f038954f35ce5ad88a6230ae6edd4377d57df663a4ea7d482653dca4a7875a5",
+    "compressed_corpus_bytes": 12071364,
+    "artifact_name": "hla-p07e-synthetic-validation-profile-v1",
+    "artifact_id": 17325924502,
+    "artifact_digest": "sha256:25d6fe32116c21987f6899e0ea798d2d4f0329cce0857fa8bb1c721ea6df9796",
+    "artifact_retention_days": 14
   }
 }
