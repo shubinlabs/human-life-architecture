@@ -116,7 +116,7 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-16 | P07-A candidate-comparable execution environment | Existing CI evidence identifies Ubuntu-hosted runners and Python 3.13.x for synthetic checks only; candidate runtime versions, topology, storage, network and cache environment are not pinned | PARTIAL |
 | R-17 | Resource/cost envelope and stop limits | No approved CPU, memory, storage, network, duration or spend ceilings | OPEN |
 | R-18 | Evidence storage, integrity, access and retention | GitHub Actions artifacts are available, but existing workflows use finite 14/30-day retention; no approved durable campaign evidence location/retention policy is recorded | OPEN |
-| R-19 | P07-E disposable harness and known-answer self-test | Expanded fixture/query/ACL contract tests and standalone validator added; earlier expanded suite run 50527425876 succeeded; final validator-inclusive run 50527439168 was queued at last verification | PARTIAL |
+| R-19 | P07-E disposable harness and known-answer self-test | Validator-inclusive run 50527451342 completed SUCCESS on head d4501f60a0313f5a9d53940eb3ac47b3184f3f01; validator and synthetic unittest steps passed; full 65-test harness remains incomplete | PARTIAL |
 | R-20 | Revision-007 freeze and protected boundaries reconfirmed | Profile explicitly forbids changing revision-007; this manifest preserves no-run/no-production/no-merge boundaries | PASS |
 
 **Readiness result:** 5 PASS, 7 PARTIAL, 5 OPEN, 3 NOT EVALUABLE. R-03 remains PASS. Owner-approved NOT EVALUABLE dispositions apply only to R-12 (`W_public`), R-13 (relevance) and R-15 (numeric operational targets); they are not PASS and do not waive security, correctness, recovery-contract or evidence requirements. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
@@ -222,3 +222,8 @@ GitHub Actions run [50527039426](https://github.com/shubinlabs/human-life-archit
 - **WS-D:** added `tests/p07e_readiness/fixtures/acl_matrix.json` with public/restricted/closed resources, five synthetic principals, ACL-01–10 and REV-01–06 scenarios, fail-closed rules and zero-post-commit disclosure invariant. This is a synthetic contract only, not production IAM or complete P07-E ACL suite. R-11 is PARTIAL; R-12/R-13 remain owner-approved NOT EVALUABLE.
 - **WS-F:** expanded the self-test and added a standalone validator; the validator-inclusive CI result is tracked separately. R-19 is PARTIAL, not PASS.
 - No engine-backed candidate test, expanded benchmark, provisioning, production DDL/migration/IAM/RLS or revision-007 change occurred.
+
+
+### R-19 validator-inclusive CI evidence — 2026-12-20
+
+[Run 50527451342](https://github.com/shubinlabs/human-life-architecture/actions/runs/50527451342) completed SUCCESS on exact head `d4501f60a0313f5a9d53940eb3ac47b3184f3f01`. Both `Validate synthetic fixture contract` and `Run synthetic-only contract tests` succeeded. This confirms structural validation of the bounded fixture, Q01–Q18 catalogue and ACL matrix plus the synthetic contract tests. It does not prove candidate engine parity, full ACL/race coverage, recovery, performance or the 65-test P07-E matrix. R-19 therefore remains PARTIAL.
