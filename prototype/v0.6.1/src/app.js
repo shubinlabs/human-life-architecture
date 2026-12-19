@@ -5,6 +5,7 @@ import { ThemeController } from './ui/theme-controller.js';
 import { Toast } from './ui/toast.js';
 import { SidebarController } from './ui/sidebar-controller.js';
 import { ReaderSettings } from './ui/reader-settings.js';
+import { ReadingProgress } from './ui/reading-progress.js?v=20261219-37';
 import { ArticleEditor } from './ui/article-editor.js';
 import { downloadArticlePdf } from './ui/article-pdf.js';
 
@@ -22,7 +23,10 @@ class ArchitectureApp {
     this.searchInput = this.getRequiredElement('searchInput');
     this.toast = new Toast(this.getRequiredElement('toast'));
     this.readerSettings = new ReaderSettings();
+    this.readingProgress = new ReadingProgress();
     this.articleEditor = null;
+    this.lastProgressWrite = 0;
+    this.progressFramePending = false;
 
     let authorViewMode = 'large';
     try {
@@ -39,6 +43,7 @@ class ArchitectureApp {
       currentChapter: 0,
       currentArticle: '01-01',
       selectedAuthor: 'vygotsky',
+      readingProgress: this.readingProgress.getSnapshot(),
     };
 
     this.authorPopover = new AuthorPopover({
@@ -67,6 +72,8 @@ class ArchitectureApp {
 
   bindEvents() {
     document.addEventListener('click', (event) => this.handleDocumentClick(event));
+    window.addEventListener('scroll', () => this.handleReadingScroll(), { passive: true });
+    window.addEventListener('pagehide', () => this.persistReadingPosition());
     this.getRequiredElement('searchForm').addEventListener('submit', (event) => {
       event.preventDefault();
       this.handleSearch();
@@ -108,6 +115,12 @@ class ArchitectureApp {
     if (control.hasAttribute('data-author')) {
       event.preventDefault();
       this.authorPopover.open(control.dataset.author, control);
+      return;
+    }
+
+    if (control.hasAttribute('data-resume-reading')) {
+      event.preventDefault();
+      this.resumeReading();
       return;
     }
 
@@ -162,11 +175,101 @@ class ArchitectureApp {
   navigate(pageId) {
     if (!PAGE_IDS.has(pageId)) return;
 
+    this.persistReadingPosition();
     this.authorPopover.close({ restoreFocus: false });
     this.state.currentPage = pageId;
     this.sidebar.closeAfterNavigation();
+    const location = this.getCurrentReadingLocation();
+    if (location) this.readingProgress.markStarted(location);
     this.render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (location) this.restoreReadingPosition(location);
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  getCurrentReadingLocation() {
+    const page = this.state.currentPage;
+    if (!['book', 'chapter', 'article'].includes(page)) return null;
+    const location = {
+      page,
+      bookId: this.state.currentBook,
+      chapterIndex: this.state.currentChapter,
+    };
+    if (page === 'article') {
+      location.articleId = this.state.currentArticle;
+      location.chapterIndex = 0;
+      location.title = chapterArticles.find((item) => item.id === this.state.currentArticle)?.title || 'Статья';
+    } else if (page === 'chapter') {
+      location.title = chapterGroups.flatMap((group) => group.chapters)[this.state.currentChapter] || 'Глава';
+    } else {
+      location.title = getBookTitle(this.state.currentBook);
+    }
+    return location;
+  }
+
+  resumeReading() {
+    const location = this.readingProgress.getLastLocation();
+    if (!location) return;
+    this.state.currentBook = location.bookId || '01';
+    this.state.currentChapter = Number(location.chapterIndex) || 0;
+    if (location.articleId) this.state.currentArticle = location.articleId;
+    this.state.currentPage = location.page;
+    this.sidebar.closeAfterNavigation();
+    this.render();
+    this.restoreReadingPosition(location);
+  }
+
+  restoreReadingPosition(location) {
+    const ratio = this.readingProgress.getScrollRatio(location);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: Math.round(maxScroll * ratio), behavior: 'auto' });
+    }));
+  }
+
+  handleReadingScroll() {
+    if (this.progressFramePending) return;
+    this.progressFramePending = true;
+    window.requestAnimationFrame(() => {
+      this.progressFramePending = false;
+      if (Date.now() - this.lastProgressWrite < 400) return;
+      this.persistReadingPosition();
+    });
+  }
+
+  persistReadingPosition() {
+    const location = this.getCurrentReadingLocation();
+    if (!location) return;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const scrollRatio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+    let progress = null;
+    if (location.page === 'article') {
+      const body = this.content.querySelector('.article-body');
+      if (body) {
+        const rect = body.getBoundingClientRect();
+        const visible = Math.max(0, Math.min(rect.height, window.innerHeight - rect.top));
+        progress = rect.height > 0 ? (visible / rect.height) * 100 : 0;
+      }
+    }
+    this.readingProgress.savePosition(location, { scrollRatio, scrollY: window.scrollY, progress });
+    this.lastProgressWrite = Date.now();
+    this.state.readingProgress = this.readingProgress.getSnapshot();
+    this.refreshProgressUI();
+  }
+
+  refreshProgressUI() {
+    const snapshot = this.readingProgress.getSnapshot();
+    document.querySelectorAll('[data-progress-kind][data-progress-id]').forEach((element) => {
+      const kind = element.dataset.progressKind;
+      const id = element.dataset.progressId;
+      const record = kind === 'article' ? snapshot.articles[id]
+        : kind === 'chapter' ? snapshot.chapters[id]
+          : snapshot.books[id];
+      if (!record?.started) return;
+      const fill = element.querySelector('[data-progress-fill]');
+      const label = element.querySelector('[data-progress-label]');
+      if (fill) fill.style.width = `${record.progress || 0}%`;
+      if (label) label.textContent = `${record.progress || 0}%`;
+    });
   }
 
   openAuthorProfile(authorId) {
@@ -175,6 +278,7 @@ class ArchitectureApp {
   }
 
   render() {
+    this.state.readingProgress = this.readingProgress.getSnapshot();
     this.content.innerHTML = renderPage(this.state);
     this.updateBreadcrumbs();
     this.updateNavigation();
