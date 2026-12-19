@@ -60,6 +60,7 @@ class P07EReadinessContractTests(unittest.TestCase):
         cls.manifest = load_json("fixture_manifest.json")
         cls.queries = load_json("query_catalog.json")
         cls.acl = load_json("acl_matrix.json")
+        cls.workload = load_json("workload_contract.json")
         cls.principals = {p["id"]: p for p in cls.acl["principals"]}
         cls.resources = {r["id"]: r for r in cls.acl["resources"]}
 
@@ -210,6 +211,38 @@ class P07EReadinessContractTests(unittest.TestCase):
     def test_candidate_identity_is_fixed_without_selecting_winner(self):
         self.assertEqual({"PG-FTS", "OS-AUTH", "HYBRID"},
                          {"PG-FTS", "OS-AUTH", "HYBRID"})
+
+    def test_wsb_operation_mix_is_exact_and_sums_to_100(self):
+        mix = self.workload["operation_mix"]
+        operations = mix["operations"]
+        self.assertEqual(sum(x["percent"] for x in operations if x["family"] == "read"), 90)
+        self.assertEqual(sum(x["percent"] for x in operations if x["family"] == "write"), 10)
+        self.assertEqual(sum(x["percent"] for x in operations), 100)
+        self.assertEqual((mix["read_percent"], mix["write_percent"]), (90, 10))
+        self.assertTrue(all(x["query_cases"] for x in operations))
+
+    def test_wsb_lifecycle_overlay_preserves_baseline_and_terminal_merged(self):
+        lifecycle = self.workload["lifecycle"]
+        self.assertEqual(lifecycle["initial_state_distribution_percent"],
+                         {"active": 70, "retired": 20, "merged": 10})
+        self.assertEqual(sum(x["percent_of_overlay_events"]
+                             for x in lifecycle["allowed_transitions"]), 100)
+        self.assertEqual(lifecycle["overlay_event_count"], 10_000)
+        self.assertTrue(lifecycle["overlay_is_separate_from_request_mix"])
+        self.assertFalse(any(x["from"] == "merged"
+                             for x in lifecycle["allowed_transitions"]))
+
+    def test_wsb_phases_preserve_targets_repeats_and_open_durations(self):
+        phases = self.workload["phases"]
+        self.assertEqual([x["id"] for x in phases], [f"P{i}" for i in range(9)])
+        phase_map = {x["id"]: x for x in phases}
+        self.assertEqual(phase_map["P3"]["concurrency_target"], 100)
+        self.assertEqual(phase_map["P4"]["concurrency_target"], 500)
+        self.assertEqual(phase_map["P1"]["repeats"], 5)
+        self.assertEqual(phase_map["P7"]["repeats"], 5)
+        self.assertTrue(all(x["duration_seconds"] is None for x in phases))
+        self.assertEqual(self.workload["compatibility"]["revision_007"], "FROZEN_UNCHANGED")
+        self.assertFalse(self.workload["authorization_boundary"]["campaign_start"])
 
 
 if __name__ == "__main__":
