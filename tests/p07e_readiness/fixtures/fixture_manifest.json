@@ -141,5 +141,58 @@
   "generator_commit": "NOT CAPTURED",
   "candidate_load_receipts": "NOT PRESENT — no candidate engine loads or parity claims",
   "parity_rule": "same fixture_id, seed, logical payload SHA-256 and source revision watermark across candidates; candidate-specific physical metadata recorded separately",
-  "profile_boundary": "does not modify revision-007 and does not authorize a benchmark"
+  "profile_boundary": "does not modify revision-007 and does not authorize a benchmark",
+  "synthetic_validation_profile": {
+    "profile_id": "P07E-SYNTHETIC-VALIDATION-PROFILE-1.0",
+    "owner_approval_date": "2026-12-20",
+    "seed": 20261219,
+    "generator": "docs/data-model/p07-workload/p07e_synthetic_validation_profile_v1.py",
+    "graph_degree_variant": "B",
+    "graph_out_degree_percent": {
+      "4": 80,
+      "12": 15,
+      "100": 5
+    },
+    "revisions_per_entity_percent": {
+      "1": 50,
+      "2": 30,
+      "4": 15,
+      "16": 5
+    },
+    "entity_types": "K-01..K-09 equal quotas; max count delta 1",
+    "lifecycle_percent": {
+      "Active": 70,
+      "Retired": 20,
+      "Merged": 10
+    },
+    "relation_types": "REL-001..REL-030 equal quotas; max count delta 1",
+    "languages": "en/ru/de equal quotas; max count delta 1 per dataset",
+    "text_length_percent": {
+      "short_50_200": 50,
+      "medium_201_2000": 35,
+      "long_2001_12000": 15
+    },
+    "aliases_percent": {
+      "none": 60,
+      "one_to_three": 30,
+      "four_to_twelve": 10
+    },
+    "publication_percent": {
+      "Published": 70,
+      "Draft": 20,
+      "Retracted": 10
+    },
+    "visibility_percent": {
+      "Public": 70,
+      "Restricted": 20,
+      "Private": 10
+    },
+    "projection_freshness_percent": {
+      "current": 90,
+      "stale": 10
+    },
+    "search_source_kinds_each": 20000,
+    "status": "APPROVED_PROFILE; CI execution pending",
+    "profile_boundary": "synthetic fixture generation only; does not modify Revision-007 or authorize engine-backed benchmark execution"
+  }
 }
