@@ -19,7 +19,12 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "ea70815108bd4283f837f0aba864f2e11f906bca769632f532665dd3b84316a4",
-      "case_checksum_sha256": "f7cb140fdad1b9001d8aa9d71a6f9e5292f31e7ff668f02cf13a11a6414a9734"
+      "case_checksum_sha256": "f7cb140fdad1b9001d8aa9d71a6f9e5292f31e7ff668f02cf13a11a6414a9734",
+      "expected_corpus_ids": [
+        "ent-000000"
+      ],
+      "expected_corpus_ids_sha256": "b51b044a097db7b1d38d3ba5a99e51890601320a52cb04390d6d6d2d605ae9da",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q02",
@@ -34,7 +39,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "c76ba94f0c97368bed410d49029fa5ac1f2f758a099409e1f2d108b6e718bd06",
-      "case_checksum_sha256": "e373587309592db005a3f7b41499f4ae1c225eca73e4cde5cb3b95abe278b56e"
+      "case_checksum_sha256": "e373587309592db005a3f7b41499f4ae1c225eca73e4cde5cb3b95abe278b56e",
+      "expected_corpus_ids": [
+        "ent-000001",
+        "ent-000002"
+      ],
+      "expected_corpus_ids_sha256": "e625182f059d4bf661499b21bcb24cccbbcb7d354af166b9970e4ada3b63445c",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q03",
@@ -48,7 +59,12 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "6ae80d7c5f82609790942490f7b9dc51fe96e4d6a660a76bc894632f65e88bda",
-      "case_checksum_sha256": "d0e2a756489af5f89eda272ec60950d65f6e800bc9390de4b9a68e6dc9d94171"
+      "case_checksum_sha256": "d0e2a756489af5f89eda272ec60950d65f6e800bc9390de4b9a68e6dc9d94171",
+      "expected_corpus_ids": [
+        "ent-000003"
+      ],
+      "expected_corpus_ids_sha256": "0d7aad66910676aab309a01530c114ad81a72d91a100f107c02bb9b101f79622",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q04",
@@ -62,7 +78,12 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "8cc6d59c3c21644c72fbfa5ba2274720760b52cc7d96f71e803ba0c8b50e6846",
-      "case_checksum_sha256": "ecc252551771660796792f423bc732111d894a687c691e0d127fe37dcd777541"
+      "case_checksum_sha256": "ecc252551771660796792f423bc732111d894a687c691e0d127fe37dcd777541",
+      "expected_corpus_ids": [
+        "ent-000001"
+      ],
+      "expected_corpus_ids_sha256": "636a215cd47a5ebe80056f42162ca6fd5527ac3f37b515de673984be07bae916",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q05",
@@ -76,7 +97,12 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "28618020cd1576204895731a77b625ef1e7d4afb037c03a4b8177c1bf4dab4fe",
-      "case_checksum_sha256": "7a8f9330ab12c2269762656db63b0633dcb2caff45fcfbbca70e4406b8c615b1"
+      "case_checksum_sha256": "7a8f9330ab12c2269762656db63b0633dcb2caff45fcfbbca70e4406b8c615b1",
+      "expected_corpus_ids": [
+        "ent-000004"
+      ],
+      "expected_corpus_ids_sha256": "afd1acb4a309fbea461ae6a5e20df3b102182fb4b3c5f2dff19a9721b2d22c37",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q06",
@@ -91,7 +117,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "40bbe57a9c6ec5eb07a17bf8ce760dc96883faae039590180b4e5342f7bc9a22",
-      "case_checksum_sha256": "398011a4ef8a339cfcb9ccaf18c5c47359a0fa6a4930cc2b85fd4e39609ca91b"
+      "case_checksum_sha256": "398011a4ef8a339cfcb9ccaf18c5c47359a0fa6a4930cc2b85fd4e39609ca91b",
+      "expected_corpus_ids": [
+        "ent-000003",
+        "ent-000005"
+      ],
+      "expected_corpus_ids_sha256": "cb2919031231377d928a969c3afe3ce92d89e5b56e9547029af621051bac3d35",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q07",
@@ -105,7 +137,12 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "ea70815108bd4283f837f0aba864f2e11f906bca769632f532665dd3b84316a4",
-      "case_checksum_sha256": "7750702ce2db90f6194d8ab142b5072e1a0e10ce166c5f5702c86bb34920d13a"
+      "case_checksum_sha256": "7750702ce2db90f6194d8ab142b5072e1a0e10ce166c5f5702c86bb34920d13a",
+      "expected_corpus_ids": [
+        "ent-000000"
+      ],
+      "expected_corpus_ids_sha256": "b51b044a097db7b1d38d3ba5a99e51890601320a52cb04390d6d6d2d605ae9da",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q08",
@@ -120,7 +157,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "a6c77ba8d660f45d2b3a6faa16b7b26793693d8f05e33b4093add144d4486f8f",
-      "case_checksum_sha256": "0733648479d47876c3c7195704edb3a986796b8df69e51760d46602dacddc914"
+      "case_checksum_sha256": "0733648479d47876c3c7195704edb3a986796b8df69e51760d46602dacddc914",
+      "expected_corpus_ids": [
+        "ent-000007",
+        "ent-000008"
+      ],
+      "expected_corpus_ids_sha256": "49fc365996d968a0f9fd4d14c44c0acedd3c8e460be3a1d73b240e58717d2b24",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q09",
@@ -135,7 +178,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "5e0884b54c52b9d9d561f62066bc874e5b647dce9aa9405e472f1585b84dea6e",
-      "case_checksum_sha256": "5025a8729aac12aa4261b92127a25e42cdf138b12ad1309364a6647c81e2f95d"
+      "case_checksum_sha256": "5025a8729aac12aa4261b92127a25e42cdf138b12ad1309364a6647c81e2f95d",
+      "expected_corpus_ids": [
+        "ent-000005",
+        "ent-000006"
+      ],
+      "expected_corpus_ids_sha256": "7ae2941171da2fee84b3454669300521bd26dfb7ea9d6cba0e100f1f9b5c5355",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q10",
@@ -150,7 +199,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "f45eb93c734d561c281c9d72e9969cf43a4d1e783e942cf11808ca4d438f75bb",
-      "case_checksum_sha256": "b7adca50c3e51e8f05dd158a43b30f766d6b79399e1bfe9ced95e2ec20136d83"
+      "case_checksum_sha256": "b7adca50c3e51e8f05dd158a43b30f766d6b79399e1bfe9ced95e2ec20136d83",
+      "expected_corpus_ids": [
+        "rev-000000",
+        "rev-000001"
+      ],
+      "expected_corpus_ids_sha256": "0f4bc6e2ea09a8a8614f6e18a6e3bbcfcfcd6a0049bad64f8aa207b771eda74c",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q11",
@@ -168,7 +223,16 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "c99f745dac77f292daa20ba448d2f822d27f299b90d220212c66403074a12cb7",
-      "case_checksum_sha256": "b2df5a8d9000ef73d3042289cbb030b76450b641c3e3f281459f385007bb7250"
+      "case_checksum_sha256": "b2df5a8d9000ef73d3042289cbb030b76450b641c3e3f281459f385007bb7250",
+      "expected_corpus_ids": [
+        "ent-000000",
+        "ent-000001",
+        "ent-000002",
+        "ent-000003",
+        "ent-000004"
+      ],
+      "expected_corpus_ids_sha256": "a80f5d394397da9ee1caa14ef6d96abf7e6113ab75877d69c1cebb8b141154e0",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q12",
@@ -182,7 +246,12 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "28618020cd1576204895731a77b625ef1e7d4afb037c03a4b8177c1bf4dab4fe",
-      "case_checksum_sha256": "be289f8f89b2488aaa4d4facc3025785f138d82eb5b69a891a65c9e8d9cfd126"
+      "case_checksum_sha256": "be289f8f89b2488aaa4d4facc3025785f138d82eb5b69a891a65c9e8d9cfd126",
+      "expected_corpus_ids": [
+        "ent-000004"
+      ],
+      "expected_corpus_ids_sha256": "afd1acb4a309fbea461ae6a5e20df3b102182fb4b3c5f2dff19a9721b2d22c37",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q13",
@@ -197,7 +266,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "f0b3b1a5788aabc9da415ea35e22f902ba35d5cdccc592d5696d4f3a576895ef",
-      "case_checksum_sha256": "c3ae8aa72eccbc83abafbcf5edd15e2540b96aa22360e52260aaba595e6bbfe3"
+      "case_checksum_sha256": "c3ae8aa72eccbc83abafbcf5edd15e2540b96aa22360e52260aaba595e6bbfe3",
+      "expected_corpus_ids": [
+        "rev-000002",
+        "rev-000003"
+      ],
+      "expected_corpus_ids_sha256": "129a007d902d1ee3700666d2a5c2424c185f134598e88860c93df2d3a1fddb70",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q14",
@@ -213,7 +288,14 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "b70e85b5f08dd6071da83a8497b288f5747a12495f8cdd0c4a774e7861d4c543",
-      "case_checksum_sha256": "a0fecbb2687a71a5c4feff4307c37c577ef7bc7b4bd4a8d7e5b74a757f9792d3"
+      "case_checksum_sha256": "a0fecbb2687a71a5c4feff4307c37c577ef7bc7b4bd4a8d7e5b74a757f9792d3",
+      "expected_corpus_ids": [
+        "rel-0000000",
+        "rel-0000001",
+        "rel-0000002"
+      ],
+      "expected_corpus_ids_sha256": "95066b76b40527a3540d50e53c8b07e73ad63255faf863d881cf41d7415c61c3",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q15",
@@ -228,7 +310,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "5f36a99fa1c3ad516c397a38b25902fc635157584def94ef1834331f2a10cb3a",
-      "case_checksum_sha256": "c8f2ad06e53eabdf661badbf00cf9d33b246534e123b917304300ad755b6d9e2"
+      "case_checksum_sha256": "c8f2ad06e53eabdf661badbf00cf9d33b246534e123b917304300ad755b6d9e2",
+      "expected_corpus_ids": [
+        "actor-00000",
+        "actor-00001"
+      ],
+      "expected_corpus_ids_sha256": "68910ebafe6e5c5709a651e30da860dc8af1187e2223b15852a7b8e139047755",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q16",
@@ -243,7 +331,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "afa9167a3b57e31ae6d9a072e12130e0f14cb73764b7cf6195ca8d9c8b2234f7",
-      "case_checksum_sha256": "d95aed32c67e0b3982914cd25e9cd128d31989133aa25270cbcbc1bbf3142b65"
+      "case_checksum_sha256": "d95aed32c67e0b3982914cd25e9cd128d31989133aa25270cbcbc1bbf3142b65",
+      "expected_corpus_ids": [
+        "doc-000000",
+        "doc-000001"
+      ],
+      "expected_corpus_ids_sha256": "a679301f73e51e168185b385297693df87cc79050456f74d09610c6286a99d24",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q17",
@@ -258,7 +352,13 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "6d351de651411f4d1c7dd64773ceb97554f4e6234f0868dcc5b63725c5471faf",
-      "case_checksum_sha256": "2d93516e53053dbcc193c697a13e33372f956262089b659c54c4f7fdfabd3474"
+      "case_checksum_sha256": "2d93516e53053dbcc193c697a13e33372f956262089b659c54c4f7fdfabd3474",
+      "expected_corpus_ids": [
+        "actor-00002",
+        "actor-00003"
+      ],
+      "expected_corpus_ids_sha256": "1196072aac6b6ce46413b9eaee8e83502b245ddb43044e5ac26fe5c1860aa359",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
       "case_id": "Q18",
@@ -274,7 +374,16 @@
       "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
       "fixture_scope": "small deterministic contract fixture",
       "expected_ids_sha256": "988b08a565bcaa7c7dc251177f36c2f576e89db4baa17968784572d0b9b53757",
-      "case_checksum_sha256": "30dfdf20c0356e62fd53301843f006ee199a80836406c537cc9374e8c15af68c"
+      "case_checksum_sha256": "30dfdf20c0356e62fd53301843f006ee199a80836406c537cc9374e8c15af68c",
+      "expected_corpus_ids": [
+        "ent-000000",
+        "ent-000007",
+        "ent-000008"
+      ],
+      "expected_corpus_ids_sha256": "34afa4dfe1af794e6fc8864a9a80f2382e1763d4b0404e0266f5c6ac9d3badad",
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     }
-  ]
+  ],
+  "corpus_binding_version": "1.0.0",
+  "corpus_binding_contract": "Each logical expected_id maps positionally to one unique stable record ID in the approved full generated corpus. This is a fixture anchor mapping, not a relevance label or candidate-engine result."
 }
