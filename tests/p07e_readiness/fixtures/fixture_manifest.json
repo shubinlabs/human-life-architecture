@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_id": "p07e-synthetic-contract-fixture-001",
+  "fixture_kind": "small deterministic contract fixture; not the approved full growth corpus",
+  "seed": 20261219,
+  "approved_growth_profile": {
+    "entities": 100000,
+    "relations": 1000000,
+    "revisions": 250000,
+    "search_documents": 100000,
+    "actors": 10000,
+    "logical_jsonl_sha256": "ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461"
+  },
+  "sample_fixture": {
+    "entities": [
+      {
+        "id": "book:alpha",
+        "type": "Book",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "chapter:alpha-1",
+        "type": "Chapter",
+        "language": "ru",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "article:alpha-1-1",
+        "type": "Article",
+        "language": "ru",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "concept:agency",
+        "type": "Concept",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "article:agency",
+        "type": "Article",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 2
+      },
+      {
+        "id": "claim:bounded-autonomy",
+        "type": "Claim",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "source:synthetic-a",
+        "type": "Source",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "citation:synthetic-a-1",
+        "type": "Citation",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "article:freiheit",
+        "type": "Article",
+        "language": "de",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      }
+    ],
+    "relations": [
+      {
+        "id": "rel:1",
+        "source": "book:alpha",
+        "target": "chapter:alpha-1",
+        "type": "contains"
+      },
+      {
+        "id": "rel:2",
+        "source": "chapter:alpha-1",
+        "target": "article:alpha-1-1",
+        "type": "contains"
+      },
+      {
+        "id": "rel:3",
+        "source": "concept:agency",
+        "target": "claim:bounded-autonomy",
+        "type": "supports"
+      },
+      {
+        "id": "rel:4",
+        "source": "claim:bounded-autonomy",
+        "target": "source:synthetic-a",
+        "type": "supported_by"
+      },
+      {
+        "id": "rel:5",
+        "source": "source:synthetic-a",
+        "target": "citation:synthetic-a-1",
+        "type": "cited_by"
+      },
+      {
+        "id": "rel:6",
+        "source": "concept:agency",
+        "target": "article:freiheit",
+        "type": "related_to"
+      }
+    ],
+    "revisions": [
+      {
+        "id": "revision:agency-1",
+        "entity": "article:agency",
+        "version": 1
+      },
+      {
+        "id": "revision:agency-2",
+        "entity": "article:agency",
+        "version": 2
+      }
+    ]
+  },
+  "distributions": "UNKNOWN — must be generated and reported by the full fixture generator; not inferred here",
+  "generator_commit": "NOT CAPTURED",
+  "candidate_load_receipts": "NOT PRESENT — no candidate engine loads or parity claims",
+  "parity_rule": "same fixture_id, seed, logical payload SHA-256 and source revision watermark across candidates; candidate-specific physical metadata recorded separately",
+  "profile_boundary": "does not modify revision-007 and does not authorize a benchmark"
+}
