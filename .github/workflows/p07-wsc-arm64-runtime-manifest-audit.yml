@@ -1,0 +1,64 @@
+name: P-07 WS-C ARM64 runtime manifest audit
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml"
+      - "docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Resolve ARM64 base manifest and verify libpq package
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Resolve official Python OCI index and ARM64 child manifest (metadata only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(curl -fsSL 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/python:pull' | jq -r '.token')"
+          test -n "$token"
+          accept='application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json'
+          curl -fsSL -D index.headers -H "Authorization: Bearer $token" -H "Accept: $accept" \
+            'https://registry-1.docker.io/v2/library/python/manifests/3.13.18-slim-trixie' -o index.json
+          index_digest="$(awk 'BEGIN{IGNORECASE=1} /^Docker-Content-Digest:/ {gsub("\\r",""); print $2}' index.headers | tail -1)"
+          calculated_index="sha256:$(sha256sum index.json | cut -d' ' -f1)"
+          test "$index_digest" = "$calculated_index"
+          child_digest="$(jq -r '.manifests[] | select(.platform.os=="linux" and .platform.architecture=="arm64" and (.platform.variant // "v8")=="v8") | .digest' index.json)"
+          test -n "$child_digest"
+          test "$(printf '%s\n' "$child_digest" | wc -l)" -eq 1
+          curl -fsSL -D child.headers -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+            "https://registry-1.docker.io/v2/library/python/manifests/$child_digest" -o child.json
+          returned_child="$(awk 'BEGIN{IGNORECASE=1} /^Docker-Content-Digest:/ {gsub("\\r",""); print $2}' child.headers | tail -1)"
+          calculated_child="sha256:$(sha256sum child.json | cut -d' ' -f1)"
+          test "$returned_child" = "$child_digest"
+          test "$calculated_child" = "$child_digest"
+          config_digest="$(jq -r '.config.digest' child.json)"
+          curl -fsSL -H "Authorization: Bearer $token" \
+            "https://registry-1.docker.io/v2/library/python/blobs/$config_digest" -o config.json
+          test "$(jq -r '.os' config.json)" = "linux"
+          test "$(jq -r '.architecture' config.json)" = "arm64"
+          printf 'Python base tag: python:3.13.18-slim-trixie\n'
+          printf 'OCI index digest: %s\n' "$index_digest"
+          printf 'linux/arm64/v8 child manifest digest: %s\n' "$child_digest"
+          printf 'Config OS/architecture: %s/%s\n' "$(jq -r '.os' config.json)" "$(jq -r '.architecture' config.json)"
+          printf 'Python version is defined by the immutable upstream tag and will be checked in the later build gate.\n'
+      - name: Verify Debian ARM64 libpq5 package bytes (download only; do not install)
+        shell: bash
+        run: |
+          set -euo pipefail
+          package='libpq5_17.12-0+deb13u1_arm64.deb'
+          expected='bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb'
+          url="https://deb.debian.org/debian/pool/main/p/postgresql-17/$package"
+          curl -fsSL "$url" -o "$package"
+          printf '%s  %s\n' "$expected" "$package" | sha256sum --check -
+          test "$(dpkg-deb -f "$package" Package)" = "libpq5"
+          test "$(dpkg-deb -f "$package" Version)" = "17.12-0+deb13u1"
+          test "$(dpkg-deb -f "$package" Architecture)" = "arm64"
+          printf 'Package: libpq5\nVersion: %s\nArchitecture: %s\nSHA256: %s\n' \
+            "$(dpkg-deb -f "$package" Version)" "$(dpkg-deb -f "$package" Architecture)" "$expected"
