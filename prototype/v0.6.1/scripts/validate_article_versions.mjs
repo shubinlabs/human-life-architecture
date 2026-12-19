@@ -18,7 +18,7 @@ const currentHtml=extract(currentModule,'article02Html'),archiveHtml=extract(arc
 assert(JSON.stringify(markdownH2(current))===JSON.stringify(htmlH2(currentHtml)),'Current Markdown/HTML H2 anchors differ');
 const oldIds=htmlH2(archiveHtml);
 assert(['introduction','conclusion','sources','психология-психика-поведение-и-развитие'].every(id=>oldIds.includes(id)),'Archive HTML anchors missing');
-assert(currentHtml.includes('Потеря работы')&&currentHtml.includes('data-not-used')===false,'Current HTML projection missing rewritten content');
+assert(currentHtml.includes('потерял работу')&&currentHtml.includes('class=\\"author-link\\"') && currentHtml.includes('data-not-used')===false,'Current HTML projection missing rewritten content');
 assert(renderer.includes('data-article-version-select')&&renderer.includes('article02HtmlV020'),'Version selector missing');
 assert(app.includes('changeArticleVersion(version)')&&app.includes("searchParams.set('version'"),'URL version routing missing');
 assert(progress.includes('articleRecordKey')&&progress.includes('01-02@0.2.0'),'Version-scoped progress missing');
