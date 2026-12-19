@@ -56,8 +56,9 @@ def prepare_os_connection(reconnect=False):
     conn = getattr(_os_http_local, "conn", None)
     if conn is not None and conn.sock is not None:
         return conn
+    was_connected_before = conn is not None
     record_metric("opensearch", "connection_attempts")
-    if reconnect:
+    if reconnect or was_connected_before:
         record_metric("opensearch", "reconnects")
     started = time.perf_counter()
     conn = HTTPConnection(_OS_HOST, _OS_PORT, timeout=60)
@@ -328,6 +329,8 @@ def run_concurrent(engine,workers,requests_per_worker):
                 except Exception as exc:
                     with lock: errors.append(str(exc)[:240])
         except Exception as exc:
+            try: barrier.abort()
+            except Exception: pass
             with lock: errors.extend([str(exc)[:240]]*requests_per_worker)
         finally:
             if conn is not None: conn.close()
@@ -380,7 +383,7 @@ def main():
         cur.execute("ALTER SYSTEM SET max_connections = '600'")
     conn.close()
     restart_services()
-    conn=psycopg.connect(PG_DSN,connect_timeout=90)
+    conn=connect_pg(reconnect=True)
     setup_pg(conn); setup_os()
     load_pg(conn,docs); load_os(docs)
     with conn.cursor() as cur:
