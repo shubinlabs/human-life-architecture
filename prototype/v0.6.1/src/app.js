@@ -10,7 +10,7 @@ import { ArticleEditor } from './ui/article-editor.js';
 import { downloadArticlePdf } from './ui/article-pdf.js';
 
 const PAGE_IDS = new Set(Object.keys(pageTitles));
-const ARTICLE_02_VERSIONS = new Set(['0.2.0', '0.3.0']);
+const ARTICLE_02_VERSIONS = new Set(['0.2.0', '0.3.0', '0.4.0']);
 const DEFAULT_ARTICLE_02_VERSION = '0.2.0';
 const INTERACTIVE_SELECTOR = '[data-page], [data-book], [data-chapter], [data-article], [data-author], [data-author-view], [data-toast], [data-download-pdf]';
 
