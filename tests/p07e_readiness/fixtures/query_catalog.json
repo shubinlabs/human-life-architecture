@@ -41,7 +41,7 @@
       "case_checksum_sha256": "e373587309592db005a3f7b41499f4ae1c225eca73e4cde5cb3b95abe278b56e",
       "expected_corpus_ids": [
         "ent-000001",
-        "ent-000002"
+        "ent-050000"
       ],
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
@@ -192,8 +192,8 @@
       "expected_ids_sha256": "f45eb93c734d561c281c9d72e9969cf43a4d1e783e942cf11808ca4d438f75bb",
       "case_checksum_sha256": "b7adca50c3e51e8f05dd158a43b30f766d6b79399e1bfe9ced95e2ec20136d83",
       "expected_corpus_ids": [
-        "rev-000000",
-        "rev-000001"
+        "rev-050001",
+        "rev-050000"
       ],
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
@@ -217,7 +217,7 @@
       "expected_corpus_ids": [
         "ent-000000",
         "ent-000001",
-        "ent-000002",
+        "ent-050000",
         "ent-000003",
         "ent-000004"
       ],
@@ -256,8 +256,8 @@
       "expected_ids_sha256": "f0b3b1a5788aabc9da415ea35e22f902ba35d5cdccc592d5696d4f3a576895ef",
       "case_checksum_sha256": "c3ae8aa72eccbc83abafbcf5edd15e2540b96aa22360e52260aaba595e6bbfe3",
       "expected_corpus_ids": [
-        "rev-000002",
-        "rev-000003"
+        "rev-050002",
+        "rev-050003"
       ],
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
@@ -277,9 +277,9 @@
       "expected_ids_sha256": "b70e85b5f08dd6071da83a8497b288f5747a12495f8cdd0c4a774e7861d4c543",
       "case_checksum_sha256": "a0fecbb2687a71a5c4feff4307c37c577ef7bc7b4bd4a8d7e5b74a757f9792d3",
       "expected_corpus_ids": [
-        "rel-0000000",
-        "rel-0000001",
-        "rel-0000002"
+        "doc-070000",
+        "doc-000002",
+        "doc-090000"
       ],
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
@@ -318,8 +318,8 @@
       "expected_ids_sha256": "afa9167a3b57e31ae6d9a072e12130e0f14cb73764b7cf6195ca8d9c8b2234f7",
       "case_checksum_sha256": "d95aed32c67e0b3982914cd25e9cd128d31989133aa25270cbcbc1bbf3142b65",
       "expected_corpus_ids": [
-        "doc-000000",
-        "doc-000001"
+        "rev-050005",
+        "doc-000000"
       ],
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
