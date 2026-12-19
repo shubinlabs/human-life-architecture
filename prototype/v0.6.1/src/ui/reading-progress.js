@@ -1,4 +1,4 @@
-import { books, chapterArticles, chapterGroups } from '../data/content.js';
+import { books, chapterArticles } from '../data/content.js';
 
 const STORAGE_KEY = 'hla-reading-history-v1';
 const READABLE_ARTICLE_IDS = new Set(chapterArticles.filter((article) => !article.status.includes('В разработке')).map((article) => article.id));
