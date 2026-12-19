@@ -104,7 +104,7 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-04 | Fixture dimensions and approved scale | Existing approved 100k/1m/250k/100k/10k synthetic baseline recorded | PASS |
 | R-05 | P07-E shared fixture manifest and candidate parity contract | Added approved Synthetic Validation Profile v1.0, full deterministic 1.46m-record corpus generator, realized-distribution manifest and CI artifact (run 50530115978); candidate load receipts and actual three-candidate parity remain absent | PARTIAL |
 | R-06 | Generator revision and seed | Versioned P07-E generator and seed 20261219 pinned; exact distribution assertions passed in run 50530115978 and logical corpus SHA-256 recorded; candidate-specific transformation/load receipts remain absent | PARTIAL |
-| R-07 | Concrete Q01–Q18 query/operation catalogue | Q01–Q18 cases now include expected-ID and case-descriptor SHA-256 checksums; validator and 18-test self-test passed in run 50530016161; cases are not yet bound to full-corpus IDs or executable candidate queries | PARTIAL |
+| R-07 | Concrete Q01–Q18 query/operation catalogue | Preserved logical expected IDs and added positional stable corpus IDs; full validator scanned 1,460,000 records and found all 22 unique bindings for 18 cases in run 50531589317; binding-map SHA-256 `6010ef3b0b61e7d3ed58c43d739e5b5e522030a47e29a23d9cee8ef17450b244` | PARTIAL |
 | R-08 | Workload mix and lifecycle proportions | Existing synthetic data has distributions, but P07-E operation rates, read/write mix, lifecycle transitions and phase schedule are not frozen | OPEN |
 | R-09 | Concurrency and repetitions | Owner-approved intended shape: 100 sustained, 500 burst, five cold and five warm repeats; ramp/arrival model, durations and cache procedure remain unspecified | PARTIAL |
 | R-10 | Candidate source revisions, engine/runtime versions, topology and configuration | No common P07-E pinned candidate manifests or three-candidate environment configurations | OPEN |
@@ -218,7 +218,7 @@ GitHub Actions run [50527039426](https://github.com/shubinlabs/human-life-archit
 ## WS-A/WS-B/WS-D implementation evidence — 2026-12-20
 
 - **WS-A:** in addition to the original small contract fixture, added the owner-approved Synthetic Validation Profile v1.0 and full deterministic generator `docs/data-model/p07-workload/p07e_synthetic_validation_profile_v1.py`. CI run 50530115978 generated 1,460,000 records, checked every approved distribution, and uploaded a machine-readable realized-distribution manifest. Candidate receipts and actual three-candidate parity remain absent; R-05/R-06 remain PARTIAL.
-- **WS-B:** added `expected_ids_sha256` and `case_checksum_sha256` to each Q01–Q18 case; `validate_contract.py` and the unittest suite enforce both. Cases are still small known-answer fixtures, not yet bound to generated full-corpus IDs, candidate query semantics or request-rate mix. R-07 remains PARTIAL; R-08 remains OPEN.
+- **WS-B:** added positional `expected_corpus_ids` for every logical expected ID in Q01–Q18. The full-corpus validator scanned all 1,460,000 generated records and found all 22 unique bindings for 18 cases (run 50531589317). The catalogue preserves the logical IDs and request semantics; corpus IDs are stable record anchors, not search results or relevance labels. Candidate query execution/semantics and request-rate mix remain open. R-07 remains PARTIAL; R-08 remains OPEN.
 - **WS-D:** added `tests/p07e_readiness/fixtures/acl_matrix.json` with public/restricted/closed resources, five synthetic principals, ACL-01–10 and REV-01–06 scenarios, fail-closed rules and zero-post-commit disclosure invariant. This is a synthetic contract only, not production IAM or complete P07-E ACL suite. R-11 is PARTIAL; R-12/R-13 remain owner-approved NOT EVALUABLE.
 - **WS-F:** expanded the self-test and added a standalone validator; the validator-inclusive CI result is tracked separately. R-19 is PARTIAL, not PASS.
 - No engine-backed candidate test, expanded benchmark, provisioning, production DDL/migration/IAM/RLS or revision-007 change occurred.
@@ -240,4 +240,20 @@ The owner explicitly approved graph variant B and all other proposed distributio
 - Q01–Q18 checksum validator/self-test [50530016161](https://github.com/shubinlabs/human-life-architecture/actions/runs/50530016161) completed SUCCESS on exact head `001b3dbd206de90ddca9ef5b64e78773d412417e`; validator passed and all 18 unittest cases passed.
 - The corpus run is synthetic generation and distribution validation only. It does not load candidate engines, prove parity, run concurrency/performance, establish relevance, or implement production IAM.
 
-Readiness remains **5 PASS / 7 PARTIAL / 5 OPEN / 3 NOT EVALUABLE**. R-05/R-06 remain PARTIAL because candidate-specific transformations, load receipts and actual parity are absent. R-07 remains PARTIAL because Q01–Q18 have not yet been bound to full-corpus generated IDs or executable candidate queries. R-08 remains OPEN because operation mix, lifecycle transition rates and phase semantics remain unfrozen. P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
+Readiness remains **5 PASS / 7 PARTIAL / 5 OPEN / 3 NOT EVALUABLE**. R-05/R-06 remain PARTIAL because candidate-specific transformations, load receipts and actual parity are absent. R-07 remains PARTIAL because Q01–Q18 identity bindings are verified but executable candidate query semantics are not. R-08 remains OPEN because operation mix, lifecycle transition rates and phase semantics remain unfrozen. P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
+
+
+## P-07.5 Q01–Q18 full-corpus identity binding — 2026-12-20
+
+The Q01–Q18 catalogue now binds every logical expected ID to a stable record ID in the approved generated corpus. Original logical IDs, request strings, case families, languages, principals and assertions remain unchanged.
+
+- Validator: `tests/p07e_readiness/validate_corpus_bindings.py`.
+- Workflow [50531589317](https://github.com/shubinlabs/human-life-architecture/actions/runs/50531589317) completed SUCCESS on exact head `73c5a434bfb89a2a3c90580f14f6063e4f10c9ee`.
+- Full corpus rows scanned: 1,460,000.
+- Q01–Q18 cases: 18.
+- Unique logical IDs bound: 22.
+- Unique stable corpus record IDs found exactly once in the expected dataset: 22.
+- Logical-to-corpus map SHA-256: `6010ef3b0b61e7d3ed58c43d739e5b5e522030a47e29a23d9cee8ef17450b244`.
+- Artifact [17326838451](https://github.com/shubinlabs/human-life-architecture/actions/runs/50531589317/artifacts/17326838451), digest `sha256:1175f9a05121e8252982bb15b12b7374b440f02703c487a96c1d131d1a65b9df`, contains the corpus, realized-distribution manifest and binding report.
+
+This is identity/structural evidence only. It does not execute query cases against any candidate, claim search relevance, establish ACL behavior or prove parity. R-07 remains PARTIAL; R-08 remains OPEN. No candidate engine was loaded, no benchmark was started, and Revision-007 remains unchanged.
