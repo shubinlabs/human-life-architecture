@@ -9,7 +9,6 @@ on:
   pull_request:
     paths:
       - ".github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml"
-      - "docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md"
   workflow_dispatch:
 
 permissions:
