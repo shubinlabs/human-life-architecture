@@ -265,6 +265,29 @@ The next refinement separates two different setup layers without pretending Post
 4. **Existing counters:** connection attempts, successful connections, reconnects, retries, timeouts and connection errors are preserved. New transport probe counters and latency distributions are separate. The legacy `connection_setup_latency` field remains as an alias for protocol-specific client readiness to avoid breaking older artifact readers.
 5. **Workload:** unchanged approved profile — 100,000 synthetic documents per engine, 5 cold service restarts, 5 warm repeats (500 requests/engine), 100×10 sustained and 500×1 burst.
 
-The implementation is on branch `stage-03/p07-integrated-closure-2026-12-19-v2`, code commit `772cd870cdf6ebf7e39528dce9410b4b5c0de928`. GitHub Actions benchmark run [50519257528](https://github.com/shubinlabs/human-life-architecture/actions/runs/50519257528) was observed in progress at the last check, still initializing its service containers. No run-007 latency values or artifact are claimed until the exact-head job and uploaded JSON are verified.
 
-P07-G04 remains OPEN. No engine selection, production DDL/migrations, physical-model acceptance, merge or deployment.
+### Revision 007 — verified TCP baseline and client readiness results
+
+GitHub Actions run [50519257528](https://github.com/shubinlabs/human-life-architecture/actions/runs/50519257528) completed **SUCCESS** on exact harness commit `772cd870cdf6ebf7e39528dce9410b4b5c0de928`. Benchmark, artifact upload and container shutdown steps all succeeded. The uploaded artifact is named `p07-search-engine-benchmark-005` (legacy workflow artifact name), ID `17322805513`; its ZIP SHA-256 is `a9e8d2b9a4a51d9c264ddb7df860db6c4927e37e57dd8ee484de6f467a552dda`. The contained JSON labels the run `P07-SEARCH-ENGINE-BENCHMARK-007`, status `PASS`; JSON SHA-256 `dfdb9f957a21ee1c289ceab4be34eb95cead0ccaf2227dc07721e3913a929135`.
+
+**Transport TCP connect latency, ms (same standalone socket probe implementation):**
+
+| Engine | Samples | p50 | p95 | p99 | Mean | Max |
+|---|---:|---:|---:|---:|---:|---:|
+| PostgreSQL | 607 | 1.317 | 15.978 | 23.412 | 3.957 | 33.574 |
+| OpenSearch | 606 | 0.860 | 4.578 | 6.627 | 1.360 | 11.120 |
+
+**Protocol-specific client readiness latency, ms (not directly equivalent operations):**
+
+| Engine | Samples | p50 | p95 | p99 | Mean | Max |
+|---|---:|---:|---:|---:|---:|---:|
+| PostgreSQL `psycopg.connect` incl. startup/authentication | 607 | 75.907 | 137.517 | 162.888 | 80.653 | 216.277 |
+| OpenSearch persistent HTTP connection + successful `GET /` | 606 | 5.235 | 37.190 | 43.997 | 11.195 | 51.700 |
+
+The legacy `connection_setup_latency` values exactly alias `client_ready_latency`. Existing connection counters are preserved: PostgreSQL 607 attempts / 607 successful / 6 reconnects / 0 retries / 0 timeouts / 0 connection errors; OpenSearch 606 / 606 / 5 / 0 / 0 / 0. Transport probes: PostgreSQL 607/607 successes; OpenSearch 606/606; both engines had 0 probe timeouts and 0 probe errors.
+
+**Approved workload and outcome:** 100,000 synthetic documents indexed per engine; 5 cold restarts (30 first-query samples/engine); 5 warm repeats (500 requests/engine); sustained 100×10 (1,000 requests/engine); burst 500×1 (500 requests/engine). All six en/ru/de query cases returned 20 hits per engine; zero observed returned-result ACL leakage; stable document counts; result-set parity not asserted. Concurrency requests: PostgreSQL 1,500/1,500 successful and OpenSearch 1,500/1,500 successful; zero request errors.
+
+Query latency remains separate from both setup layers. Cold p50/p95/p99 ms: PostgreSQL 2.813/4.166/4.476; OpenSearch 15.679/63.938/66.606. Warm p50/p95/p99 ms: PostgreSQL 1.533/2.242/2.332; OpenSearch 5.398/9.383/13.178. Sustained 100×10: PostgreSQL 920.72 req/s, p50/p95/p99 46.461/126.810/193.815 ms; OpenSearch 695.50 req/s, 114.537/175.662/209.700 ms. Burst 500×1: PostgreSQL 177.56 req/s, 501.996/869.975/910.873 ms; OpenSearch 369.18 req/s, 369.775/524.530/569.540 ms.
+
+**Interpretation and boundary:** the standalone TCP probe is the comparable transport baseline. Client readiness remains protocol-specific (PostgreSQL session startup/authentication vs OpenSearch HTTP readiness) and is directional, not a like-for-like application operation. Results are environment-specific and do not select an engine. Host page cache was not explicitly purged; corpus remains synthetic search-only; Russian morphology/relevance, production ACL adapter, write/revocation propagation, integrated entity/relation/revision/actor growth corpus and numeric SLO are not tested. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. No production DDL/migrations, physical-model acceptance, engine selection, merge or deployment.
