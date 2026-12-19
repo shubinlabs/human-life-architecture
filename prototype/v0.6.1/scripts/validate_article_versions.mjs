@@ -5,7 +5,7 @@ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'article-01-02.versions.
 const current=fs.readFileSync(path.join(dir,'01-02-scientific-and-philosophical-knowledge.md'),'utf8'),archive=fs.readFileSync(path.join(dir,'versions/0.2.0.md'),'utf8');
 const currentModule=read('src/data/article-01-02.js'),archiveModule=read('src/data/article-01-02-v0-2.js'),renderer=read('src/ui/renderers.js'),app=read('src/app.js'),progress=read('src/ui/reading-progress.js');
 assert(manifest.article_id==='HLA-01-01-02'&&manifest.latest_version==='0.3.0','Article identity/version mismatch');
-assert(manifest.published_version===null&&manifest.reader_default_version==='0.3.0'&&manifest.preview_mode,'Preview state mismatch');
+assert(manifest.published_version===null&&manifest.reader_default_version==='0.2.0'&&manifest.preview_mode,'Preview state mismatch');
 assert(manifest.versions.some(v=>v.version==='0.2.0'&&v.status==='archived-experimental'),'Archive manifest missing');
 assert(manifest.versions.some(v=>v.version==='0.3.0'&&v.status==='editorial-draft'&&v.date===null),'Draft manifest invalid');
 assert(current.includes('version: 0.3.0')&&archive.includes('version: 0.2.0'),'Markdown version metadata missing');

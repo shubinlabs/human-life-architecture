@@ -396,7 +396,7 @@ function renderChapterPage(state) {
 }
 
 function renderArticle02Page(state) {
-  const version = state.currentArticleVersion === '0.2.0' ? '0.2.0' : '0.3.0';
+  const version = state.currentArticleVersion === '0.3.0' ? '0.3.0' : '0.2.0';
   const isArchived = version === '0.2.0';
   const articleHtml = isArchived ? article02HtmlV020 : article02Html;
   const progressKey = `01-02@${version}`;

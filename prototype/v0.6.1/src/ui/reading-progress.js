@@ -129,7 +129,7 @@ export class ReadingProgress {
       });
       if (articles.length) {
         record.progress = Math.round(articles.reduce((sum, article) => (
-          sum + clampPercent(this.state.articles[articleRecordKey(article.id, article.id === '01-02' ? '0.3.0' : null)]?.progress)
+          sum + clampPercent(this.state.articles[articleRecordKey(article.id, article.id === '01-02' ? '0.2.0' : null)]?.progress)
         ), 0) / articles.length);
       }
     }
