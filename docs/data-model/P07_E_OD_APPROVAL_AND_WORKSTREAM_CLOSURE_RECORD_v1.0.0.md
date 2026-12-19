@@ -41,7 +41,7 @@ This approval authorizes readiness-closure work within the boundaries above. It 
 | WS-C — Candidates/environment/resources (R-10/R-16/R-17) | Fixed candidate IDs and authority boundaries; specified unknown-preserving manifest requirements. | OPEN / PARTIAL | No candidate image/runtime/topology pins; no complete environment comparability or numeric owner resource ceiling. No provisioning is allowed. |
 | WS-D — Synthetic ACL/freshness/relevance (R-11/R-12/R-13) | Added synthetic public/restricted/closed principals/resources, ACL-01–10 and REV-01–06 known-answer cases, deny-by-default oracle and post-commit zero-leak contract assertions. | R-11: PARTIAL; R-12/R-13: NOT EVALUABLE (owner-approved) | Matrix is a bounded synthetic contract, not a production policy-owner approval or full P07-E ACL/graph/facet/race suite. No production IAM/RLS. |
 | WS-E — Recovery/operations/evidence (R-14/R-15/R-18) | Recorded OD-06 dispositions: RPO/RTO/availability/durability NOT EVALUABLE; defined the recovery/evidence contract fields required. | R-15: NOT EVALUABLE (owner-approved); R-14/R-18: OPEN | Concrete replay/rebuild/reconciliation contract and durable evidence location/retention/export policy remain unresolved. |
-| WS-F — Disposable harness/self-test (R-19) | Added fixture validator, machine-readable query/ACL fixtures and expanded standard-library self-tests; first expanded workflow run completed SUCCESS on commit e560198bb377de1f3fad3785a06efa6e00dd31d8. | PARTIAL | Await final workflow run including the standalone fixture validator; full 65-test matrix, durable evidence export and engine adapters remain out of scope/not authorized. |
+| WS-F — Disposable harness/self-test (R-19) | Added fixture validator, machine-readable query/ACL fixtures and expanded standard-library self-tests; first expanded workflow run completed SUCCESS on commit e560198bb377de1f3fad3785a06efa6e00dd31d8. | PARTIAL | Validator-inclusive workflow run 50527451342 completed SUCCESS on commit d4501f60a0313f5a9d53940eb3ac47b3184f3f01; full 65-test matrix, durable evidence export and engine adapters remain out of scope/not authorized. |
 
 ## 4. Phase-definition constraints (OD-03)
 
@@ -95,3 +95,8 @@ Added the following bounded synthetic-only artifacts:
 - `.github/workflows/p07e-readiness-selftest.yml` now runs the validator before unittest discovery.
 
 A prior expanded suite run 50527425876 succeeded on test-code commit `e560198bb377de1f3fad3785a06efa6e00dd31d8`. The final run including the validator was queued as run 50527439168 on head `76ffad4b1b0bf206a891059026cdd147e611059a` at last check; its terminal result must be verified before treating the complete validator+test workflow as successful. No candidate engine or benchmark was contacted.
+
+
+### CI evidence update — 2026-12-20
+
+P07-E readiness workflow run `50527451342` completed SUCCESS on `d4501f60a0313f5a9d53940eb3ac47b3184f3f01`. The fixture validator and synthetic unittest steps both passed. The subsequent Package 2 workflow run `50527493739` also completed SUCCESS on `02eae0985e396f2d8c86c43dba1d8af755320d50`. These are branch-level checks, not full CI-green evidence for PR #42; Mermaid validation status must be checked separately. R-19 remains PARTIAL.
