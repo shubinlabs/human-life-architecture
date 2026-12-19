@@ -56,7 +56,7 @@ jobs:
           printf 'OCI index digest: %s\n' "$index_digest"
           printf 'linux/arm64/v8 child manifest digest: %s\n' "$child_digest"
           printf 'Config OS/architecture: %s/%s\n' "$(jq -r '.os' config.json)" "$(jq -r '.architecture' config.json)"
-          python_version="$(jq -r '.config.Env[] | select(startswith(\"PYTHON_VERSION=\"))' config.json | cut -d= -f2)"
+          python_version="$(jq -r '.config.Env[] | select(startswith("PYTHON_VERSION="))' config.json | cut -d= -f2)"
           printf 'Python version: %s\n' "$python_version"
       - name: Verify Debian ARM64 libpq5 package bytes (download only; do not install)
         shell: bash
