@@ -284,7 +284,7 @@ The WS-C and WS-E audit has been converted into three concrete, versioned artifa
 - [WS-E Evidence Custody & Integrity Policy v1.0.0](./p07-workstreams/P07_WS_E_EVIDENCE_CUSTODY_POLICY_V1.md)
 
 ### WS-C disposition
-The three candidate manifests preserve PG-FTS, OS-AUTH and HYBRID and the authority boundaries. PostgreSQL 17 and OpenSearch 2.19.1 are recorded only as proposed disposable baselines, not frozen pins. Image digests, extensions/plugins, client versions, topology, connection limits and actual runtime configuration remain unknown. The environment manifest preserves unknown runner hardware, storage, network, region and co-tenancy rather than inferring values. The metric-specific comparability matrix and owner resource/stop fields are prepared.
+The three candidate manifests preserve PG-FTS, OS-AUTH and HYBRID and the authority boundaries. PostgreSQL 17 and OpenSearch 2.19.1 are owner-approved disposable synthetic-validation baselines, not immutable image pins. The owner has approved sequential isolated candidate runs and the Balanced client-side caps: PG-FTS PostgreSQL 50; OS-AUTH PostgreSQL 50 + OpenSearch HTTP 50; HYBRID PostgreSQL 50 + OpenSearch HTTP 50 + 10 projection workers. These caps are aggregate per candidate run, not server-side limits or request-concurrency targets. Image digests, extensions/plugins, client/runtime versions, physical node/cluster topology and actual runtime configuration remain unresolved. The environment manifest preserves unknown runner hardware, storage, network, region and co-tenancy rather than inferring values. The metric-specific comparability matrix and owner resource/stop fields remain in force.
 
 - R-10: OPEN.
 - R-16: PARTIAL.
@@ -312,3 +312,19 @@ Still OWNER REQUIRED before any provisioning:
 - Runtime, driver and client versions for each candidate.
 
 R-10 remains OPEN because complete candidate image/source/runtime/configuration/topology pins are absent. The approval does not authorize provisioning, candidate loading, engine-backed tests or campaign start. Candidate set PG-FTS / OS-AUTH / HYBRID remains an evaluation set, not an architecture selection. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**; P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
+
+
+## 15. WS-C owner decision — sequential isolation and Balanced connection profile — 2026-12-20
+
+The owner approved the following manifest-level configuration for the three evaluation candidates:
+
+- **Execution mode:** sequential, isolated candidate runs. PG-FTS, OS-AUTH and HYBRID must not execute concurrently against shared candidate infrastructure.
+- **PG-FTS:** PostgreSQL client pool cap 50; no OpenSearch pool or projection workers.
+- **OS-AUTH:** PostgreSQL client pool cap 50; OpenSearch HTTP client pool cap 50; no projection workers.
+- **HYBRID:** PostgreSQL client pool cap 50; OpenSearch HTTP client pool cap 50; projection worker concurrency cap 10.
+
+The caps apply in aggregate across the adapter/client processes for a candidate run. They are client-side ceilings, not PostgreSQL server max_connections, OpenSearch search-execution concurrency or the 100 sustained / 500 burst request-concurrency targets. They are not performance-optimized values; actual occupancy, waits and engine-side connections must be observed before comparison.
+
+This decision does not select a final architecture and does not authorize provisioning, candidate loading, engine-backed tests or campaign start. No candidate environment may be created or run under this decision alone.
+
+Still unresolved: immutable image digests; extensions/plugins and runtime/driver/client versions; physical runner/node/cluster topology; CPU, memory, storage, network, wall-clock and spend ceilings; HYBRID event transport and WS-E implementation details. R-10 remains OPEN, R-16 PARTIAL and R-17 OPEN. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
