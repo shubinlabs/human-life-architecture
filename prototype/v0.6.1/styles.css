@@ -1921,3 +1921,27 @@ body.reader-wide-layout .article-main {
     gap: 9px;
   }
 }
+
+
+/* Keep lifespan and scientific discipline legible beneath compact author portraits. */
+.author-grid.author-grid-compact .author-years,
+.author-grid.author-grid-compact .author-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 8.5px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.author-grid.author-grid-compact .author-years {
+  color: var(--ink-soft);
+  font-weight: 620;
+}
+.author-grid.author-grid-compact .author-field {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
