@@ -1841,3 +1841,83 @@ body.reader-wide-layout .article-main {
 @media (max-width: 360px) {
   .author-grid.author-grid-compact { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Portrait-led compact author gallery: each card follows its image width. */
+.author-grid.author-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 136px));
+  justify-content: start;
+  align-items: start;
+  gap: 12px;
+}
+.author-grid.author-grid-compact .author-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 7px;
+  padding: 7px;
+  border-radius: 11px;
+  text-align: left;
+}
+.author-grid.author-grid-compact .author-portrait {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.author-grid.author-grid-compact .author-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: inherit;
+}
+.author-grid.author-grid-compact .author-card-copy {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  gap: 3px;
+}
+.author-grid.author-grid-compact .author-card-copy strong {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 11px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.author-grid.author-grid-compact .author-years {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 9px;
+  line-height: 1.25;
+}
+.author-grid.author-grid-compact .author-description,
+.author-grid.author-grid-compact .author-image-historical,
+.author-grid.author-grid-compact .author-image-attribution,
+.author-grid.author-grid-compact .author-card-link {
+  display: none;
+}
+@media (max-width: 480px) {
+  .author-grid.author-grid-compact {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 124px));
+    gap: 9px;
+  }
+}
