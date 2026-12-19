@@ -102,9 +102,9 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-02 | P07-E v1.0.0 owner approval and one-campaign rule | Explicit owner approval recorded in protocol; no P07-F stage | PASS |
 | R-03 | Exact executable profile approval | Owner explicitly confirmed: “Подтверждаю” in response to the request to approve the exact P07-E-EP v1.0.0 as the final executable profile. Profile file/blob remain pinned as recorded in §2; approval does not authorize campaign start or any benchmark run | PASS |
 | R-04 | Fixture dimensions and approved scale | Existing approved 100k/1m/250k/100k/10k synthetic baseline recorded | PASS |
-| R-05 | P07-E shared fixture manifest and candidate parity contract | Added bounded sample fixture manifest and structural validator; full corpus distributions, candidate load receipts and actual parity sign-off remain absent | PARTIAL |
-| R-06 | Generator revision and seed | Existing Package 5 generator/seed evidence remains pinned; new sample fixture is deterministic, but P07-E full transformation/load pipeline and per-candidate manifests are not pinned | PARTIAL |
-| R-07 | Concrete Q01–Q18 query/operation catalogue | Added machine-readable Q01–Q18 synthetic request cases with language, principal, expected IDs and assertion semantics; not yet bound to generated full corpus or executable engine queries | PARTIAL |
+| R-05 | P07-E shared fixture manifest and candidate parity contract | Added approved Synthetic Validation Profile v1.0, full deterministic 1.46m-record corpus generator, realized-distribution manifest and CI artifact (run 50530115978); candidate load receipts and actual three-candidate parity remain absent | PARTIAL |
+| R-06 | Generator revision and seed | Versioned P07-E generator and seed 20261219 pinned; exact distribution assertions passed in run 50530115978 and logical corpus SHA-256 recorded; candidate-specific transformation/load receipts remain absent | PARTIAL |
+| R-07 | Concrete Q01–Q18 query/operation catalogue | Q01–Q18 cases now include expected-ID and case-descriptor SHA-256 checksums; validator and 18-test self-test passed in run 50530016161; cases are not yet bound to full-corpus IDs or executable candidate queries | PARTIAL |
 | R-08 | Workload mix and lifecycle proportions | Existing synthetic data has distributions, but P07-E operation rates, read/write mix, lifecycle transitions and phase schedule are not frozen | OPEN |
 | R-09 | Concurrency and repetitions | Owner-approved intended shape: 100 sustained, 500 burst, five cold and five warm repeats; ramp/arrival model, durations and cache procedure remain unspecified | PARTIAL |
 | R-10 | Candidate source revisions, engine/runtime versions, topology and configuration | No common P07-E pinned candidate manifests or three-candidate environment configurations | OPEN |
@@ -116,7 +116,7 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-16 | P07-A candidate-comparable execution environment | Existing CI evidence identifies Ubuntu-hosted runners and Python 3.13.x for synthetic checks only; candidate runtime versions, topology, storage, network and cache environment are not pinned | PARTIAL |
 | R-17 | Resource/cost envelope and stop limits | No approved CPU, memory, storage, network, duration or spend ceilings | OPEN |
 | R-18 | Evidence storage, integrity, access and retention | GitHub Actions artifacts are available, but existing workflows use finite 14/30-day retention; no approved durable campaign evidence location/retention policy is recorded | OPEN |
-| R-19 | P07-E disposable harness and known-answer self-test | Validator-inclusive run 50527451342 completed SUCCESS on head d4501f60a0313f5a9d53940eb3ac47b3184f3f01; validator and synthetic unittest steps passed; full 65-test harness remains incomplete | PARTIAL |
+| R-19 | P07-E disposable harness and known-answer self-test | Latest validator-inclusive run 50530016161 completed SUCCESS on head 001b3dbd206de90ddca9ef5b64e78773d412417e; fixture validator passed and 18 synthetic tests passed; full 65-test harness remains incomplete | PARTIAL |
 | R-20 | Revision-007 freeze and protected boundaries reconfirmed | Profile explicitly forbids changing revision-007; this manifest preserves no-run/no-production/no-merge boundaries | PASS |
 
 **Readiness result:** 5 PASS, 7 PARTIAL, 5 OPEN, 3 NOT EVALUABLE. R-03 remains PASS. Owner-approved NOT EVALUABLE dispositions apply only to R-12 (`W_public`), R-13 (relevance) and R-15 (numeric operational targets); they are not PASS and do not waive security, correctness, recovery-contract or evidence requirements. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
@@ -217,8 +217,8 @@ GitHub Actions run [50527039426](https://github.com/shubinlabs/human-life-archit
 
 ## WS-A/WS-B/WS-D implementation evidence — 2026-12-20
 
-- **WS-A:** added `tests/p07e_readiness/fixtures/fixture_manifest.json` and `validate_contract.py`. The file records the approved Package 5 cardinalities/seed/hash and a small deterministic sample graph with referential-integrity checks. It explicitly does not claim full-corpus regeneration or candidate parity; distributions remain UNKNOWN and candidate receipts are absent. R-05/R-06 remain PARTIAL.
-- **WS-B:** added `tests/p07e_readiness/fixtures/query_catalog.json` with Q01–Q18 request descriptions, language, principal, expected synthetic IDs and assertion semantics. Query cases are not yet bound to generated full-corpus IDs, query execution plans or operation-rate mix. R-07 is PARTIAL; R-08 remains OPEN.
+- **WS-A:** in addition to the original small contract fixture, added the owner-approved Synthetic Validation Profile v1.0 and full deterministic generator `docs/data-model/p07-workload/p07e_synthetic_validation_profile_v1.py`. CI run 50530115978 generated 1,460,000 records, checked every approved distribution, and uploaded a machine-readable realized-distribution manifest. Candidate receipts and actual three-candidate parity remain absent; R-05/R-06 remain PARTIAL.
+- **WS-B:** added `expected_ids_sha256` and `case_checksum_sha256` to each Q01–Q18 case; `validate_contract.py` and the unittest suite enforce both. Cases are still small known-answer fixtures, not yet bound to generated full-corpus IDs, candidate query semantics or request-rate mix. R-07 remains PARTIAL; R-08 remains OPEN.
 - **WS-D:** added `tests/p07e_readiness/fixtures/acl_matrix.json` with public/restricted/closed resources, five synthetic principals, ACL-01–10 and REV-01–06 scenarios, fail-closed rules and zero-post-commit disclosure invariant. This is a synthetic contract only, not production IAM or complete P07-E ACL suite. R-11 is PARTIAL; R-12/R-13 remain owner-approved NOT EVALUABLE.
 - **WS-F:** expanded the self-test and added a standalone validator; the validator-inclusive CI result is tracked separately. R-19 is PARTIAL, not PASS.
 - No engine-backed candidate test, expanded benchmark, provisioning, production DDL/migration/IAM/RLS or revision-007 change occurred.
@@ -227,3 +227,17 @@ GitHub Actions run [50527039426](https://github.com/shubinlabs/human-life-archit
 ### R-19 validator-inclusive CI evidence — 2026-12-20
 
 [Run 50527451342](https://github.com/shubinlabs/human-life-architecture/actions/runs/50527451342) completed SUCCESS on exact head `d4501f60a0313f5a9d53940eb3ac47b3184f3f01`. Both `Validate synthetic fixture contract` and `Run synthetic-only contract tests` succeeded. This confirms structural validation of the bounded fixture, Q01–Q18 catalogue and ACL matrix plus the synthetic contract tests. It does not prove candidate engine parity, full ACL/race coverage, recovery, performance or the 65-test P07-E matrix. R-19 therefore remains PARTIAL.
+
+
+## P-07-E Synthetic Validation Profile v1.0 — 2026-12-20 owner approval and CI evidence
+
+The owner explicitly approved graph variant B and all other proposed distributions. The approved profile is `P07E-SYNTHETIC-VALIDATION-PROFILE-1.0`, seed `20261219`, and leaves Revision-007 unchanged.
+
+- Generator: `docs/data-model/p07-workload/p07e_synthetic_validation_profile_v1.py`.
+- Full corpus workflow [50530115978](https://github.com/shubinlabs/human-life-architecture/actions/runs/50530115978) completed SUCCESS on exact head `6b0c36aeda982f4b0daaf0de8700818c5d1df65f`.
+- 1,460,000 records; logical JSONL SHA-256 `5f038954f35ce5ad88a6230ae6edd4377d57df663a4ea7d482653dca4a7875a5`.
+- Artifact `hla-p07e-synthetic-validation-profile-v1`, ID 17325924502, digest `sha256:25d6fe32116c21987f6899e0ea798d2d4f0329cce0857fa8bb1c721ea6df9796`, retention 14 days.
+- Q01–Q18 checksum validator/self-test [50530016161](https://github.com/shubinlabs/human-life-architecture/actions/runs/50530016161) completed SUCCESS on exact head `001b3dbd206de90ddca9ef5b64e78773d412417e`; validator passed and all 18 unittest cases passed.
+- The corpus run is synthetic generation and distribution validation only. It does not load candidate engines, prove parity, run concurrency/performance, establish relevance, or implement production IAM.
+
+Readiness remains **5 PASS / 7 PARTIAL / 5 OPEN / 3 NOT EVALUABLE**. R-05/R-06 remain PARTIAL because candidate-specific transformations, load receipts and actual parity are absent. R-07 remains PARTIAL because Q01–Q18 have not yet been bound to full-corpus generated IDs or executable candidate queries. R-08 remains OPEN because operation mix, lifecycle transition rates and phase semantics remain unfrozen. P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
