@@ -1,0 +1,200 @@
+# HLA — P07-E Final Integrated Campaign Manifest
+
+**Manifest ID:** P07-E-CAMPAIGN-MANIFEST  
+**Version:** 1.0.0  
+**Date:** 2026-12-19  
+**Status:** PREPARED — READINESS INCOMPLETE — EXECUTION NOT AUTHORIZED  
+**Governing package:** P07-E Integrated Evaluation and Closure Package v1.0.0  
+**Execution profile:** P07-E-EP v1.0.0  
+**Repository:** `shubinlabs/human-life-architecture`  
+**Branch snapshot:** `stage-03/p07-integrated-closure-2026-12-19-v2`  
+**Branch head at manifest preparation:** `c0265777827ace810956185ced624a0a6ea1a2e2`  
+**Campaign ID:** NOT ASSIGNED — assign only after separate campaign-start authorization  
+**Run IDs:** NONE — no P07-E integrated campaign run has been started
+
+## 1. Purpose and status
+
+This is the consolidated control manifest for the single P07-E campaign. It joins the approved package, versioned execution profile, pinned normative specifications, known synthetic-fixture evidence, readiness decisions, candidate definitions, evidence requirements and explicit execution boundaries.
+
+The owner approved P07-E v1.0.0 and the one-package/no-P07-F approach. The execution profile v1.0.0 has been prepared and committed. This manifest records the current readiness evidence and remaining owner decisions; it does not convert missing inputs into defaults.
+
+**Current decision: DO NOT START.** Several mandatory entry conditions remain unresolved. The profile is not execution-ready. No expanded three-candidate benchmark, P07-E harness implementation, candidate provisioning or production change is authorized by this manifest.
+
+## 2. Normative source lock
+
+All source files below were read from the same HLA branch snapshot. Commit IDs identify the source-file commits; Git blob IDs pin the exact file contents.
+
+| Source | Version | Source commit | Content blob |
+|---|---|---|---|
+| P07-A Benchmark Reproducibility Specification | 1.0.0 | `dbbf73e9250340f93b4f1ef602fef95ea1dbb716` | `c79014184d07c51c93b3e95b23ca3db5cea07c30` |
+| P07-B Representative Workload Specification | 1.0.0 | `2d7ecdb26daee02fdb56da529d3628087413425a` | `eadf8579a1c8b539ae5d8551fc49699e26977243` |
+| P07-C ACL and Consistency Specification | 1.0.0 | `cacde273ffa2bcd2e19d98b98604534863e34da0` | `e169c2f025f6aa21b671e07afab1c4ed87d37953` |
+| P07-D Architecture Comparison Specification | 1.0.0 | `06887fb2aaf53007eb87c2fa6b979f46a68f5970` | `54a9d1aaa74c2a5bd843213989097c75c8dfd2f7` |
+| P07-E Integrated Evaluation and Closure Package | 1.0.0 | `3eda93c0130bc61bdd98579939afa6fab6fdeaa1` | `be49eb1553fe52d77b44d7bcdf10c680150312ae` |
+| P07-E Versioned Integrated Execution Profile | 1.0.0 | `54e9bcb4d2c4d391360fca24286253e495639809` | `ffc844e45e427696256acaa96a6b6bcf42319aaf` |
+| P-07 workload/ACL protocol with P07-E approval/profile link | 0.2.0 | `c0265777827ace810956185ced624a0a6ea1a2e2` | `b0497b7a285e494e5b07c750ba1638e3ff87d5b7` |
+
+The manifest is prepared against branch head `c0265777827ace810956185ced624a0a6ea1a2e2`. Any source change after this snapshot requires re-locking the source set and checking whether a manifest/profile version increment is needed.
+
+## 3. Owner-approved baseline inputs and existing evidence
+
+### 3.1 Approved synthetic growth-profile parameters
+
+The existing Package 5 synthetic growth profile records the following owner-approved dimensions:
+
+| Parameter | Approved value | Evidence boundary |
+|---|---:|---|
+| Canonical entities | 100,000 | Synthetic corpus only |
+| Relations | 1,000,000 | Synthetic corpus only |
+| Content revisions | 250,000 | Synthetic corpus only |
+| Search documents | 100,000 | Synthetic corpus only |
+| Synthetic actors/users | 10,000 | Synthetic corpus only |
+| Sustained concurrency target | 100 | Approved intended engine-backed test shape; not exercised by corpus/ACL runs |
+| Burst concurrency target | 500 | Approved intended engine-backed test shape; not exercised by corpus/ACL runs |
+| Repeats per cold/warm phase | 5 | Approved intended later engine-backed test shape; not exercised by corpus/ACL runs |
+| Generator seed used by recorded growth runs | 20261219 | Explicit in the corpus and ACL workflow commands |
+
+These are recorded as an existing approved Package 5 baseline. They are **not silently treated as a complete P07-E workload specification**. The P07-E campaign must still freeze its query catalogue, operation mix, lifecycle proportions, concurrency ramp/arrival model, phase duration, cache controls, and exact mapping of this baseline to all three candidate loads.
+
+### 3.2 Existing synthetic corpus and ACL evidence
+
+| Evidence | Recorded result | What it proves | What it does not prove |
+|---|---|---|---|
+| Growth corpus run 50426057069; head `35258d4814940d5d8379fc71ce2ec734a6ea6e06` | 1,460,000 records; 100k entities, 1m relations, 250k revisions, 100k search docs, 10k actors; deterministic JSONL.GZ | Deterministic synthetic corpus generation | Candidate parity, live DB/search performance, concurrent request behavior, query plans, relevance, production ACL |
+| Corpus logical JSONL SHA-256 | `ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461` | Identity of that recorded logical corpus | Identity of a separately transformed candidate-specific load |
+| Corpus artifact | `hla-growing-public-profile-001`, artifact 17284425060; digest `sha256:f7bff83c77fae84bfca20f5d2feae9e363fc060758d391cca77a0f48686e6f46` | Retrievable historical generator artifact while retained | Long-term evidence retention; the workflow configured 14-day retention |
+| ACL correctness run 50426314265; head `86ce3a5afeb058e503b1e1603fe23565a36f48a8` | 22/22 assertions passed; seed 20261219; corpus SHA-256 `c3288afe4eede9c5160a75350f0d02db7a5b7ff8f6728876722fb1c26e733aec` | Bounded synthetic public/protected predicate correctness | Complete IAM action/resource/context matrix or authoritative production authorization |
+| Latest branch Package 5 workflow run 50524148248 | SUCCESS; artifact `hla-p07-approved-growth-profile-47`, artifact 17323812965, digest `sha256:f69b111fa1d0bb8a68fcb16d5d19622ec02714832e2ab01fefcb428f3fc016fa` | The approved synthetic growth-profile workflow completed on the current branch commit | P07-E three-candidate benchmark; artifact is the Package 5 ACL correctness output, not integrated campaign evidence |
+
+The generator and ACL runs are correctness/fixture evidence only. They do not count as P07-E test-matrix execution and do not close P07-G04.
+
+### 3.3 Previously approved intended load shape
+
+The 100 sustained / 500 burst targets and five cold / five warm repeats are recorded as approved intended later engine-backed test shape. No run in the evidence above exercised those concurrency/repetition conditions. Before campaign execution, the final load manifest must still specify:
+- ramp-up and arrival model for sustained and burst phases;
+- duration and transition/hold intervals;
+- whether the five repeats apply independently to each candidate and each phase;
+- exact cold-cache preparation and warm-up procedure;
+- cache state verification and whether any candidate-specific cache state is comparable;
+- error, timeout, retry, cancellation and dropped-work accounting.
+
+No such details are inferred here.
+
+## 4. Integrated candidate set
+
+The candidate set is fixed for evaluation, not selection:
+
+| Candidate ID | Architecture | Required authority boundary | Current execution configuration |
+|---|---|---|---|
+| `PG-FTS` | PostgreSQL full-text search | PostgreSQL holds authoritative records, relationships, revisions and policy inputs | NOT PINNED |
+| `OS-AUTH` | OpenSearch search with authoritative authorization and record hydration | OpenSearch is a search projection only; authorization and authoritative hydration occur outside it | NOT PINNED |
+| `HYBRID` | PostgreSQL source of truth + OpenSearch derived search projection | PostgreSQL remains authoritative; projection events, authorization, hydration, replay and reconciliation are required | NOT PINNED |
+
+Hybrid remains the prioritized hypothesis only. No candidate is selected. No candidate may be ranked for performance until it passes applicable hard correctness/security gates.
+
+## 5. Readiness checklist — evidence-backed status
+
+Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant baseline exists but the P07-E-specific requirement is incomplete; **OPEN** = mandatory input/evidence is absent; **N/A** = not applicable. A PARTIAL or OPEN mandatory item blocks execution.
+
+| ID | Readiness requirement | Current evidence / disposition | Status |
+|---|---|---|---|
+| R-01 | P07-A/B/C/D exact source versions and hashes pinned | All four source commits and Git blob IDs recorded in §2 | PASS |
+| R-02 | P07-E v1.0.0 owner approval and one-campaign rule | Explicit owner approval recorded in protocol; no P07-F stage | PASS |
+| R-03 | Exact executable profile approval | P07-E-EP v1.0.0 is prepared and source-pinned; separate explicit approval of this exact profile as the executable profile has not been recorded | PARTIAL |
+| R-04 | Fixture dimensions and approved scale | Existing approved 100k/1m/250k/100k/10k synthetic baseline recorded | PASS |
+| R-05 | P07-E shared fixture manifest and candidate parity contract | Existing corpus artifacts exist, but no P07-E fixture manifest with policy/principal distributions, query catalogue version, expected-result hashes and three-candidate parity sign-off | PARTIAL |
+| R-06 | Generator revision and seed | Generator source commit and seed 20261219 are pinned for existing synthetic runs; P07-E fixture transformation/load pipeline and per-candidate manifest are not pinned | PARTIAL |
+| R-07 | Concrete Q01–Q18 query/operation catalogue | P07-B defines families; concrete request payloads, expected IDs/counts, assertions and query catalogue hash are not frozen | OPEN |
+| R-08 | Workload mix and lifecycle proportions | Existing synthetic data has distributions, but P07-E operation rates, read/write mix, lifecycle transitions and phase schedule are not frozen | OPEN |
+| R-09 | Concurrency and repetitions | Owner-approved intended shape: 100 sustained, 500 burst, five cold and five warm repeats; ramp/arrival model, durations and cache procedure remain unspecified | PARTIAL |
+| R-10 | Candidate source revisions, engine/runtime versions, topology and configuration | No common P07-E pinned candidate manifests or three-candidate environment configurations | OPEN |
+| R-11 | Authoritative ACL/IAM contract and synthetic principal/policy matrix | Existing predicate oracle is bounded and does not define complete policy semantics; authoritative policy owner, action/resource/context matrix and principal matrix are not approved | OPEN |
+| R-12 | Public freshness disposition (`W_public`) | No numeric target or explicit owner-approved NOT EVALUABLE disposition | OPEN |
+| R-13 | Search relevance labels and acceptance method | No adjudicated query/document judgments or owner-approved NOT EVALUABLE disposition | OPEN |
+| R-14 | Recovery, retention, replay, rebuild and backup/restore contract | P07-C defines scenarios; retention assumptions and acceptance/operational contract are not approved | OPEN |
+| R-15 | RPO/RTO, availability/durability and operational targets | No owner-approved targets or explicit NOT EVALUABLE dispositions | OPEN |
+| R-16 | P07-A candidate-comparable execution environment | Existing CI evidence identifies Ubuntu-hosted runners and Python 3.13.x for synthetic checks only; candidate runtime versions, topology, storage, network and cache environment are not pinned | PARTIAL |
+| R-17 | Resource/cost envelope and stop limits | No approved CPU, memory, storage, network, duration or spend ceilings | OPEN |
+| R-18 | Evidence storage, integrity, access and retention | GitHub Actions artifacts are available, but existing workflows use finite 14/30-day retention; no approved durable campaign evidence location/retention policy is recorded | OPEN |
+| R-19 | P07-E disposable harness and known-answer self-test | Existing generator and bounded ACL oracle are not the integrated three-candidate harness; P07-E known-answer suite has not been implemented or validated | OPEN |
+| R-20 | Revision-007 freeze and protected boundaries reconfirmed | Profile explicitly forbids changing revision-007; this manifest preserves no-run/no-production/no-merge boundaries | PASS |
+
+**Readiness result:** 4 PASS, 5 PARTIAL, 11 OPEN. The count is a checklist summary only; it is not a weighted score. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
+
+## 6. Frozen campaign contract
+
+The following are fixed by the approved P07-E package and profile:
+
+- One P07-E campaign, with one campaign ID assigned only after start authorization.
+- Three candidates: PG-FTS, OS-AUTH and HYBRID.
+- P07-B workload families Q01–Q18; P07-C ACL/consistency contract; P07-D comparison contract; P07-A reproducibility/evidence contract.
+- P07-E v1.0.0 test matrix: 65 tests — DATA 6, SRCH 10, ACL 10, REV 6, CONS 13, REC 8, PERF 8, OPS 4.
+- Hard-gate sequence: fixture/data integrity → functional correctness → ACL/zero leakage and revocation → consistency/recovery → performance/operations → comparison/ADR → closure.
+- Allowed outcomes: PASS, FAIL, BLOCKED, NOT EVALUABLE, NOT RUN, UNKNOWN/NOT CAPTURED.
+- Candidate dispositions: ELIGIBLE, INELIGIBLE, CONDITIONAL, NOT ASSESSED.
+- No arbitrary composite score or invented threshold.
+- No performance ranking for a candidate that fails an applicable hard gate.
+- Missing evidence is never PASS.
+
+## 7. Campaign identity and evidence manifest template
+
+The following values must be populated only after readiness closure and before the first run:
+
+| Field | Required value |
+|---|---|
+| `campaign_id` | Unique P07-E campaign ID; allocate after start authorization |
+| `manifest_version` | `1.0.0` or later approved revision |
+| `profile_id` / `profile_version` | `P07-E-EP` / `1.0.0` unless superseded by approved version |
+| `package_version` | `P07-E` / `1.0.0` |
+| `source_lock` | Exact P07-A/B/C/D/E commits and content hashes from §2 |
+| `fixture_id` | Frozen shared logical fixture ID |
+| `fixture_generator` | Commit, file hash, seed, command and environment |
+| `fixture_hashes` | Logical dataset and per-candidate load/expected-result hashes |
+| `query_catalogue` | Version/hash of concrete Q01–Q18 definitions |
+| `workload_profile` | Version/hash including operation mix, rate, concurrency, duration, phases and cache protocol |
+| `candidate_manifests` | Exact source revision, engine/runtime versions, topology, settings and resource limits for PG-FTS, OS-AUTH and HYBRID |
+| `acl_contract` | Approved policy contract revision and synthetic principal/action/resource/context matrix |
+| `freshness_disposition` | Numeric `W_public` or explicit owner-approved NOT EVALUABLE |
+| `relevance_disposition` | Approved labels/method or explicit owner-approved NOT EVALUABLE |
+| `recovery_contract` | Retention, replay, rebuild, backup/restore and operational assumptions |
+| `environment_manifest` | P07-A environment and comparability classification |
+| `resource_envelope` | CPU/memory/storage/network/cost ceilings and stop thresholds |
+| `evidence_store` | Durable location, access policy, integrity mechanism and retention period |
+| `harness_manifest` | Harness commit, dependencies, known-answer self-test and evidence schema |
+| `authorization_record` | Link/commit recording separate owner authorization to start the entire campaign |
+
+Every test result must refer to this exact identity set. Candidate-specific transformed fixtures must retain a common logical source hash and produce parity evidence.
+
+## 8. Stop conditions and execution boundary
+
+Until the readiness table is fully resolved and separate owner authorization is recorded:
+
+- do not run the expanded P07-E benchmark;
+- do not change, extend or relabel revision-007;
+- do not launch P07-E performance, concurrency, cold/warm or three-candidate test runs;
+- do not provision or deploy production infrastructure;
+- do not create production DDL, schema, ORM mappings or migrations;
+- do not implement production IAM/RLS or production adapters;
+- do not select PostgreSQL, OpenSearch or Hybrid as the final architecture;
+- do not merge PR #42.
+
+The only permitted continuation under this manifest is preparation/read-back of documentary inputs and owner decisions. Any harness implementation beyond already existing synthetic generator/oracle code requires explicit scope approval under P07-E.
+
+Stop the affected path immediately on confirmed unauthorized disclosure, data corruption, fixture mismatch, missing authoritative authorization, unbounded resource/cost use or loss of trustworthy evidence.
+
+## 9. Gate and repository status
+
+- P07-G04: OPEN.
+- P07-G10: NOT PASSED.
+- P-07 closure: NOT COMPLETE.
+- Physical model: Draft; no production physical-model acceptance.
+- Revision-007: FROZEN / UNCHANGED.
+- P07-E integrated campaign: NOT STARTED.
+- PR #42: remains Open / Unmerged.
+- No engine selected.
+
+## 10. Next controlled action
+
+Complete only the outstanding readiness items, preserving the current scope. Record owner decisions and source evidence in versioned documents. When all mandatory rows are PASS or have an explicitly permitted owner-approved NOT EVALUABLE disposition, produce a final readiness delta and request **one separate explicit authorization** to start the complete P07-E campaign.
+
+No implicit authorization is created by completing this manifest, updating the checklist, a successful CI run, or the existing Package 5 synthetic evidence.
