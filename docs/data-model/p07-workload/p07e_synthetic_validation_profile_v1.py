@@ -77,8 +77,13 @@ def revision_counts(entity_count: int) -> list[int]:
             + [4] * (entity_count * 15 // 100) + [16] * (entity_count * 5 // 100))
 
 
-def text_of(length: int, seed_index: int) -> str:
-    token = f"synthetic knowledge graph evidence concept {seed_index:06d} "
+def text_of(length: int, seed_index: int, locale: str) -> str:
+    phrases = {
+        "en": f"synthetic knowledge graph evidence concept {seed_index:06d} ",
+        "ru": f"синтетические знания граф доказательство понятие {seed_index:06d} ",
+        "de": f"synthetisches Wissen Graph Beleg Begriff {seed_index:06d} ",
+    }
+    token = phrases[locale]
     return (token * (length // len(token) + 1))[:length]
 
 
@@ -92,6 +97,7 @@ def iter_records(seed: int, counts: Counts = APPROVED_COUNTS) -> Iterator[dict]:
     node_types = [x for x in NODE_TYPES for _ in range(n // len(NODE_TYPES))]
     node_types.extend(NODE_TYPES[i] for i in range(n - len(node_types)))
     lifecycle = labels(n, ("Active", "Retired", "Merged"), (70, 20, 10))
+    entity_locales = equal_labels(n, LOCALES)
     alias_buckets = labels(n, ("none", "few", "many"), (60, 30, 10))
     degrees = graph_degrees(n)
     rev_counts = revision_counts(n)
@@ -101,8 +107,8 @@ def iter_records(seed: int, counts: Counts = APPROVED_COUNTS) -> Iterator[dict]:
         alias_count = 0 if bucket == "none" else (1 + i % 3 if bucket == "few" else 4 + i % 9)
         yield {
             "dataset": "entities", "id": f"ent-{i:06d}", "node_type": node_types[i],
-            "lifecycle": lifecycle[i], "alias_bucket": bucket,
-            "aliases": [f"alias-{i:06d}-{j:02d}" for j in range(alias_count)],
+            "lifecycle": lifecycle[i], "locale": entity_locales[i], "alias_bucket": bucket,
+            "aliases": [f"{entity_locales[i]}-alias-{i:06d}-{j:02d}" for j in range(alias_count)],
             "out_degree": degrees[i], "revision_count": rev_counts[i],
         }
 
@@ -156,7 +162,7 @@ def iter_records(seed: int, counts: Counts = APPROVED_COUNTS) -> Iterator[dict]:
             source_ref = f"publication-event-{i:06d}"
         low, high = band_bounds[doc_bands[i]]
         body_length = low + (i % (high - low + 1))
-        body = text_of(body_length, i)
+        body = text_of(body_length, i, doc_locales[i])
         if len(body) != body_length:
             raise RuntimeError(f"synthetic body length mismatch for doc-{i:06d}")
         yield {
@@ -184,7 +190,7 @@ def write_corpus(seed: int, output: Path, counts: Counts = APPROVED_COUNTS) -> d
     digest = hashlib.sha256()
     record_counts: Counter[str] = Counter()
     dist: dict[str, Counter[str]] = {k: Counter() for k in (
-        "node_type", "lifecycle", "relation_type", "alias_bucket", "out_degree",
+        "node_type", "lifecycle", "entity_locale", "relation_type", "alias_bucket", "out_degree",
         "revision_count", "locale", "content_revision_locale", "search_document_locale",
         "text_band", "publication_state", "visibility", "projection_state", "source_kind",
     )}
@@ -202,8 +208,11 @@ def write_corpus(seed: int, output: Path, counts: Counts = APPROVED_COUNTS) -> d
                     continue
                 value = record[key]
                 if key == "locale":
-                    target = "content_revision_locale" if record["dataset"] == "content_revisions" else "search_document_locale"
-                    dist[target][str(value)] += 1
+                    if record["dataset"] == "entities":
+                        dist["entity_locale"][str(value)] += 1
+                    else:
+                        target = "content_revision_locale" if record["dataset"] == "content_revisions" else "search_document_locale"
+                        dist[target][str(value)] += 1
                 else:
                     dist[key][str(value)] += 1
 
