@@ -3,7 +3,7 @@
 **Document ID:** P07-E-RCB  
 **Version:** 1.0.0  
 **Date:** 2026-12-19  
-**Status:** PREPARED — CONSOLIDATED WORK PACKAGE — OWNER DECISIONS REQUIRED — NO CAMPAIGN AUTHORIZATION  
+**Status:** OWNER-APPROVED — CONSOLIDATED READINESS WORK PACKAGE — NO CAMPAIGN AUTHORIZATION  
 **Governing package:** P07-E Integrated Evaluation and Closure Package v1.0.0  
 **Execution profile:** P07-E-EP v1.0.0 (explicitly owner-approved)  
 **Readiness manifest:** P07-E Final Campaign Manifest v1.0.0  
@@ -200,3 +200,8 @@ The separate explicit owner authorization to start the entire P07-E campaign rem
 ## 9. Next action
 
 Resolve OD-01–OD-08 as one owner-decision batch. Then execute the approved documentary/disposable self-test workstreams together and update the existing readiness manifest. Do not create another general specification and do not start the campaign.
+
+
+## 10. Owner approval recorded — 2026-12-19
+
+The owner explicitly approved OD-01–OD-08 (“Утверждаю”). The approval and exact scope are recorded in [P07-E Owner Approval and Workstream Closure Record v1.0.0](./P07_E_OD_APPROVAL_AND_WORKSTREAM_CLOSURE_RECORD_v1.0.0.md). This closes the owner-decision request; it does not close technical readiness items by declaration. R-12, R-13 and R-15 have owner-approved NOT EVALUABLE dispositions (not PASS). Remaining WS-A–WS-F evidence requirements and current dispositions are recorded in the approval/workstream record. OD-07 permits only synthetic-fixture known-answer self-tests; campaign start, engine-backed runs, provisioning and production changes remain unauthorized.
