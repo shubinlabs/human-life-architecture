@@ -225,3 +225,16 @@ PostgreSQL `initdb` does not support a `--max-connections` argument. The benchma
 - Compared with the earlier run, OpenSearch now uses a persistent per-thread HTTPConnection and retries a stale socket once after OSError; PostgreSQL uses persistent psycopg connections per worker for concurrent runs and a reused connection for sequential runs. The prior urllib-per-request path is removed from the query hot path. This improves connection-lifecycle symmetry, but driver/protocol differences remain; these measurements are still directional and not an engine decision.
 - The benchmark harness does not expose a retry counter, so zero benchmark errors does not prove zero internal reconnect attempts. No failed requests were recorded; no claim is made about exact retry frequency.
 - P07-G04 remains OPEN. Synthetic 100k search-only corpus; no representative relevance judgments, Russian morphology, production ACL adapters, revocation/write freshness, complete entity/relation/revision/actor integrated load, host page-cache control or numeric SLO. No engine selection, production DDL, physical-model acceptance, merge or deployment.
+
+## Package 5 — connection instrumentation refinement (run 006)
+
+The benchmark harness now uses an eager, persistent client connection per worker for both engines:
+- PostgreSQL: one psycopg connection per worker, reused for that worker's request batch.
+- OpenSearch: one persistent HTTPConnection per worker, explicitly connected before the synchronized request phase and reused for that worker's request batch.
+- Sequential cold/warm phases reuse one connection per engine. Cold service restarts explicitly close/re-establish the clients before measuring the next first-query sample.
+- Client connection establishment is measured separately from query execution. Query timers start only after the corresponding client connection is established. Recovery/retry time remains part of the affected request latency.
+- Machine-readable counters report connection attempts, successful connections, reconnects, retries, timeouts and connection errors per engine; connection setup latency is summarized separately.
+- The stale OpenSearch keep-alive socket path retains a single bounded retry. PostgreSQL operational/interface failures during concurrent requests trigger one reconnect and retry.
+- The script has one entry point; the earlier duplicate main() invocation was removed so a workflow run cannot silently execute the full benchmark twice.
+
+Comparability boundary: both engines now use the same per-worker connection ownership and eager-connect-before-measurement pattern, but their native drivers, protocols and connection semantics are not identical. The figures remain directional. Run 006 is in progress; no new measurements or artifact are claimed in this section until its exact-head workflow and JSON artifact are verified.
