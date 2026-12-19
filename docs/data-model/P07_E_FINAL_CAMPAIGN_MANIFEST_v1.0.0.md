@@ -18,7 +18,7 @@ This is the consolidated control manifest for the single P07-E campaign. It join
 
 The owner approved P07-E v1.0.0 and the one-package/no-P07-F approach. The execution profile v1.0.0 has been prepared and committed. This manifest records the current readiness evidence and remaining owner decisions; it does not convert missing inputs into defaults.
 
-**Current decision: DO NOT START.** Several mandatory entry conditions remain unresolved. The profile is not execution-ready. No expanded three-candidate benchmark, P07-E harness implementation, candidate provisioning or production change is authorized by this manifest.
+**Current decision: DO NOT START THE INTEGRATED CAMPAIGN.** Several mandatory entry conditions remain unresolved. The profile is not execution-ready. OD-07 authorizes only a disposable synthetic-fixture validator and known-answer self-test; this bounded test-only work is underway. No expanded three-candidate benchmark, candidate provisioning or production change is authorized by this manifest.
 
 ## 2. Normative source lock
 
