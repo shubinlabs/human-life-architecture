@@ -273,3 +273,31 @@ Implementation:
 - `validate_contract.py` and `test_contract.py` now check operation shares, lifecycle transition totals/terminal state, phase order, approved concurrency/repeat values, open durations and Revision-007 freeze.
 
 R-08 is now PASS for its defined workload-mix/lifecycle/phase-semantics scope. R-09 remains PARTIAL because duration, ramp/arrival and cache procedure are not frozen. Current readiness: **6 PASS / 6 PARTIAL / 5 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. This approval does not authorize candidate loading, an engine-backed benchmark, campaign start, production changes or PR #42 merge. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## P-07.5 WS-C / WS-E documentary closure delta — 2026-12-20
+
+The WS-C and WS-E audit has been converted into three concrete, versioned artifacts without creating duplicate top-level specifications:
+
+- [WS-C Candidate Configuration & Environment Manifests v1.0.0](./p07-workstreams/P07_WS_C_CANDIDATE_ENVIRONMENT_MANIFESTS_V1.md)
+- [WS-E Recovery, Replay, Rebuild & Retention Contract v1.0.0](./p07-workstreams/P07_WS_E_RECOVERY_RETENTION_CONTRACT_V1.md)
+- [WS-E Evidence Custody & Integrity Policy v1.0.0](./p07-workstreams/P07_WS_E_EVIDENCE_CUSTODY_POLICY_V1.md)
+
+### WS-C disposition
+The three candidate manifests preserve PG-FTS, OS-AUTH and HYBRID and the authority boundaries. PostgreSQL 17 and OpenSearch 2.19.1 are recorded only as proposed disposable baselines, not frozen pins. Image digests, extensions/plugins, client versions, topology, connection limits and actual runtime configuration remain unknown. The environment manifest preserves unknown runner hardware, storage, network, region and co-tenancy rather than inferring values. The metric-specific comparability matrix and owner resource/stop fields are prepared.
+
+- R-10: OPEN.
+- R-16: PARTIAL.
+- R-17: OPEN.
+
+### WS-E disposition
+The recovery contract separates authoritative-source durability from derived-index rebuildability and specifies event identity/order/idempotency, replay, poison-event quarantine, gap handling, incremental/full rebuild, reconciliation, backup/restore evidence and cutover gates. The evidence policy defines immutable/content-addressed identity, provenance, redaction, access roles, expiry handling, export and an evidence-index schema.
+
+- R-14: PARTIAL — candidate-neutral contract exists; owner retention/replay/backup details and validation remain open.
+- R-15: NOT EVALUABLE (owner-approved under OD-06), not PASS.
+- R-18: OPEN — canonical evidence location, access, retention periods, backup/export and independent restore approval remain owner decisions.
+
+### Superseding readiness snapshot
+**6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE.** This supersedes earlier readiness snapshots in this versioned record. The change is limited to R-14 OPEN → PARTIAL because a concrete candidate-neutral recovery contract now exists. No other readiness status is promoted.
+
+No candidate was provisioned or loaded. No engine-backed run, production backup/restore, broker, index rebuild, production DDL/migration/IAM/RLS, engine selection or campaign start occurred. Revision-007 remains FROZEN / UNCHANGED. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. PR #42 remains unmerged; this work is proposed separately in Draft PR.
