@@ -201,6 +201,20 @@
     "artifact_name": "hla-p07e-synthetic-validation-profile-v1",
     "artifact_id": 17325924502,
     "artifact_digest": "sha256:25d6fe32116c21987f6899e0ea798d2d4f0329cce0857fa8bb1c721ea6df9796",
-    "artifact_retention_days": 14
+    "artifact_retention_days": 14,
+    "corpus_binding": {
+      "status": "PASS",
+      "binding_version": "1.0.0",
+      "workflow_run": 50531589317,
+      "workflow_head": "73c5a434bfb89a2a3c90580f14f6063e4f10c9ee",
+      "records_scanned": 1460000,
+      "query_cases_bound": 18,
+      "unique_logical_ids": 22,
+      "unique_corpus_ids_found": 22,
+      "canonical_binding_map_sha256": "6010ef3b0b61e7d3ed58c43d739e5b5e522030a47e29a23d9cee8ef17450b244",
+      "artifact_id": 17326838451,
+      "artifact_digest": "sha256:1175f9a05121e8252982bb15b12b7374b440f02703c487a96c1d131d1a65b9df",
+      "limitation": "stable corpus identity anchors only; not candidate query execution, relevance, ACL correctness or engine parity"
+    }
   }
 }
