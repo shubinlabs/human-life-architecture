@@ -75,6 +75,34 @@ function renderResumePanel(state) {
   `;
 }
 
+function renderReadingHistory(state) {
+  const recent = Object.entries(state.readingProgress?.articles || {})
+    .filter(([, record]) => record?.started)
+    .sort((a, b) => String(b[1].lastReadAt || '').localeCompare(String(a[1].lastReadAt || '')))
+    .slice(0, 4);
+  if (!recent.length) return '';
+  return `
+    <section class="reading-history-section" aria-label="История чтения">
+      <div class="section-head section-head-compact">
+        <div><span class="page-kicker">ВАША БИБЛИОТЕКА</span><h2>Недавно читали</h2></div>
+      </div>
+      <div class="reading-history-list">
+        ${recent.map(([articleId, record]) => {
+          const article = chapterArticles.find((item) => item.id === articleId);
+          if (!article) return '';
+          return `
+            <button class="reading-history-item" data-article="${escapeHtml(articleId)}" type="button">
+              <span class="reading-history-item-copy"><small>СТАТЬЯ ${escapeHtml(articleId)}</small><strong>${escapeHtml(article.title)}</strong></span>
+              ${renderProgressMeter(record, 'article', articleId, 'reading-history-progress')}
+              <span class="row-arrow" aria-hidden="true">↗</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
 function bookCard(book, index = 0, showStructure = false, readingProgress = {}) {
   return `
     <button class="book-card book-tone-${(index % 4) + 1}" data-book="${book.id}" type="button">
@@ -133,6 +161,7 @@ function renderHomePage(state) {
     </section>
 
     ${renderResumePanel(state)}
+    ${renderReadingHistory(state)}
     <section class="content-section">
       <div class="section-head">
         <div>
@@ -193,10 +222,10 @@ function renderBookPage(state) {
             const globalIndex = groupIndex * 4 + chapterIndex;
             return `
               <button class="chapter-row" data-chapter="${globalIndex}" type="button">
-                ${renderProgressMeter(state.readingProgress?.chapters?.[`${book.id}:${globalIndex}`], 'chapter', `${book.id}:${globalIndex}`, 'chapter-row-progress')}
                 <span class="chapter-number">${String(globalIndex + 1).padStart(2, '0')}</span>
                 <span class="chapter-row-content">
                   <span class="chapter-name">${escapeHtml(chapter)}</span>
+                  ${renderProgressMeter(state.readingProgress?.chapters?.[`${book.id}:${globalIndex}`], 'chapter', `${book.id}:${globalIndex}`, 'chapter-row-progress')}
                   <span class="chapter-count">${globalIndex === 0 ? '4 статьи' : 'Материалы главы'}</span>
                 </span>
                 <span class="row-arrow" aria-hidden="true">↗</span>
