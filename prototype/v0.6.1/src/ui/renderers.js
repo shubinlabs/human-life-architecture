@@ -1,4 +1,4 @@
-import { article02Html } from '../data/article-01-02.js';
+import { article02Html } from '../data/article-01-02.js?v=20261220-01';
 import { article02HtmlV020 } from '../data/article-01-02-v0-2.js';
 import { article02HtmlV030 } from '../data/article-01-02-v0-3.js';
 import {
