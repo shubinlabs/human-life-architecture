@@ -1,4 +1,5 @@
 """Validate the bounded P07-E synthetic fixture contract; no engine access."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -33,6 +34,21 @@ def validate():
         errors.append("query catalogue must contain Q01-Q18 exactly once")
     if any(not c.get("expected_ids") or not c.get("request") for c in cases):
         errors.append("query case missing request or expected IDs")
+
+    for case in cases:
+        ids_digest = hashlib.sha256(json.dumps(
+            case.get("expected_ids", []), separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")).hexdigest()
+        descriptor = {key: case.get(key) for key in (
+            "case_id", "family", "language", "principal", "request", "expected_ids"
+        )}
+        case_digest = hashlib.sha256(json.dumps(
+            descriptor, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")).hexdigest()
+        if case.get("expected_ids_sha256") != ids_digest:
+            errors.append(f"known-answer ID checksum mismatch: {case.get('case_id')}")
+        if case.get("case_checksum_sha256") != case_digest:
+            errors.append(f"known-answer case checksum mismatch: {case.get('case_id')}")
 
     sample = manifest.get("sample_fixture", {})
     entity_ids = {e.get("id") for e in sample.get("entities", [])}
