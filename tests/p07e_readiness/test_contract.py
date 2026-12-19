@@ -103,6 +103,21 @@ class P07EReadinessContractTests(unittest.TestCase):
             self.assertIn(case["principal"], principal_ids)
             self.assertIn(case["language"], {"en", "ru", "de"})
 
+    def test_q01_q18_known_answer_checksums_are_stable(self):
+        for case in self.queries["cases"]:
+            ids_digest = hashlib.sha256(json.dumps(
+                case["expected_ids"], separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")).hexdigest()
+            descriptor = {key: case[key] for key in (
+                "case_id", "family", "language", "principal", "request", "expected_ids"
+            )}
+            case_digest = hashlib.sha256(json.dumps(
+                descriptor, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")).hexdigest()
+            with self.subTest(case=case["case_id"]):
+                self.assertEqual(case["expected_ids_sha256"], ids_digest)
+                self.assertEqual(case["case_checksum_sha256"], case_digest)
+
     def test_acl_matrix_has_public_restricted_and_closed_classes(self):
         self.assertEqual({r["visibility"] for r in self.acl["resources"]},
                          {"public", "restricted", "closed"})
