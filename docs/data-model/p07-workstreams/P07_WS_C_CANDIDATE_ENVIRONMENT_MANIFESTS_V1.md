@@ -291,7 +291,7 @@ Observed on the runner:
 - Installed distributions matched `psycopg==3.3.10`, `psycopg_pool==3.3.4`, and `opensearch-py==3.2.0`.
 - No database or search endpoint was contacted; no network/database/search connection was attempted.
 
-**Interpretation and boundary:** the ARM64 GitHub-hosted runner provides a discoverable and loadable system libpq, and all approved Python client modules initialize successfully in this disposable runner context. The observed libpq 19.0 is a runner-provided system-library fact, not an owner-approved libpq pin, not a PostgreSQL server version, and not yet a guarantee that a future candidate image will contain the same library. Candidate runtime image/system-library parity remains to be specified. No image was pulled; no container or engine was started; no candidate data or benchmark was run.
+**Interpretation and boundary:** the ARM64 GitHub-hosted runner provides a discoverable and loadable system libpq, and all approved Python client modules initialize successfully in this disposable runner context. The observed libpq 19.0 is a runner-provided system-library fact, not an owner-approved libpq pin, not a PostgreSQL server version, and not yet a guarantee that a future candidate image will contain the same library. Candidate runtime image/system-library parity was still unspecified at the time of this earlier smoke check; see §10 for the subsequent pinned base/package audit. No image was pulled; no container or engine was started; no candidate data or benchmark was run.
 
 
 ## 10. WS-C common ARM64 runtime base and libpq parity — technical audit — 2026-12-20
@@ -307,7 +307,7 @@ The owner approved the principle of one common pinned ARM64 runtime base for PG-
 | PostgreSQL client library | `libpq5=17.12-0+deb13u1` | Debian Trixie, ARM64 |
 | Package SHA-256 | `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` | Downloaded package bytes verified; package not installed |
 
-**Verification:** metadata-only workflow [50539719497](https://github.com/shubinlabs/human-life-architecture/actions/runs/50539719497), source commit `0d202a4a284ae1fef83b6da317dbfdee4cf17e1a`. It resolved the OCI index, verified the ARM64 child manifest by registry and local SHA-256, checked the OCI config platform, and downloaded/hashed/inspected the Debian package without installing it. Detailed record: `docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
+**Verification:** metadata-only workflow [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit `989334aca37c3ecc731e96627faa441f4cce982a`. It resolved the OCI index, verified the ARM64 child manifest by registry and local SHA-256, checked the OCI config platform, and downloaded/hashed/inspected the Debian package without installing it. Detailed record: `docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
 
 The observed runner-provided libpq 19.0 is superseded as a candidate-runtime assumption; it remains only historical runner evidence. The selected candidate package is libpq 17.12 from Debian Trixie.
 
