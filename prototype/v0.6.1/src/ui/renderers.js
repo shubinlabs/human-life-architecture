@@ -44,7 +44,38 @@ function renderHierarchyBreadcrumbs(items, ariaLabel) {
   `;
 }
 
-function bookCard(book, index = 0, showStructure = false) {
+function renderProgressMeter(record, kind, id, className = '') {
+  if (!record?.started) return '';
+  const progress = Math.max(0, Math.min(100, Number(record.progress) || 0));
+  return `
+    <span class="reading-progress-meter ${className}" data-progress-kind="${kind}" data-progress-id="${escapeHtml(id)}">
+      <span class="reading-progress-copy"><span>Начато</span><strong data-progress-label>${progress}%</strong></span>
+      <span class="reading-progress-track" aria-label="Прогресс чтения: ${progress}%"><span data-progress-fill style="width: ${progress}%"></span></span>
+    </span>
+  `;
+}
+
+function renderResumePanel(state) {
+  const location = state.readingProgress?.lastLocation;
+  if (!location || !['book', 'chapter', 'article'].includes(location.page)) return '';
+  const title = location.title || (location.articleId
+    ? chapterArticles.find((item) => item.id === location.articleId)?.title
+    : location.page === 'chapter'
+      ? chapterGroups.flatMap((group) => group.chapters)[location.chapterIndex]
+      : getBookTitle(location.bookId)) || 'Материал библиотеки';
+  const record = location.page === 'article' ? state.readingProgress?.articles?.[location.articleId]
+    : location.page === 'chapter' ? state.readingProgress?.chapters?.[`${location.bookId}:${location.chapterIndex}`]
+      : state.readingProgress?.books?.[location.bookId];
+  return `
+    <section class="resume-reading-panel" aria-label="Продолжить чтение">
+      <div class="resume-reading-copy"><span class="page-kicker">ВАШЕ ЧТЕНИЕ</span><strong>Вы остановились на материале</strong><span>${escapeHtml(title)}</span></div>
+      ${renderProgressMeter(record, location.page === 'article' ? 'article' : location.page === 'chapter' ? 'chapter' : 'book', location.articleId || (location.page === 'chapter' ? `${location.bookId}:${location.chapterIndex}` : location.bookId), 'resume-reading-progress')}
+      <button class="primary-button resume-reading-action" data-resume-reading type="button">Продолжить чтение <span aria-hidden="true">→</span></button>
+    </section>
+  `;
+}
+
+function bookCard(book, index = 0, showStructure = false, readingProgress = {}) {
   return `
     <button class="book-card book-tone-${(index % 4) + 1}" data-book="${book.id}" type="button">
       <span class="book-card-top">
@@ -54,12 +85,13 @@ function bookCard(book, index = 0, showStructure = false) {
       <span class="book-title">${escapeHtml(book.title)}</span>
       <span class="book-desc">${escapeHtml(book.description)}</span>
       ${showStructure ? `<span class="book-card-meta"><span>${book.parts} частей</span><span class="book-meta-separator" aria-hidden="true">·</span><span>${book.chapters} глав</span></span>` : ''}
+      ${renderProgressMeter(readingProgress.books?.[book.id], 'book', book.id, 'book-card-progress')}
       <span class="book-card-arrow" aria-hidden="true">↗</span>
     </button>
   `;
 }
 
-function renderHomePage() {
+function renderHomePage(state) {
   return `
     <section class="hero">
       <div class="hero-atmosphere" aria-hidden="true"></div>
@@ -100,6 +132,7 @@ function renderHomePage() {
       <div class="hero-bottomline"><span>Понимать человека</span><span>Осмыслять жизнь</span><span>Создавать будущее</span></div>
     </section>
 
+    ${renderResumePanel(state)}
     <section class="content-section">
       <div class="section-head">
         <div>
@@ -109,7 +142,7 @@ function renderHomePage() {
         </div>
         <button class="section-link" data-page="library" type="button">Все книги <span aria-hidden="true">→</span></button>
       </div>
-      <div class="book-grid home-book-grid">${books.slice(0, 4).map((book, index) => bookCard(book, index, false)).join('')}</div>
+      <div class="book-grid home-book-grid">${books.slice(0, 4).map((book, index) => bookCard(book, index, false, state.readingProgress)).join('')}</div>
     </section>
 
     <section class="principles-panel">
@@ -134,14 +167,14 @@ function renderHomePage() {
   `;
 }
 
-function renderLibraryPage() {
+function renderLibraryPage(state) {
   return `
     ${pageHeader('ОТКРЫТАЯ БИБЛИОТЕКА', 'Двенадцать книг о человеческой жизни', 'Целостная система знаний: от природы человека и формирования личности до общественного устройства и будущего человечества.')}
     <div class="library-toolbar">
       <span class="library-count"><span class="status-dot"></span> 12 книг в генеральной структуре</span>
       <span>Открытый доступ <span class="toolbar-separator">·</span> Русский язык</span>
     </div>
-    <div class="book-grid library-book-grid">${books.map((book, index) => bookCard(book, index, true)).join('')}</div>
+    <div class="book-grid library-book-grid">${books.map((book, index) => bookCard(book, index, true, state.readingProgress)).join('')}</div>
   `;
 }
 
@@ -160,6 +193,7 @@ function renderBookPage(state) {
             const globalIndex = groupIndex * 4 + chapterIndex;
             return `
               <button class="chapter-row" data-chapter="${globalIndex}" type="button">
+                ${renderProgressMeter(state.readingProgress?.chapters?.[`${book.id}:${globalIndex}`], 'chapter', `${book.id}:${globalIndex}`, 'chapter-row-progress')}
                 <span class="chapter-number">${String(globalIndex + 1).padStart(2, '0')}</span>
                 <span class="chapter-row-content">
                   <span class="chapter-name">${escapeHtml(chapter)}</span>
@@ -195,6 +229,7 @@ function renderBookPage(state) {
           <span><strong>${book.chapters}</strong> глав</span>
           <span>Открытый доступ</span>
         </div>
+        ${renderProgressMeter(state.readingProgress?.books?.[book.id], 'book', book.id, 'hierarchy-progress-meter')}
       </div>
       <div class="book-cover book-cover-${book.id.slice(-1)}" aria-label="Обложка книги ${escapeHtml(book.title)}">
         <span class="cover-index">КНИГА · ${book.id}</span>
@@ -292,6 +327,7 @@ function renderChapterPage(state) {
       { label: `Глава ${String(chapterIndex + 1).padStart(2, '0')}` },
     ], 'Навигация по главе')}
     ${pageHeader(`КНИГА ${state.currentBook} · ЧАСТЬ ${String(groupIndex + 1).padStart(2, '0')} · ГЛАВА ${String(chapterIndex + 1).padStart(2, '0')}`, chapterTitle, chapterIntro)}
+    ${renderProgressMeter(state.readingProgress?.chapters?.[`${state.currentBook}:${chapterIndex}`], 'chapter', `${state.currentBook}:${chapterIndex}`, 'hierarchy-progress-meter')}
     <div class="reading-layout">
       <div class="reading-main">
         ${isFirstChapter ? `
@@ -305,6 +341,7 @@ function renderChapterPage(state) {
                     <strong>${escapeHtml(article.title)}</strong>
                     <span>${escapeHtml(article.description)}</span>
                     <small>${escapeHtml(article.status)}</small>
+                    ${renderProgressMeter(state.readingProgress?.articles?.[article.id], 'article', article.id, 'chapter-article-progress')}
                   </span>
                   <span class="row-arrow" aria-hidden="true">↗</span>
                 </button>
@@ -334,10 +371,11 @@ function renderChapterPage(state) {
   `;
 }
 
-function renderArticle02Page() {
+function renderArticle02Page(state) {
   return `
     ${renderArticleTopNavigation('01-02')}
     ${pageHeader('КНИГА 01 · ЧАСТЬ I · ГЛАВА 01 · СТАТЬЯ 1.2', 'Человек в системе научного и философского знания', 'Как разные науки и философские подходы исследуют человека, что каждый из них объясняет и где проходят его границы.')}
+    ${renderProgressMeter(state.readingProgress?.articles?.['01-02'], 'article', '01-02', 'article-reading-progress')}
     <div class="reading-layout article-reading-layout">
       <article class="reading-main article-main">
         <div class="article-meta"><span>Междисциплинарный обзор</span><span>Экспериментальная редакция 0.2.0</span><span>Время чтения: около 18 минут</span></div>
@@ -368,10 +406,11 @@ function renderArticle02Page() {
 }
 
 function renderArticlePage(state) {
-  if (state.currentArticle === '01-02') return renderArticle02Page();
+  if (state.currentArticle === '01-02') return renderArticle02Page(state);
   return `
     ${renderArticleTopNavigation('01-01')}
     ${pageHeader('КНИГА 01 · ГЛАВА 01 · СТАТЬЯ 01', 'Понятие человека', 'Чтобы понять человека, важно увидеть его с разных сторон: как живое существо, личность, участника культуры и субъекта собственной жизни.')}
+    ${renderProgressMeter(state.readingProgress?.articles?.['01-01'], 'article', '01-01', 'article-reading-progress')}
     <div class="reading-layout article-reading-layout">
       <article class="reading-main article-main">
         <div class="article-meta">
