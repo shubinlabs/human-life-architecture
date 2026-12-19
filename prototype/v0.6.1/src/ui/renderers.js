@@ -1,4 +1,5 @@
 import { article02Html } from '../data/article-01-02.js';
+import { article02HtmlV020 } from '../data/article-01-02-v0-2.js';
 import {
   authors,
   books,
@@ -76,31 +77,25 @@ function renderResumePanel(state) {
 }
 
 function renderReadingHistory(state) {
-  const recent = Object.entries(state.readingProgress?.articles || {})
-    .filter(([, record]) => record?.started)
-    .sort((a, b) => String(b[1].lastReadAt || '').localeCompare(String(a[1].lastReadAt || '')))
-    .slice(0, 4);
+  const recent = Object.entries(state.readingProgress?.articles || {}).filter(([, record]) => record?.started)
+    .sort((a, b) => String(b[1].lastReadAt || '').localeCompare(String(a[1].lastReadAt || ''))).slice(0, 4);
   if (!recent.length) return '';
   return `
     <section class="reading-history-section" aria-label="История чтения">
-      <div class="section-head section-head-compact">
-        <div><span class="page-kicker">ВАША БИБЛИОТЕКА</span><h2>Недавно читали</h2></div>
-      </div>
+      <div class="section-head section-head-compact"><div><span class="page-kicker">ВАША БИБЛИОТЕКА</span><h2>Недавно читали</h2></div></div>
       <div class="reading-history-list">
-        ${recent.map(([articleId, record]) => {
+        ${recent.map(([recordKey, record]) => {
+          const [articleId, version] = recordKey.split('@');
           const article = chapterArticles.find((item) => item.id === articleId);
           if (!article) return '';
-          return `
-            <button class="reading-history-item" data-article="${escapeHtml(articleId)}" type="button">
-              <span class="reading-history-item-copy"><small>СТАТЬЯ ${escapeHtml(articleId)}</small><strong>${escapeHtml(article.title)}</strong></span>
-              ${renderProgressMeter(record, 'article', articleId, 'reading-history-progress')}
-              <span class="row-arrow" aria-hidden="true">↗</span>
-            </button>
-          `;
+          const versionLabel = version ? ` · редакция ${version}` : '';
+          const versionAttribute = version ? `data-article-version-value="${escapeHtml(version)}"` : '';
+          return `<button class="reading-history-item" data-article="${escapeHtml(articleId)}" ${versionAttribute} type="button">
+            <span class="reading-history-item-copy"><small>СТАТЬЯ ${escapeHtml(articleId)}${escapeHtml(versionLabel)}</small><strong>${escapeHtml(article.title)}</strong></span>
+            ${renderProgressMeter(record, 'article', recordKey, 'reading-history-progress')}<span class="row-arrow" aria-hidden="true">↗</span></button>`;
         }).join('')}
       </div>
-    </section>
-  `;
+    </section>`;
 }
 
 function bookCard(book, index = 0, showStructure = false, readingProgress = {}) {
@@ -401,37 +396,68 @@ function renderChapterPage(state) {
 }
 
 function renderArticle02Page(state) {
+  const version = state.currentArticleVersion === '0.3.0' ? '0.3.0' : '0.2.0';
+  const isArchived = version === '0.2.0';
+  const articleHtml = isArchived ? article02HtmlV020 : article02Html;
+  const progressKey = `01-02@${version}`;
+  const progressRecord = state.readingProgress?.articles?.[progressKey];
+  const versionSummary = isArchived
+    ? 'Архивная экспериментальная редакция. Текст сохранён без изменений; публичная публикация этой редакции ранее не была подтверждена.'
+    : 'Предварительная расширенная редакция для редакционной и фактологической проверки. Это не окончательная экспертная рецензия.';
+  const toc = isArchived ? [
+    ['почему-одного-способа-познания-недостаточно','Почему одного способа познания недостаточно'],
+    ['естественные-науки-человек-как-часть-живой-природы','Естественные науки'],
+    ['психология-психика-поведение-и-развитие','Психология'],
+    ['социальные-науки-человек-в-отношениях-и-институтах','Социальные науки'],
+    ['гуманитарные-науки-история-язык-и-человеческие-смыслы','Гуманитарные науки'],
+    ['философия-основания-понятия-и-ценности','Философия'],
+    ['как-разные-дисциплины-исследуют-одну-жизненную-ситуацию','Одна жизненная ситуация'],
+    ['многодисциплинарность-междисциплинарность-и-трансдисциплинарность','Интеграция знаний'],
+    ['как-различать-факты-объяснения-и-оценки','Факты, объяснения и оценки'],
+    ['можно-ли-создать-целостное-знание-о-человеке','Целостное знание'],['conclusion','Заключение'],['sources','Источники и литература']
+  ] : [
+    ['введение-один-человек-несколько-уровней-объяснения','Введение'],
+    ['что-значит-изучать-человека','Что значит изучать человека'],
+    ['естественные-науки-телесные-и-эволюционные-основания','Естественные науки'],
+    ['психология-от-наблюдения-поведения-к-объяснению-психики','Психология'],
+    ['социальные-науки-отношения-институты-и-распределение-возможностей','Социальные науки'],
+    ['гуманитарное-знание-история-язык-и-интерпретация-смысла','Гуманитарное знание'],
+    ['философия-анализ-оснований-понятий-и-ценностей','Философия'],
+    ['одна-проблема-несколько-взаимодополняющих-вопросов','Одна проблема — разные вопросы'],
+    ['многодисциплинарность-междисциплинарность-и-трансдисциплинарность','Интеграция знаний'],
+    ['как-проверять-утверждения-о-человеке','Проверка утверждений'],
+    ['почему-объяснения-человека-расходятся','Почему объяснения расходятся'],
+    ['к-целостному-пониманию-не-единая-формула-а-ответственная-интеграция','Целостное понимание'],
+    ['заключение-понять-человека-значит-научиться-соединять-разные-ответы','Заключение'],
+    ['источники-и-литература','Источники и литература']
+  ];
+  const options = `<option value="0.3.0" ${!isArchived?'selected':''}>0.3.0 · расширенная редакция</option><option value="0.2.0" ${isArchived?'selected':''}>0.2.0 · архивная редакция</option>`;
   return `
     ${renderArticleTopNavigation('01-02')}
-    ${pageHeader('КНИГА 01 · ЧАСТЬ I · ГЛАВА 01 · СТАТЬЯ 1.2', 'Человек в системе научного и философского знания', 'Как разные науки и философские подходы исследуют человека, что каждый из них объясняет и где проходят его границы.')}
-    ${renderProgressMeter(state.readingProgress?.articles?.['01-02'], 'article', '01-02', 'article-reading-progress')}
-    <div class="reading-layout article-reading-layout">
-      <article class="reading-main article-main">
-        <div class="article-meta"><span>Междисциплинарный обзор</span><span>Экспериментальная редакция 0.2.0</span><span>Время чтения: около 18 минут</span></div>
-        <div class="article-tools" aria-label="Инструменты чтения"><div class="article-tools-main">
-          <button class="utility-button" id="readerSettingsToggle" type="button" aria-expanded="false" aria-controls="readerSettingsPanel"><span aria-hidden="true">Аа</span> Настройки чтения</button>
-          <button class="utility-button" id="readerFocusToggle" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Сосредоточиться</button>
-          <button class="utility-button pdf-download-button" type="button" data-download-pdf><span aria-hidden="true">↓</span> Скачать PDF</button>
-        </div>
-        <section class="reader-settings-panel" id="readerSettingsPanel" aria-label="Настройки чтения" hidden>
-          <div class="settings-panel-heading"><strong>Настройки чтения</strong><span>Изменения сохраняются в этом браузере</span></div>
-          <label class="reader-setting" for="readerFontSize"><span><strong>Размер текста</strong><output id="readerFontSizeValue">19 px</output></span><input id="readerFontSize" type="range" min="16" max="28" step="1" value="19"></label>
-          <label class="reader-setting" for="readerWidth"><span><strong>Ширина текстового блока</strong><output id="readerWidthValue">Обычная</output></span><select id="readerWidth"><option value="680">Компактная</option><option value="780" selected>Обычная</option><option value="920">Широкая</option><option value="1040">Очень широкая</option><option value="1120">Максимальная</option></select></label>
-          <label class="reader-setting" for="readerWarmth"><span><strong>Теплота всего фона</strong><output id="readerWarmthValue">0%</output></span><input id="readerWarmth" type="range" min="0" max="100" step="5" value="0"><small class="reader-setting-hint">Меняется оттенок всей страницы.</small></label>
-          <div class="settings-panel-footer"><span>Можно вернуть исходное оформление в любой момент.</span><button class="text-button" id="readerReset" type="button">Сбросить настройки</button></div>
-        </section></div>
-        <div class="draft-status"><strong>Экспериментальная редакция · В разработке</strong><p>Статья открыта для чтения. Она проходит научную и редакционную проверку; формулировки и библиография могут уточняться.</p></div>
-        <div class="article-body">${article02Html}</div>
-        <div class="article-callout"><span class="callout-label">СВЯЗАННЫЕ МАТЕРИАЛЫ</span><p><button class="text-button" data-article="01-01" type="button">01.1 · Понятие человека</button> <span class="toolbar-separator">·</span> <span>01.3 · Основные подходы к пониманию человека — готовится</span></p></div>
+    ${pageHeader('КНИГА 01 · ЧАСТЬ I · ГЛАВА 01 · СТАТЬЯ 1.2','Человек в системе научного и философского знания','Как разные науки и философские подходы исследуют человека, что каждый из них объясняет и где проходят его границы.')}
+    <section class="article-version-panel" aria-label="Версия статьи"><div class="article-version-select-wrap"><label for="articleVersionSelect">Редакция статьи</label><select id="articleVersionSelect" data-article-version-select aria-label="Выбрать редакцию статьи">${options}</select></div><p class="article-version-summary">${versionSummary}</p></section>
+    ${renderProgressMeter(progressRecord,'article',progressKey,'article-reading-progress')}
+    <div class="reading-layout article-reading-layout"><article class="reading-main article-main">
+      <div class="article-meta"><span>Междисциплинарный научно-популярный обзор</span><span>Редакция ${version}${isArchived?' · архив':' · редакционный черновик'}</span><span>Время чтения: около ${isArchived?'18':'28'} минут</span></div>
+      <div class="article-tools" aria-label="Инструменты чтения"><div class="article-tools-main">
+        <button class="utility-button" id="readerSettingsToggle" type="button" aria-expanded="false" aria-controls="readerSettingsPanel"><span aria-hidden="true">Аа</span> Настройки чтения</button>
+        <button class="utility-button" id="readerFocusToggle" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Сосредоточиться</button>
+        <button class="utility-button pdf-download-button" type="button" data-download-pdf><span aria-hidden="true">↓</span> Скачать PDF</button>
+      </div><section class="reader-settings-panel" id="readerSettingsPanel" aria-label="Настройки чтения" hidden>
+        <div class="settings-panel-heading"><strong>Настройки чтения</strong><span>Изменения сохраняются в этом браузере</span></div>
+        <label class="reader-setting" for="readerFontSize"><span><strong>Размер текста</strong><output id="readerFontSizeValue">19 px</output></span><input id="readerFontSize" type="range" min="16" max="28" step="1" value="19"></label>
+        <label class="reader-setting" for="readerWidth"><span><strong>Ширина текстового блока</strong><output id="readerWidthValue">Обычная</output></span><select id="readerWidth"><option value="680">Компактная</option><option value="780" selected>Обычная</option><option value="920">Широкая</option><option value="1040">Очень широкая</option><option value="1120">Максимальная</option></select></label>
+        <label class="reader-setting" for="readerWarmth"><span><strong>Теплота всего фона</strong><output id="readerWarmthValue">0%</output></span><input id="readerWarmth" type="range" min="0" max="100" step="5" value="0"><small class="reader-setting-hint">Меняется оттенок всей страницы.</small></label>
+        <div class="settings-panel-footer"><span>Можно вернуть исходное оформление в любой момент.</span><button class="text-button" id="readerReset" type="button">Сбросить настройки</button></div>
+      </section></div>
+      <div class="draft-status ${isArchived?'is-archived':''}"><strong>${isArchived?'Архивная редакция 0.2.0':'Редакционный черновик 0.3.0'}</strong><p>${versionSummary}</p></div>
+      <div class="article-body">${articleHtml}</div>
+      <div class="article-callout"><span class="callout-label">СВЯЗАННЫЕ МАТЕРИАЛЫ</span><p><button class="text-button" data-article="01-01" type="button">01.1 · Понятие человека</button> <span class="toolbar-separator">·</span> <span>01.3 · Основные подходы к пониманию человека — готовится</span></p></div>
       ${renderArticlePagination('01-02')}
-      </article>
-      <aside class="reading-aside article-aside"><div class="aside-card sticky-card">
-        <span class="aside-title">СОДЕРЖАНИЕ</span>
-        <a class="aside-link" href="#почему-одного-способа-познания-недостаточно">Почему одного способа познания недостаточно</a><a class="aside-link" href="#естественные-науки-человек-как-часть-живой-природы">Естественные науки</a><a class="aside-link" href="#психология-психика-поведение-и-развитие">Психология</a><a class="aside-link" href="#социальные-науки-человек-в-отношениях-и-институтах">Социальные науки</a><a class="aside-link" href="#гуманитарные-науки-история-язык-и-человеческие-смыслы">Гуманитарные науки</a><a class="aside-link" href="#философия-основания-понятия-и-ценности">Философия</a><a class="aside-link" href="#как-разные-дисциплины-исследуют-одну-жизненную-ситуацию">Одна жизненная ситуация</a><a class="aside-link" href="#многодисциплинарность-междисциплинарность-и-трансдисциплинарность">Интеграция знаний</a><a class="aside-link" href="#как-различать-факты-объяснения-и-оценки">Факты, объяснения и оценки</a><a class="aside-link" href="#можно-ли-создать-целостное-знание-о-человеке">Целостное знание</a><a class="aside-link" href="#conclusion">Заключение</a><a class="aside-link" href="#sources">Источники и литература</a>
-        <div class="aside-divider"></div><span class="aside-title">СТАТУС МАТЕРИАЛА</span><span class="tag">В разработке</span>
-      </div></aside>
-    </div>
-  `;
+    </article><aside class="reading-aside article-aside"><div class="aside-card sticky-card"><span class="aside-title">СОДЕРЖАНИЕ</span>
+      ${toc.map(([id,label])=>`<a class="aside-link" href="#${id}">${escapeHtml(label)}</a>`).join('')}
+      <div class="aside-divider"></div><span class="aside-title">СТАТУС МАТЕРИАЛА</span><span class="tag">${isArchived?'Архивная редакция':'Редакционный черновик'}</span>
+    </div></aside></div>`;
 }
 
 function renderArticlePage(state) {

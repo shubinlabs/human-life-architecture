@@ -1,15 +1,17 @@
 import { authors, books, chapterArticles, chapterGroups, pageTitles } from './data/content.js';
 import { AuthorPopover } from './ui/author-popover.js';
-import { renderPage, getBookTitle } from './ui/renderers.js?v=20261219-37';
+import { renderPage, getBookTitle } from './ui/renderers.js?v=20261219-38';
 import { ThemeController } from './ui/theme-controller.js';
 import { Toast } from './ui/toast.js';
 import { SidebarController } from './ui/sidebar-controller.js';
 import { ReaderSettings } from './ui/reader-settings.js';
-import { ReadingProgress } from './ui/reading-progress.js?v=20261219-37';
+import { ReadingProgress } from './ui/reading-progress.js?v=20261219-38';
 import { ArticleEditor } from './ui/article-editor.js';
 import { downloadArticlePdf } from './ui/article-pdf.js';
 
 const PAGE_IDS = new Set(Object.keys(pageTitles));
+const ARTICLE_02_VERSIONS = new Set(['0.2.0', '0.3.0']);
+const DEFAULT_ARTICLE_02_VERSION = '0.2.0';
 const INTERACTIVE_SELECTOR = '[data-page], [data-book], [data-chapter], [data-article], [data-author], [data-author-view], [data-toast], [data-download-pdf]';
 
 /**
@@ -27,6 +29,10 @@ class ArchitectureApp {
     this.articleEditor = null;
     this.lastProgressWrite = 0;
     this.progressFramePending = false;
+    const initialUrl = new URL(window.location.href);
+    const initialArticleOpen = initialUrl.searchParams.get('article') === '01-02';
+    const requestedVersion = initialUrl.searchParams.get('version');
+    const initialArticleVersion = ARTICLE_02_VERSIONS.has(requestedVersion) ? requestedVersion : DEFAULT_ARTICLE_02_VERSION;
 
     let authorViewMode = 'large';
     try {
@@ -38,10 +44,11 @@ class ArchitectureApp {
 
     this.state = {
       authorViewMode,
-      currentPage: 'home',
+      currentPage: initialArticleOpen ? 'article' : 'home',
       currentBook: '01',
       currentChapter: 0,
-      currentArticle: '01-01',
+      currentArticle: initialArticleOpen ? '01-02' : '01-01',
+      currentArticleVersion: initialArticleVersion,
       selectedAuthor: 'vygotsky',
       readingProgress: this.readingProgress.getSnapshot(),
     };
@@ -62,6 +69,14 @@ class ArchitectureApp {
 
     this.bindEvents();
     this.render();
+    if (initialArticleOpen) {
+      this.syncArticleUrl(false);
+      const location = this.getCurrentReadingLocation();
+      this.readingProgress.markStarted(location);
+      this.state.readingProgress = this.readingProgress.getSnapshot();
+      this.render();
+      this.restoreReadingPosition(location);
+    }
   }
 
   getRequiredElement(id) {
@@ -72,6 +87,11 @@ class ArchitectureApp {
 
   bindEvents() {
     document.addEventListener('click', (event) => this.handleDocumentClick(event));
+    document.addEventListener('change', (event) => {
+      const selector = event.target.closest('[data-article-version-select]');
+      if (selector) this.changeArticleVersion(selector.value);
+    });
+    window.addEventListener('popstate', () => this.handleArticleVersionPopstate());
     window.addEventListener('scroll', () => this.handleReadingScroll(), { passive: true });
     window.addEventListener('pagehide', () => this.persistReadingPosition());
     this.getRequiredElement('searchForm').addEventListener('submit', (event) => {
@@ -147,6 +167,7 @@ class ArchitectureApp {
     if (control.hasAttribute('data-article')) {
       this.persistReadingPosition();
       this.state.currentArticle = control.dataset.article;
+      if (this.state.currentArticle === '01-02' && ARTICLE_02_VERSIONS.has(control.dataset.articleVersionValue)) this.state.currentArticleVersion = control.dataset.articleVersionValue;
       this.navigate('article', false);
       return;
     }
@@ -181,6 +202,7 @@ class ArchitectureApp {
     if (persistCurrent) this.persistReadingPosition();
     this.authorPopover.close({ restoreFocus: false });
     this.state.currentPage = pageId;
+    this.syncArticleUrl(false);
     this.sidebar.closeAfterNavigation();
     const location = this.getCurrentReadingLocation();
     if (location) this.readingProgress.markStarted(location);
@@ -201,6 +223,7 @@ class ArchitectureApp {
       location.articleId = this.state.currentArticle;
       location.chapterIndex = 0;
       location.title = chapterArticles.find((item) => item.id === this.state.currentArticle)?.title || 'Статья';
+      if (this.state.currentArticle === '01-02') location.version = this.state.currentArticleVersion || DEFAULT_ARTICLE_02_VERSION;
     } else if (page === 'chapter') {
       location.title = chapterGroups.flatMap((group) => group.chapters)[this.state.currentChapter] || 'Глава';
     } else {
@@ -209,13 +232,45 @@ class ArchitectureApp {
     return location;
   }
 
+  syncArticleUrl(push = false) {
+    const url = new URL(window.location.href);
+    if (this.state.currentPage === 'article' && this.state.currentArticle === '01-02') {
+      url.searchParams.set('article', '01-02'); url.searchParams.set('version', this.state.currentArticleVersion || DEFAULT_ARTICLE_02_VERSION);
+    } else { url.searchParams.delete('article'); url.searchParams.delete('version'); }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    if (push) window.history.pushState({}, '', nextUrl); else window.history.replaceState({}, '', nextUrl);
+  }
+
+  changeArticleVersion(version) {
+    if (!ARTICLE_02_VERSIONS.has(version) || version === this.state.currentArticleVersion) return;
+    this.persistReadingPosition(); this.state.currentArticleVersion = version; this.syncArticleUrl(true);
+    const location = this.getCurrentReadingLocation();
+    if (location) this.readingProgress.markStarted(location);
+    this.state.readingProgress = this.readingProgress.getSnapshot(); this.render();
+    if (location) this.restoreReadingPosition(location);
+  }
+
+  handleArticleVersionPopstate() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('article') === '01-02') {
+      const version = url.searchParams.get('version');
+      this.state.currentPage = 'article'; this.state.currentArticle = '01-02';
+      this.state.currentArticleVersion = ARTICLE_02_VERSIONS.has(version) ? version : DEFAULT_ARTICLE_02_VERSION;
+    } else if (this.state.currentPage === 'article' && this.state.currentArticle === '01-02') this.state.currentPage = 'home';
+    else return;
+    this.render(); const location = this.getCurrentReadingLocation();
+    if (location) this.restoreReadingPosition(location); else window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   resumeReading() {
     const location = this.readingProgress.getLastLocation();
     if (!location) return;
     this.state.currentBook = location.bookId || '01';
     this.state.currentChapter = Number(location.chapterIndex) || 0;
     if (location.articleId) this.state.currentArticle = location.articleId;
+    if (location.articleId === '01-02' && ARTICLE_02_VERSIONS.has(location.version)) this.state.currentArticleVersion = location.version;
     this.state.currentPage = location.page;
+    this.syncArticleUrl(false);
     this.sidebar.closeAfterNavigation();
     this.render();
     this.restoreReadingPosition(location);

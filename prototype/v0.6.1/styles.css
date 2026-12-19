@@ -2005,3 +2005,12 @@ body.reader-wide-layout .article-main {
   .reading-history-item { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
   .reading-history-progress { grid-column: 1 / -1; grid-row: 2; max-width: 220px; }
 }
+
+/* Version history for article 1.2. */
+.article-version-panel{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);align-items:center;gap:16px 24px;margin:-12px 0 24px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
+.article-version-select-wrap{display:grid;gap:6px;min-width:0}
+.article-version-select-wrap label{color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.07em;text-transform:uppercase}
+.article-version-select-wrap select{width:100%;min-height:38px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.article-version-summary{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.draft-status.is-archived{border-color:var(--line);background:var(--surface-soft)}
+@media(max-width:640px){.article-version-panel{grid-template-columns:minmax(0,1fr);gap:10px;padding:13px}}

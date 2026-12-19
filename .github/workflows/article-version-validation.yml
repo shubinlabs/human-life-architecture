@@ -1,0 +1,22 @@
+name: Article version validation
+
+on:
+  pull_request:
+    paths:
+      - 'prototype/v0.6.1/**'
+  push:
+    branches: [main]
+    paths:
+      - 'prototype/v0.6.1/**'
+permissions:
+  contents: read
+jobs:
+  validate-article-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate article 1.2 versions
+        run: node prototype/v0.6.1/scripts/validate_article_versions.mjs
