@@ -43,8 +43,8 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Extensions and versions | UNKNOWN — enumerate exact installed extensions and versions |
 | Runtime/driver/client versions | UNKNOWN — pin exact versions before execution |
 | Schema/index/config revision | UNKNOWN — candidate-specific configuration hash required |
-| Topology, replicas, failover | UNKNOWN |
-| Connection/pool limits | UNKNOWN |
+| Topology, replicas, failover | Candidate logical topology recorded in §7.1; physical node/cluster/replica/failover topology remains UNKNOWN / NOT APPROVED |
+| Connection/pool limits | Balanced client-side caps recorded in §7.1; actual engine/server limits and observed connections remain UNKNOWN |
 | CPU/memory/storage/network allocation | OWNER REQUIRED |
 | Secrets | Never store values; record secret reference and redaction proof only |
 | Load receipt/parity | NOT RUN |
@@ -60,9 +60,9 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Plugins and versions | UNKNOWN |
 | Runtime/client versions | UNKNOWN |
 | Index mappings/analyzers/settings hash | UNKNOWN |
-| Nodes, shards, replicas and topology | UNKNOWN |
+| Nodes, shards, replicas and topology | Sequential isolated candidate runs approved; physical node/cluster/shard/replica topology remains UNKNOWN / NOT APPROVED |
 | Refresh/replication/consistency settings | UNKNOWN |
-| PostgreSQL authority source/version | UNKNOWN |
+| PostgreSQL authority source/version | PostgreSQL 17 disposable synthetic-validation baseline; immutable image digest remains OWNER REQUIRED |
 | Authorization/hydration adapter revision | UNKNOWN; synthetic-only adapter contract, no production adapter |
 | CPU/memory/storage/network allocation | OWNER REQUIRED |
 | Secrets | Never store values; record secret reference and redaction proof only |
@@ -83,7 +83,7 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Outbox/change capture mechanism | UNKNOWN — no mechanism selected |
 | Event broker/transport | UNKNOWN — do not infer Kafka or another broker |
 | Ordering/idempotency/replay implementation | Contract defined in WS-E; implementation UNKNOWN |
-| PostgreSQL/OpenSearch topology and resource split | OWNER REQUIRED |
+| PostgreSQL/OpenSearch logical topology and client caps | Approved logical components and Balanced caps in §7.1; physical resource split and node topology remain OWNER REQUIRED / UNKNOWN |
 | Authorization/hydration path | Authoritative PostgreSQL policy decision and record hydration — invariant |
 | Load receipt/parity | NOT RUN |
 
@@ -121,7 +121,7 @@ Legend: C = comparable by contract once exact pins are captured; CC = conditiona
 | Engine version/configuration | U | U | U | Immutable candidate manifests required |
 | CPU/memory allocation | U | U | U | Owner-approved and observed allocations |
 | Storage and network | U | U | U | Capture and classify per metric |
-| Connection/pool limits | U | U | U | Report engine connections and client workers separately |
+| Connection/pool limits | CC | CC | CC | Balanced client-side caps are owner-approved; actual engine connections and client-boundary comparability require capture |
 | Projection freshness | NC/CC | CC | CC | Different architecture; report source-to-visible delay separately |
 | Query latency | CC | CC | CC | Same request set and client boundary; explain architectural path |
 | Throughput | CC | CC | CC | Same offered-load model and resource envelope |
@@ -155,23 +155,46 @@ The owner approved the following disposable-validation engine-version baseline:
 | PostgreSQL | **17** | Disposable synthetic validation only; not an immutable image pin |
 | OpenSearch | **2.19.1** | Disposable synthetic validation only; not an immutable image pin |
 
-The approval does not select PG-FTS, OS-AUTH or HYBRID as the final architecture and does not authorize provisioning, candidate loading, engine-backed tests or campaign start.
+The owner subsequently approved the WS-C execution topology and Balanced client-connection profile below. These are manifest-level configuration decisions only; they do not authorize provisioning, candidate loading, engine-backed tests or campaign start.
 
-The following remain explicitly **OWNER REQUIRED** until the manifests are refined:
+### 7.1 Approved execution topology and Balanced connection profile
+
+**Execution mode:** sequential, isolated candidate runs. PG-FTS, OS-AUTH and HYBRID must not run concurrently against shared candidate infrastructure. Each candidate run uses its own disposable environment and is torn down/isolated before the next candidate is run. This is a sequencing/isolation rule, not authorization to create those environments.
+
+| Candidate | Logical components for a future disposable run | PostgreSQL client pool cap | OpenSearch HTTP client pool cap | Projection workers |
+|---|---|---:|---:|---:|
+| PG-FTS | PostgreSQL authoritative records, relations, revisions, policy inputs and FTS | **50** | N/A | N/A |
+| OS-AUTH | PostgreSQL authoritative policy/record source + OpenSearch derived search projection; authorization and hydration remain outside OpenSearch | **50** | **50** | N/A |
+| HYBRID | PostgreSQL source of truth + OpenSearch derived projection; event transport remains unselected | **50** | **50** | **10** |
+
+**Interpretation and guardrails**
+- The values are maximum client-side pool/worker caps for the entire candidate run, aggregated across its adapter/client processes; they are not per-replica allowances.
+- PostgreSQL 50 means a maximum of 50 pooled client connections from the candidate adapter boundary. It is not a setting for PostgreSQL server max_connections.
+- OpenSearch 50 means a maximum of 50 pooled HTTP client connections at the adapter boundary. It is not a claim of 50 simultaneous search executions or an OpenSearch server-side concurrency limit.
+- HYBRID's 10 projection workers is a maximum worker concurrency, not an event-broker, queue-depth, throughput or delivery guarantee. Queue bounds, transport, retry policy and replay behavior remain governed by unresolved WS-E implementation decisions.
+- The approved 100 sustained / 500 burst workload values remain request-concurrency targets; they are not database connections, HTTP connections or projection-worker counts. Backpressure/queueing and request admission must be measured separately.
+- These are configured ceilings for a future comparable test boundary, not empirically optimized values. Actual pool occupancy, wait time, engine-side connections and client/runtime behavior must be captured before drawing performance conclusions.
+- No physical node count, cluster layout, replicas, shards, failover, CPU/memory/storage/network allocation, server connection setting, extension/plugin/client version, or event transport is selected by this decision.
+
+The approval does not select PG-FTS, OS-AUTH or HYBRID as the final architecture. It authorizes documentation/configuration of these ceilings only. **Provisioning, candidate loading, engine-backed tests and campaign start remain prohibited unless separately authorized.**
+
+The following remain explicitly **OWNER REQUIRED**:
 - Exact immutable image references and digests for each engine/container.
 - PostgreSQL extensions and versions; OpenSearch plugins and versions.
 - Runtime, driver and client versions for each candidate.
+- Physical runner/cluster topology and numeric CPU, memory, storage, network, wall-clock and spend ceilings.
+- WS-E event transport and implementation details for HYBRID.
 
 No values may be inferred or silently defaulted. Exact image digests remain a hard pre-provisioning gate.
 
 ## 8. Owner decisions still required
 
-1. Approve candidate topology and connection/pool limits, including the client-connection comparability rule.
-2. Approve the common disposable runner class or explicitly accept metric-specific conditional comparability where hardware cannot be equalized.
-3. Set numeric CPU, memory, storage, network, wall-clock and spend ceilings.
-4. Approve the stop/cleanup policy and whether candidate containers may be run in parallel or must be isolated/sequential.
+1. Approve the common disposable runner class or explicitly accept metric-specific conditional comparability where hardware cannot be equalized.
+2. Set numeric CPU, memory, storage, network, wall-clock and spend ceilings.
+3. Approve the detailed stop/cleanup policy and evidence-preservation limits.
+4. Resolve the remaining image, extension/plugin, runtime/driver/client and physical-topology pins.
 
-Silence does not approve a proposal. UNKNOWN remains UNKNOWN. No provisioning or engine-backed tests are authorized by this document.
+The execution mode (sequential isolated runs) and Balanced client-side caps (PostgreSQL 50 / OpenSearch 50 / projection workers 10 where applicable) are now OWNER-APPROVED. Silence does not approve any other proposal. UNKNOWN remains UNKNOWN. No provisioning or engine-backed tests are authorized by this document.
 
 ## 9. Readiness mapping
 
