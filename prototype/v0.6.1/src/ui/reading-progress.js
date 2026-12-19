@@ -14,6 +14,7 @@ const emptyState = () => ({
 const now = () => new Date().toISOString();
 const clampPercent = (value) => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
 const chapterKey = (bookId, chapterIndex) => `${bookId}:${chapterIndex}`;
+const articleRecordKey = (articleId, version) => articleId === '01-02' && version ? `${articleId}@${version}` : articleId;
 
 function readRecord(collection, key) {
   return collection[key] ?? null;
@@ -44,7 +45,7 @@ export class ReadingProgress {
       return {
         ...emptyState(),
         ...saved,
-        articles: saved.articles && typeof saved.articles === 'object' ? saved.articles : {},
+        articles: (() => { const articles = saved.articles && typeof saved.articles === 'object' ? { ...saved.articles } : {}; if (articles['01-02'] && !articles['01-02@0.2.0']) articles['01-02@0.2.0'] = articles['01-02']; delete articles['01-02']; return articles; })(),
         chapters: saved.chapters && typeof saved.chapters === 'object' ? saved.chapters : {},
         books: saved.books && typeof saved.books === 'object' ? saved.books : {},
       };
@@ -70,7 +71,7 @@ export class ReadingProgress {
       startRecord(this.state.chapters, chapterKey(location.bookId, location.chapterIndex ?? 0), timestamp);
     }
     if (location.page === 'article' && location.articleId) {
-      startRecord(this.state.articles, location.articleId, timestamp);
+      startRecord(this.state.articles, articleRecordKey(location.articleId, location.version), timestamp);
     }
     this.state.lastLocation = {
       ...location,
@@ -87,7 +88,7 @@ export class ReadingProgress {
     const timestamp = now();
     const ratio = Math.max(0, Math.min(1, Number(scrollRatio) || 0));
     const key = location.page === 'article'
-      ? location.articleId
+      ? articleRecordKey(location.articleId, location.version)
       : location.page === 'chapter'
         ? chapterKey(location.bookId, location.chapterIndex ?? 0)
         : location.bookId;
@@ -128,7 +129,7 @@ export class ReadingProgress {
       });
       if (articles.length) {
         record.progress = Math.round(articles.reduce((sum, article) => (
-          sum + clampPercent(this.state.articles[article.id]?.progress)
+          sum + clampPercent(this.state.articles[articleRecordKey(article.id, article.id === '01-02' ? '0.3.0' : null)]?.progress)
         ), 0) / articles.length);
       }
     }
@@ -145,7 +146,7 @@ export class ReadingProgress {
   getScrollRatio(location) {
     if (!location) return 0;
     const record = location.page === 'article'
-      ? this.state.articles[location.articleId]
+      ? this.state.articles[articleRecordKey(location.articleId, location.version)]
       : location.page === 'chapter'
         ? this.state.chapters[chapterKey(location.bookId, location.chapterIndex ?? 0)]
         : this.state.books[location.bookId];
