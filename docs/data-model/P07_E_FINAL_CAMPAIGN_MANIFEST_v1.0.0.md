@@ -3,7 +3,7 @@
 **Manifest ID:** P07-E-CAMPAIGN-MANIFEST  
 **Version:** 1.0.0  
 **Date:** 2026-12-19  
-**Status:** PREPARED — READINESS INCOMPLETE — EXECUTION NOT AUTHORIZED  
+**Status:** PREPARED — READINESS INCOMPLETE — OWNER DECISIONS RECORDED — EXECUTION NOT AUTHORIZED  
 **Governing package:** P07-E Integrated Evaluation and Closure Package v1.0.0  
 **Execution profile:** P07-E-EP v1.0.0  
 **Repository:** `shubinlabs/human-life-architecture`  
@@ -109,17 +109,17 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-09 | Concurrency and repetitions | Owner-approved intended shape: 100 sustained, 500 burst, five cold and five warm repeats; ramp/arrival model, durations and cache procedure remain unspecified | PARTIAL |
 | R-10 | Candidate source revisions, engine/runtime versions, topology and configuration | No common P07-E pinned candidate manifests or three-candidate environment configurations | OPEN |
 | R-11 | Authoritative ACL/IAM contract and synthetic principal/policy matrix | Existing predicate oracle is bounded and does not define complete policy semantics; authoritative policy owner, action/resource/context matrix and principal matrix are not approved | OPEN |
-| R-12 | Public freshness disposition (`W_public`) | No numeric target or explicit owner-approved NOT EVALUABLE disposition | OPEN |
-| R-13 | Search relevance labels and acceptance method | No adjudicated query/document judgments or owner-approved NOT EVALUABLE disposition | OPEN |
+| R-12 | Public freshness disposition (`W_public`) | Owner approved NOT EVALUABLE under OD-05; security freshness/revocation hard gate remains mandatory | NOT EVALUABLE |
+| R-13 | Search relevance labels and acceptance method | Owner approved NOT EVALUABLE under OD-05; no relevance pass/fail claim is made | NOT EVALUABLE |
 | R-14 | Recovery, retention, replay, rebuild and backup/restore contract | P07-C defines scenarios; retention assumptions and acceptance/operational contract are not approved | OPEN |
-| R-15 | RPO/RTO, availability/durability and operational targets | No owner-approved targets or explicit NOT EVALUABLE dispositions | OPEN |
+| R-15 | RPO/RTO, availability/durability and operational targets | Owner approved NOT EVALUABLE for these numeric target dimensions under OD-06; recovery contract remains R-14 | NOT EVALUABLE |
 | R-16 | P07-A candidate-comparable execution environment | Existing CI evidence identifies Ubuntu-hosted runners and Python 3.13.x for synthetic checks only; candidate runtime versions, topology, storage, network and cache environment are not pinned | PARTIAL |
 | R-17 | Resource/cost envelope and stop limits | No approved CPU, memory, storage, network, duration or spend ceilings | OPEN |
 | R-18 | Evidence storage, integrity, access and retention | GitHub Actions artifacts are available, but existing workflows use finite 14/30-day retention; no approved durable campaign evidence location/retention policy is recorded | OPEN |
 | R-19 | P07-E disposable harness and known-answer self-test | Existing generator and bounded ACL oracle are not the integrated three-candidate harness; P07-E known-answer suite has not been implemented or validated | OPEN |
 | R-20 | Revision-007 freeze and protected boundaries reconfirmed | Profile explicitly forbids changing revision-007; this manifest preserves no-run/no-production/no-merge boundaries | PASS |
 
-**Readiness result:** 5 PASS, 4 PARTIAL, 11 OPEN. R-03 was closed by explicit owner approval of P07-E-EP v1.0.0; all other statuses remain unchanged. The count is a checklist summary only; it is not a weighted score. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
+**Readiness result:** 5 PASS, 4 PARTIAL, 8 OPEN, 3 NOT EVALUABLE. R-03 remains PASS. Owner-approved NOT EVALUABLE dispositions apply only to R-12 (`W_public`), R-13 (relevance) and R-15 (numeric operational targets); they are not PASS and do not waive security, correctness, recovery-contract or evidence requirements. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
 
 ## 6. Frozen campaign contract
 
@@ -178,7 +178,7 @@ Until the readiness table is fully resolved and separate owner authorization is 
 - do not select PostgreSQL, OpenSearch or Hybrid as the final architecture;
 - do not merge PR #42.
 
-The only permitted continuation under this manifest is preparation/read-back of documentary inputs and owner decisions. Any harness implementation beyond already existing synthetic generator/oracle code requires explicit scope approval under P07-E.
+The owner has explicitly approved OD-01–OD-08. Permitted continuation includes documentary closure and the OD-07 disposable synthetic-only known-answer harness/self-test. No engine-backed candidate test, benchmark, provisioning, production integration or production change is authorized.
 
 Stop the affected path immediately on confirmed unauthorized disclosure, data corruption, fixture mismatch, missing authoritative authorization, unbounded resource/cost use or loss of trustworthy evidence.
 
@@ -203,3 +203,8 @@ No implicit authorization is created by completing this manifest, updating the c
 ## Readiness closure bundle — R-05–R-19
 
 The remaining 15 readiness items are consolidated in [P07-E Readiness Closure Bundle v1.0.0](./P07_E_READINESS_CLOSURE_BUNDLE_v1.0.0.md). It defines six integrated workstreams, required evidence for every R-05–R-19 item, one consolidated owner-decision batch (OD-01–OD-08), and a single-batch closure sequence. This is a preparation/control artifact only: **readiness statuses remain 5 PASS / 4 PARTIAL / 11 OPEN** until evidence is implemented, validated and read back. The bundle does not authorize campaign start or expanded measurements.
+
+
+## Owner approval and workstream disposition — 2026-12-19
+
+OD-01–OD-08 were explicitly approved by the owner (“Утверждаю”). The approval record is [P07-E-OD-WSC v1.0.0](./P07_E_OD_APPROVAL_AND_WORKSTREAM_CLOSURE_RECORD_v1.0.0.md). R-12, R-13 and R-15 are now recorded as owner-approved NOT EVALUABLE dispositions, not PASS. WS-A–WS-F status and remaining evidence are detailed in that record. Campaign execution remains unauthorized.
