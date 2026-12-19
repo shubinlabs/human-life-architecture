@@ -1,6 +1,7 @@
 import { article02Html } from '../data/article-01-02.js?v=20261220-01';
 import { article02HtmlV020 } from '../data/article-01-02-v0-2.js';
 import { article02HtmlV030 } from '../data/article-01-02-v0-3.js';
+import { article03Html } from '../data/article-01-03.js';
 import {
   authors,
   books,
@@ -135,7 +136,7 @@ function renderHomePage(state) {
             <span class="home-articles-caption">Книга 01 · Глава 01</span>
           </div>
           <div class="home-articles-grid">
-            ${chapterArticles.filter((article) => ['01-01', '01-02'].includes(article.id)).map((article) => `
+            ${chapterArticles.filter((article) => ['01-01', '01-02', '01-03'].includes(article.id)).map((article) => `
               <button class="home-article-card" data-article="${article.id}" type="button">
                 <span class="home-article-index">СТАТЬЯ ${article.id}</span>
                 <strong>${escapeHtml(article.title)}</strong>
@@ -276,7 +277,7 @@ function renderBookPage(state) {
 
 
 function renderArticleTopNavigation(articleId) {
-  const readableArticles = chapterArticles.filter((article) => ['01-01', '01-02'].includes(article.id));
+  const readableArticles = chapterArticles.filter((article) => ['01-01', '01-02', '01-03'].includes(article.id));
   const currentIndex = readableArticles.findIndex((article) => article.id === articleId);
   const previous = currentIndex > 0 ? readableArticles[currentIndex - 1] : null;
   const next = currentIndex >= 0 ? readableArticles[currentIndex + 1] : null;
@@ -476,8 +477,38 @@ function renderArticle02Page(state) {
     </div></aside></div>`;
 }
 
+function renderArticle03Page(state) {
+  const article = chapterArticles.find((item) => item.id === '01-03');
+  return `
+    ${renderArticleTopNavigation('01-03')}
+    ${pageHeader('КНИГА 01 · ЧАСТЬ I · ГЛАВА 01 · СТАТЬЯ 1.3', article.title, 'Какие представления о человеке сформировала философия — и что становится видимым, когда мы сопоставляем разные подходы.')}
+    ${renderProgressMeter(state.readingProgress?.articles?.['01-03'], 'article', '01-03', 'article-reading-progress')}
+    <div class="reading-layout article-reading-layout"><article class="reading-main article-main">
+      <div class="article-meta"><span>Философско-антропологическая статья</span><span>Редакционный черновик 0.1.0</span><span>Время чтения: около 20 минут</span></div>
+      <div class="article-tools" aria-label="Инструменты чтения"><div class="article-tools-main">
+        <button class="utility-button" id="readerSettingsToggle" type="button" aria-expanded="false" aria-controls="readerSettingsPanel"><span aria-hidden="true">Аа</span> Настройки чтения</button>
+        <button class="utility-button" id="readerFocusToggle" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Сосредоточиться</button>
+        <button class="utility-button pdf-download-button" type="button" data-download-pdf><span aria-hidden="true">↓</span> Скачать PDF</button>
+      </div><section class="reader-settings-panel" id="readerSettingsPanel" aria-label="Настройки чтения" hidden>
+        <div class="settings-panel-heading"><strong>Настройки чтения</strong><span>Изменения сохраняются в этом браузере</span></div>
+        <label class="reader-setting" for="readerFontSize"><span><strong>Размер текста</strong><output id="readerFontSizeValue">19 px</output></span><input id="readerFontSize" type="range" min="16" max="28" step="1" value="19"></label>
+        <label class="reader-setting" for="readerWidth"><span><strong>Ширина текстового блока</strong><output id="readerWidthValue">Обычная</output></span><select id="readerWidth"><option value="680">Компактная</option><option value="780" selected>Обычная</option><option value="920">Широкая</option><option value="1040">Очень широкая</option><option value="1120">Максимальная</option></select></label>
+        <label class="reader-setting" for="readerWarmth"><span><strong>Теплота всего фона</strong><output id="readerWarmthValue">0%</output></span><input id="readerWarmth" type="range" min="0" max="100" step="5" value="0"></label>
+        <div class="settings-panel-footer"><span>Можно вернуть исходное оформление в любой момент.</span><button class="text-button" id="readerReset" type="button">Сбросить настройки</button></div>
+      </section></div>
+      <div class="draft-status"><strong>Редакционный черновик 0.1.0</strong><p>Первая редакция опубликована для чтения и дальнейшей редакционной проверки.</p></div>
+      <div class="article-body">${article03Html}</div>
+      <div class="article-callout"><span class="callout-label">СВЯЗАННЫЕ МАТЕРИАЛЫ</span><p><button class="text-button" data-article="01-02" type="button">01.2 · Человек в системе научного и философского знания</button> · <span>01.4 · Возможности и границы познания человека — готовится</span></p></div>
+      ${renderArticlePagination('01-03')}
+    </article><aside class="reading-aside article-aside"><div class="aside-card sticky-card"><span class="aside-title">СОДЕРЖАНИЕ</span>
+      ${[['введение-почему-люди-отвечают-на-вопрос-о-человеке-по-разному','Введение'],['человек-как-живое-существо-натуралистический-подход','Натуралистический подход'],['человек-как-разумное-и-мыслящее-существо','Разум и мышление'],['человек-как-общественное-существо','Общественный подход'],['человек-как-культурное-и-символическое-существо','Культура и символы'],['человек-как-свободное-и-ответственное-существо','Свобода и ответственность'],['человек-как-целостность-попытка-соединить-подходы','Целостность'],['заключение-подход-это-взгляд-а-не-вся-реальность','Заключение'],['источники-и-литература','Источники']].map(([id,label])=>`<a class="aside-link" href="#${id}">${escapeHtml(label)}</a>`).join('')}
+      <div class="aside-divider"></div><span class="aside-title">СТАТУС МАТЕРИАЛА</span><span class="tag">Редакционный черновик</span>
+    </div></aside></div>`;
+}
+
 function renderArticlePage(state) {
   if (state.currentArticle === '01-02') return renderArticle02Page(state);
+  if (state.currentArticle === '01-03') return renderArticle03Page(state);
   return `
     ${renderArticleTopNavigation('01-01')}
     ${pageHeader('КНИГА 01 · ГЛАВА 01 · СТАТЬЯ 01', 'Понятие человека', 'Чтобы понять человека, важно увидеть его с разных сторон: как живое существо, личность, участника культуры и субъекта собственной жизни.')}
