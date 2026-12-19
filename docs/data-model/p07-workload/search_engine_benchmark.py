@@ -35,7 +35,7 @@ _METRICS = {
 }
 def record_metric(engine, key, value=1):
     with _METRIC_LOCK:
-        if key == "connection_setup_ms":
+        if key in ("connection_setup_ms", "transport_tcp_connect_ms", "client_ready_ms"):
             _METRICS[engine][key].append(round(value, 3))
         else:
             _METRICS[engine][key] += value
@@ -62,11 +62,11 @@ def connect_pg(reconnect=False):
     record_metric("postgresql", "connection_attempts")
     if reconnect:
         record_metric("postgresql", "reconnects")
-    started = time.perf_counter()
     try:
         probe_tcp_connect("postgresql", _PG_HOST, _PG_PORT)
+        client_started = time.perf_counter()
         conn = psycopg.connect(PG_DSN, connect_timeout=60)
-        ready_ms = (time.perf_counter()-started)*1000
+        ready_ms = (time.perf_counter()-client_started)*1000
         record_metric("postgresql", "successful_connections")
         record_metric("postgresql", "client_ready_ms", ready_ms)
         # Keep the legacy field as an alias for compatibility with prior artifact readers.
@@ -88,10 +88,10 @@ def prepare_os_connection(reconnect=False):
     record_metric("opensearch", "connection_attempts")
     if reconnect or was_connected_before:
         record_metric("opensearch", "reconnects")
-    started = time.perf_counter()
     conn = HTTPConnection(_OS_HOST, _OS_PORT, timeout=60)
     try:
         probe_tcp_connect("opensearch", _OS_HOST, _OS_PORT)
+        client_started = time.perf_counter()
         conn.connect()
         # A completed root request validates HTTP readiness, not only TCP socket creation.
         conn.request("GET", "/")
@@ -99,7 +99,7 @@ def prepare_os_connection(reconnect=False):
         ready_response.read()
         if ready_response.status >= 400:
             raise RuntimeError(f"OpenSearch HTTP readiness check failed: {ready_response.status}")
-        ready_ms = (time.perf_counter()-started)*1000
+        ready_ms = (time.perf_counter()-client_started)*1000
         _os_http_local.conn = conn
         record_metric("opensearch", "successful_connections")
         record_metric("opensearch", "client_ready_ms", ready_ms)
