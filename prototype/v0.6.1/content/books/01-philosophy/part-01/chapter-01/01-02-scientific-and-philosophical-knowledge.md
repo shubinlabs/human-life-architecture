@@ -137,7 +137,7 @@ related_articles: [HLA-01-01-01, HLA-01-01-03, HLA-01-01-04]
 
 ## Источники и литература
 
-1. Psillos, Stathis; Curd, Martin (eds.). *The Routledge Companion to Philosophy of Science*; см. также: Stanford Encyclopedia of Philosophy. “Scientific Method”. https://plato.stanford.edu/entries/scientific-method/ (обзор методологического плюрализма и разнообразия научных практик; дата обращения: 19.12.2026).
+1. Stanford Encyclopedia of Philosophy. “Scientific Method”. https://plato.stanford.edu/entries/scientific-method/ (обзор методологического плюрализма и разнообразия научных практик; дата обращения: 19.12.2026).
 2. Darwin, Charles. *The Descent of Man, and Selection in Relation to Sex*. Vol. 1. London: John Murray, 1871. Цифровое факсимиле и транскрипция первого издания: Darwin Online. https://darwin-online.org.uk/converted/published/1871_Descent_F937/1871_Descent_F937.1.html
 3. Выготский, Л. С. *Мышление и речь*. 1934. Англоязычное издание: Vygotsky, L. S. *Thought and Language*. Edited by Alex Kozulin. Cambridge, MA: MIT Press, 1986. https://mitpress.mit.edu/9780262517713/thought-and-language/
 4. Durkheim, Émile. *The Rules of Sociological Method*. 1895. Перевод W. D. Halls. New York: Free Press, 1982. Фрагмент главы о социальных фактах: University of Minnesota. https://www.d.umn.edu/cla/faculty/jhamlin/4111/Durkheim%20-%20Division%20of%20Labor_files/Durkheim%20-%20Social%20Facts.htm
