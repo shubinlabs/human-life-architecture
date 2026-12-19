@@ -54,9 +54,9 @@ The existing universal `uv.lock` remains authoritative for their resolved Python
 Metadata-only audit workflow:
 
 - Workflow: `.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml`
-- Run: [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50539719497)
+- Run: [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455)
 - Source commit: `989334aca37c3ecc731e96627faa441f4cce982a`
-- Job: `155944563591`
+- Job: `155945494207`
 - Runner: `ubuntu-24.04-arm`, GitHub-hosted ARM64.
 
 The final pinned workflow run completed SUCCESS with the expected index/child digest assertions and explicit Python config-version check enabled. Checks completed successfully:
