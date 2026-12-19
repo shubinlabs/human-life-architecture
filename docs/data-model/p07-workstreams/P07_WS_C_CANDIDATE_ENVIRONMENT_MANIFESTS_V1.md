@@ -275,3 +275,17 @@ The owner-approved Python profile now has a reproducible universal dependency lo
 **Verification boundary:** this proves dependency resolution and successful binary-only installation on the target Python/ARM64 combination. It does not prove application-level module initialization, libpq system-library availability, database/search connectivity, engine behavior, or benchmark performance. No PostgreSQL/OpenSearch images were pulled, no containers or engines were started, and no candidate data was loaded.
 
 Physical topology and numeric CPU/memory/storage/network/time/spend ceilings remain unresolved. R-10 remains OPEN; R-16 PARTIAL; R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No candidate architecture is selected.
+
+
+## WS-C ARM64 Python import and libpq smoke check — 2026-12-20
+
+**Result: SUCCESS.** GitHub Actions run [50539148955](https://github.com/shubinlabs/human-life-architecture/actions/runs/50539148955), source commit `f69bb4f610b3e26c37b41d258c10d5e2e56cfaa7`, native `ubuntu-24.04-arm` runner.
+
+Observed on the runner:
+- Python `3.13.18`, architecture `aarch64`.
+- System `libpq.so.5` resolved at `/lib/aarch64-linux-gnu/libpq.so.5`; `pkg-config --modversion libpq` reported `19.0`; `psycopg.pq.version()` reported `190000`.
+- Successful imports: `psycopg`, `psycopg.pq`, `psycopg_pool`, and `opensearchpy.OpenSearch`.
+- Installed distributions matched `psycopg==3.3.10`, `psycopg_pool==3.3.4`, and `opensearch-py==3.2.0`.
+- No database or search endpoint was contacted; no network/database/search connection was attempted.
+
+**Interpretation and boundary:** the ARM64 GitHub-hosted runner provides a discoverable and loadable system libpq, and all approved Python client modules initialize successfully in this disposable runner context. The observed libpq 19.0 is a runner-provided system-library fact, not an owner-approved libpq pin, not a PostgreSQL server version, and not yet a guarantee that a future candidate image will contain the same library. Candidate runtime image/system-library parity remains to be specified. No image was pulled; no container or engine was started; no candidate data or benchmark was run.
