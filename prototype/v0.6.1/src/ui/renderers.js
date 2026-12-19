@@ -765,7 +765,7 @@ function renderAuthorsPage(state) {
               ${author.portrait?.src ? `<span class="author-portrait has-portrait"><img src="${escapeHtml(author.portrait.src)}" alt="${escapeHtml(author.name)} — ${escapeHtml(author.portrait.label || "портрет")}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>` : `<span class="author-portrait author-portrait-placeholder" aria-hidden="true"><span class="author-placeholder-figure"></span></span>`}
               <span class="author-card-copy">
                 <strong>${escapeHtml(author.name)}</strong>
-                <span class="author-years">${escapeHtml(author.years.replace(/\\s+до\\s+н\\.\\s+э\\./g, "\\u00a0до\\u00a0н.\\u00a0э."))}</span>
+                <span class="author-years">${escapeHtml(author.years.replace(/\s+до\s+н\.\s+э\./g, "\u00a0до\u00a0н.\u00a0э."))}</span>
                 <span class="author-field" title="${escapeHtml(author.field)}">${escapeHtml(author.field)}</span>
                 ${author.portrait?.label ? `<span class="author-image-historical">${escapeHtml(author.portrait.label)}</span>` : ""}
                 ${author.portrait?.attribution ? `<span class="author-image-attribution">${escapeHtml(author.portrait.attribution)} · ${escapeHtml(author.portrait.license)}</span>` : ""}
