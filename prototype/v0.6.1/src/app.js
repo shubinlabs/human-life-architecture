@@ -1,17 +1,17 @@
 import { authors, books, chapterArticles, chapterGroups, pageTitles } from './data/content.js';
 import { AuthorPopover } from './ui/author-popover.js';
-import { renderPage, getBookTitle } from './ui/renderers.js?v=20261219-38';
+import { renderPage, getBookTitle } from './ui/renderers.js?v=20261220-01';
 import { ThemeController } from './ui/theme-controller.js';
 import { Toast } from './ui/toast.js';
 import { SidebarController } from './ui/sidebar-controller.js';
 import { ReaderSettings } from './ui/reader-settings.js';
-import { ReadingProgress } from './ui/reading-progress.js?v=20261219-38';
+import { ReadingProgress } from './ui/reading-progress.js?v=20261220-01';
 import { ArticleEditor } from './ui/article-editor.js';
 import { downloadArticlePdf } from './ui/article-pdf.js';
 
 const PAGE_IDS = new Set(Object.keys(pageTitles));
 const ARTICLE_02_VERSIONS = new Set(['0.2.0', '0.3.0', '0.4.0']);
-const DEFAULT_ARTICLE_02_VERSION = '0.2.0';
+const DEFAULT_ARTICLE_02_VERSION = '0.4.0';
 const INTERACTIVE_SELECTOR = '[data-page], [data-book], [data-chapter], [data-article], [data-author], [data-author-view], [data-toast], [data-download-pdf]';
 
 /**
