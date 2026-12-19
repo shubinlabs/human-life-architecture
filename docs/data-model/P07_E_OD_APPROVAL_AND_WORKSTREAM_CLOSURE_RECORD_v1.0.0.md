@@ -176,3 +176,20 @@ The following remain OWNER REQUIRED:
 - Runtime, driver and client versions for each candidate.
 
 R-10 remains OPEN pending complete image/source/runtime/configuration/topology pins. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 15. WS-C owner decision — sequential isolation and Balanced connection profile — 2026-12-20
+
+The owner approved sequential, isolated candidate runs and the Balanced client-side caps:
+
+| Candidate | PostgreSQL client pool | OpenSearch HTTP client pool | Projection workers |
+|---|---:|---:|---:|
+| PG-FTS | 50 | N/A | N/A |
+| OS-AUTH | 50 | 50 | N/A |
+| HYBRID | 50 | 50 | 10 |
+
+The three candidates must not run concurrently against shared candidate infrastructure. Pool/worker values are aggregate ceilings across adapter/client processes for each candidate run. PostgreSQL 50 is not server max_connections; OpenSearch HTTP 50 is not search-execution concurrency; projection workers 10 is not a queue-depth or delivery guarantee. The approved 100 sustained / 500 burst values remain request-concurrency targets and are distinct from connection and worker caps.
+
+This closes the owner-decision subtask for WS-C execution sequencing and client-side caps only. It does not pin physical topology, server settings, images, extensions/plugins, runtime/driver/client versions or resource ceilings. The decision is documentary and does not authorize provisioning, candidate loading, engine-backed tests, benchmark execution or campaign start.
+
+R-10 remains OPEN; R-16 remains PARTIAL; R-17 remains OPEN. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
