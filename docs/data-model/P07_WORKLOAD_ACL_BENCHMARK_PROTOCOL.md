@@ -338,3 +338,8 @@ The approved workload parameters match. However, aggregate p50 and throughput va
 ## P07-A reproducibility specification
 
 The normative environment-manifest, measurement semantics, cache-state, independent-run comparison, evidence-retention and conclusion rules are defined in [`P07_BENCHMARK_REPRODUCIBILITY_SPECIFICATION.md`](P07_BENCHMARK_REPRODUCIBILITY_SPECIFICATION.md). This specification does not alter the approved workload profile or authorize additional runs. Existing revision-007 executions remain separate observations; cross-run absolute performance comparison is conditionally comparable because exact runner/hardware/cache metadata is incomplete. See P07-A §6 for the run identities and comparison limits.
+
+
+## P07-B integrated representative workload specification
+
+The logical HLA entity model, deterministic synthetic fixture, en/ru/de language coverage, query and read/write lifecycle catalogue, candidate execution paths, correctness gates and fixture-manifest requirements are defined in [`P07_B_REPRESENTATIVE_WORKLOAD_SPECIFICATION.md`](P07_B_REPRESENTATIVE_WORKLOAD_SPECIFICATION.md). This is a design specification only: it does not alter the approved revision-007 profile or authorize expanded workload execution, production schema, DDL or migrations. P07-C will define ACL and consistency acceptance tests against this workload.
