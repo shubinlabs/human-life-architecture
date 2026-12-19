@@ -293,7 +293,7 @@ function renderArticleTopNavigation(articleId) {
     '</div></div></nav>';
 }
 function renderArticlePagination(articleId) {
-  const readableArticles = chapterArticles.filter((article) => ['01-01', '01-02'].includes(article.id));
+  const readableArticles = chapterArticles.filter((article) => ['01-01', '01-02', '01-03'].includes(article.id));
   const currentIndex = readableArticles.findIndex((article) => article.id === articleId);
   const previous = currentIndex > 0 ? readableArticles[currentIndex - 1] : null;
   const next = currentIndex >= 0 ? readableArticles[currentIndex + 1] : null;
