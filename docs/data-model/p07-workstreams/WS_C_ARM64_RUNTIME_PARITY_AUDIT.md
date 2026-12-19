@@ -86,3 +86,17 @@ The final derived runtime image digest remains **UNKNOWN** until a separately au
 - Only after separate authorization, build the common ARM64 runtime image and record its resulting immutable digest; no candidate engine needs to be started for this build.
 
 No final candidate architecture is selected. No provisioning, image-layer pull, container creation, candidate loading, engine-backed validation or campaign start is authorized by this audit. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 6. Owner ratification — common ARM64 runtime pins — 2026-12-20
+
+The owner explicitly ratified both exact technical pins below for **disposable synthetic validation only**:
+
+- Python base: `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`, platform `linux/arm64/v8`.
+- PostgreSQL client library: Debian `libpq5=17.12-0+deb13u1`, architecture `arm64`, SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
+
+The owner ratification supersedes the earlier “owner ratification required” status for these two inputs. It does not approve the Debian snapshot or transitive package closure, derived runtime recipe/digest, runner/container/network topology, or numeric resource/operational limits.
+
+The metadata-only audit remains the evidence for the exact pins. No image layers were pulled, no package installed, no derived image built, no containers or engines started, and no candidate data or benchmark run. Any image pull/build, package installation, provisioning or engine-backed validation requires separate explicit authorization.
+
+Next: pin the Debian snapshot and capture the complete transitive OS package closure; then submit topology and resource/operational limits for owner decisions. Revision-007 remains FROZEN / UNCHANGED.
