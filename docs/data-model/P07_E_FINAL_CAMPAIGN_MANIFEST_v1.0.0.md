@@ -105,7 +105,7 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-05 | P07-E shared fixture manifest and candidate parity contract | Added approved Synthetic Validation Profile v1.0, full deterministic 1.46m-record corpus generator, realized-distribution manifest and CI artifact (run 50530115978); candidate load receipts and actual three-candidate parity remain absent | PARTIAL |
 | R-06 | Generator revision and seed | Versioned P07-E generator and seed 20261219 pinned; exact distribution assertions passed in run 50530115978 and logical corpus SHA-256 recorded; candidate-specific transformation/load receipts remain absent | PARTIAL |
 | R-07 | Concrete Q01–Q18 query/operation catalogue | Preserved logical expected IDs and added positional stable corpus IDs; full validator scanned 1,460,000 records and found all 22 unique bindings for 18 cases in run 50531589317; binding-map SHA-256 `6010ef3b0b61e7d3ed58c43d739e5b5e522030a47e29a23d9cee8ef17450b244` | PARTIAL |
-| R-08 | Workload mix and lifecycle proportions | Existing synthetic data has distributions, but P07-E operation rates, read/write mix, lifecycle transitions and phase schedule are not frozen | OPEN |
+| R-08 | Workload mix and lifecycle proportions | Owner-approved WS-B v1.0.0 freezes the 90/10 read/write mix, operation families, 10,000-event lifecycle transition overlay and ordered P0–P8 phase semantics; phase durations/ramp/arrival/cache details remain separately open under R-09 | PASS |
 | R-09 | Concurrency and repetitions | Owner-approved intended shape: 100 sustained, 500 burst, five cold and five warm repeats; ramp/arrival model, durations and cache procedure remain unspecified | PARTIAL |
 | R-10 | Candidate source revisions, engine/runtime versions, topology and configuration | No common P07-E pinned candidate manifests or three-candidate environment configurations | OPEN |
 | R-11 | Authoritative ACL/IAM contract and synthetic principal/policy matrix | Added bounded synthetic public/restricted/closed matrix with five principals, ACL-01–10 and REV-01–06 known answers and deny-by-default oracle; production policy ownership/adapter and full P07-E ACL/race/facet/graph coverage remain unresolved | PARTIAL |
@@ -257,3 +257,19 @@ The Q01–Q18 catalogue now binds every logical expected ID to a stable record I
 - Artifact [17326838451](https://github.com/shubinlabs/human-life-architecture/actions/runs/50531589317/artifacts/17326838451), digest `sha256:1175f9a05121e8252982bb15b12b7374b440f02703c487a96c1d131d1a65b9df`, contains the corpus, realized-distribution manifest and binding report.
 
 This is identity/structural evidence only. It does not execute query cases against any candidate, claim search relevance, establish ACL behavior or prove parity. R-07 remains PARTIAL; R-08 remains OPEN. No candidate engine was loaded, no benchmark was started, and Revision-007 remains unchanged.
+
+
+## WS-B owner approval and implementation — 2026-12-20
+
+The owner approved WS-B Workload Contract v1.0.0:
+- Read/write mix: 90% reads / 10% writes, with the ten operation-family shares frozen in the contract.
+- Lifecycle: initial Active/Retired/Merged 70/20/10 remains unchanged; a separate deterministic 10,000-event overlay uses Active→Retired 60%, Active→Merged 20%, Retired→Active 15%, Retired→Merged 5%; Merged is terminal.
+- Phases P0–P8 approved in order. Sustained/burst targets remain 100/500; cold/warm repeats remain five each. Phase durations remain explicitly OPEN, together with ramp/arrival model, hold intervals and cache preparation/verification.
+- The 10,000-event lifecycle overlay is a separate fixture/state-transition validation input, not extra request traffic and not part of the 100% operation-mix denominator.
+
+Implementation:
+- Normative document: [P07E_WSB_WORKLOAD_CONTRACT_V1.md](./p07-workload/P07E_WSB_WORKLOAD_CONTRACT_V1.md).
+- Machine-readable contract: `tests/p07e_readiness/fixtures/workload_contract.json`.
+- `validate_contract.py` and `test_contract.py` now check operation shares, lifecycle transition totals/terminal state, phase order, approved concurrency/repeat values, open durations and Revision-007 freeze.
+
+R-08 is now PASS for its defined workload-mix/lifecycle/phase-semantics scope. R-09 remains PARTIAL because duration, ramp/arrival and cache procedure are not frozen. Current readiness: **6 PASS / 6 PARTIAL / 5 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. This approval does not authorize candidate loading, an engine-backed benchmark, campaign start, production changes or PR #42 merge. Revision-007 remains FROZEN / UNCHANGED.

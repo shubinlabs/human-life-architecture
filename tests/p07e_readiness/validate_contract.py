@@ -16,6 +16,7 @@ def validate():
     manifest = read("fixture_manifest.json")
     queries = read("query_catalog.json")
     acl = read("acl_matrix.json")
+    workload = read("workload_contract.json")
     errors = []
 
     profile = manifest.get("approved_growth_profile", {})
@@ -71,6 +72,45 @@ def validate():
     for scenario in acl.get("scenarios", []):
         if scenario.get("resource") not in resources:
             errors.append(f"ACL scenario has unknown resource: {scenario.get('id')}")
+
+    # WS-B: request mix, lifecycle overlay and ordered phase semantics.
+    mix = workload.get("operation_mix", {})
+    operations = mix.get("operations", [])
+    if sum(x.get("percent", 0) for x in operations if x.get("family") == "read") != 90:
+        errors.append("WS-B read operation shares must total 90%")
+    if sum(x.get("percent", 0) for x in operations if x.get("family") == "write") != 10:
+        errors.append("WS-B write operation shares must total 10%")
+    if sum(x.get("percent", 0) for x in operations) != 100:
+        errors.append("WS-B operation shares must total 100%")
+    if mix.get("read_percent") != 90 or mix.get("write_percent") != 10:
+        errors.append("WS-B read/write summary mismatch")
+    mapped_cases = {case_id for operation in operations for case_id in operation.get("query_cases", [])}
+    if mapped_cases != {f"Q{i:02d}" for i in range(1, 19)}:
+        errors.append("WS-B operation families must map Q01-Q18 exactly as a set")
+    lifecycle = workload.get("lifecycle", {})
+    if lifecycle.get("initial_state_distribution_percent") != {"active": 70, "retired": 20, "merged": 10}:
+        errors.append("WS-B initial lifecycle distribution must preserve Synthetic Validation Profile v1.0")
+    transitions = lifecycle.get("allowed_transitions", [])
+    if sum(x.get("percent_of_overlay_events", 0) for x in transitions) != 100:
+        errors.append("WS-B lifecycle transition shares must total 100%")
+    if lifecycle.get("overlay_event_count") != 10000 or not lifecycle.get("overlay_is_separate_from_request_mix"):
+        errors.append("WS-B lifecycle overlay must be a separate 10,000-event fixture")
+    if any(x.get("from") == "merged" for x in transitions):
+        errors.append("WS-B merged lifecycle state must remain terminal")
+    phases = workload.get("phases", [])
+    if [x.get("id") for x in phases] != [f"P{i}" for i in range(9)]:
+        errors.append("WS-B phases must be ordered P0-P8 exactly once")
+    phase_map = {x.get("id"): x for x in phases}
+    if phase_map.get("P3", {}).get("concurrency_target") != 100 or phase_map.get("P4", {}).get("concurrency_target") != 500:
+        errors.append("WS-B sustained/burst targets must remain 100/500")
+    if phase_map.get("P1", {}).get("repeats") != 5 or phase_map.get("P7", {}).get("repeats") != 5:
+        errors.append("WS-B cold/warm repeats must remain five each")
+    if any(x.get("duration_seconds") is not None for x in phases):
+        errors.append("WS-B phase durations must remain explicitly open")
+    if workload.get("compatibility", {}).get("revision_007") != "FROZEN_UNCHANGED":
+        errors.append("WS-B must preserve Revision-007 freeze")
+    if workload.get("authorization_boundary", {}).get("campaign_start") is not False:
+        errors.append("WS-B must not authorize campaign start")
 
     if errors:
         print("\n".join(f"FAIL: {e}" for e in errors))

@@ -1,0 +1,266 @@
+{
+  "contract_id": "P07E-WSB-WORKLOAD-CONTRACT-1.0",
+  "version": "1.0.0",
+  "owner_approval": {
+    "date": "2026-12-20",
+    "read_write_mix": "approved",
+    "lifecycle_transitions": "approved",
+    "phase_schedule": "approved_with_open_durations"
+  },
+  "scope": "Synthetic workload contract and structural validation only; no candidate execution or benchmark authorization.",
+  "denominator": {
+    "operation_mix": "100% of logical request operations in the defined workload mix",
+    "lifecycle_overlay": "A separate deterministic 10,000-event state-transition fixture used to validate lifecycle semantics; it is not added to the request-mix denominator and does not imply an additional request rate."
+  },
+  "operation_mix": {
+    "read_percent": 90,
+    "write_percent": 10,
+    "operations": [
+      {
+        "id": "READ_SEARCH_FILTER_MULTILINGUAL",
+        "family": "read",
+        "percent": 25,
+        "query_cases": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q11"
+        ]
+      },
+      {
+        "id": "READ_ENTITY_CONTENT",
+        "family": "read",
+        "percent": 25,
+        "query_cases": [
+          "Q07",
+          "Q08"
+        ]
+      },
+      {
+        "id": "READ_GRAPH_NAVIGATION",
+        "family": "read",
+        "percent": 15,
+        "query_cases": [
+          "Q06",
+          "Q12"
+        ]
+      },
+      {
+        "id": "READ_EVIDENCE_REVISION",
+        "family": "read",
+        "percent": 10,
+        "query_cases": [
+          "Q09",
+          "Q10"
+        ]
+      },
+      {
+        "id": "READ_BULK",
+        "family": "read",
+        "percent": 15,
+        "query_cases": [
+          "Q18"
+        ]
+      },
+      {
+        "id": "WRITE_CREATE_EDIT",
+        "family": "write",
+        "percent": 4,
+        "query_cases": [
+          "Q13"
+        ]
+      },
+      {
+        "id": "WRITE_PUBLISH_UNPUBLISH",
+        "family": "write",
+        "percent": 2,
+        "query_cases": [
+          "Q14"
+        ]
+      },
+      {
+        "id": "WRITE_ACCESS_REVOKE",
+        "family": "write",
+        "percent": 1,
+        "query_cases": [
+          "Q15"
+        ]
+      },
+      {
+        "id": "WRITE_TOMBSTONE",
+        "family": "write",
+        "percent": 1,
+        "query_cases": [
+          "Q17"
+        ]
+      },
+      {
+        "id": "WRITE_PROJECTION_REPAIR_REPLAY",
+        "family": "write",
+        "percent": 2,
+        "query_cases": [
+          "Q16"
+        ]
+      }
+    ]
+  },
+  "lifecycle": {
+    "initial_state_distribution_percent": {
+      "active": 70,
+      "retired": 20,
+      "merged": 10
+    },
+    "allowed_transitions": [
+      {
+        "from": "active",
+        "to": "retired",
+        "percent_of_overlay_events": 60
+      },
+      {
+        "from": "active",
+        "to": "merged",
+        "percent_of_overlay_events": 20
+      },
+      {
+        "from": "retired",
+        "to": "active",
+        "percent_of_overlay_events": 15
+      },
+      {
+        "from": "retired",
+        "to": "merged",
+        "percent_of_overlay_events": 5
+      }
+    ],
+    "overlay_event_count": 10000,
+    "overlay_is_separate_from_request_mix": true,
+    "terminal_states": [
+      "merged"
+    ],
+    "forbidden_transition_policy": "Reject; record as invalid fixture event; do not silently coerce."
+  },
+  "phases": [
+    {
+      "id": "P0",
+      "name": "fixture_validation",
+      "purpose": "Validate approved corpus, manifests, checksums and Q01-Q18 structural bindings.",
+      "concurrency_target": null,
+      "repeats": null,
+      "duration_seconds": null,
+      "entry_gate": "none",
+      "exit_gate": "all required fixture validators pass"
+    },
+    {
+      "id": "P1",
+      "name": "cold_start",
+      "purpose": "Capture cold-state candidate initialization/readiness; no performance claim from readiness alone.",
+      "concurrency_target": null,
+      "repeats": 5,
+      "duration_seconds": null,
+      "entry_gate": "P0 passes",
+      "exit_gate": "cold-state evidence captured for each candidate"
+    },
+    {
+      "id": "P2",
+      "name": "warm_up",
+      "purpose": "Prepare warm state using a declared, identical procedure per candidate.",
+      "concurrency_target": null,
+      "repeats": null,
+      "duration_seconds": null,
+      "entry_gate": "P1 evidence captured",
+      "exit_gate": "warm-up procedure and cache state recorded"
+    },
+    {
+      "id": "P3",
+      "name": "sustained",
+      "purpose": "Apply approved sustained concurrency target.",
+      "concurrency_target": 100,
+      "repeats": null,
+      "duration_seconds": null,
+      "entry_gate": "P2 passes",
+      "exit_gate": "phase evidence reconciled; no hard-gate failure"
+    },
+    {
+      "id": "P4",
+      "name": "burst",
+      "purpose": "Apply approved burst concurrency target.",
+      "concurrency_target": 500,
+      "repeats": null,
+      "duration_seconds": null,
+      "entry_gate": "P3 passes",
+      "exit_gate": "phase evidence reconciled; no hard-gate failure"
+    },
+    {
+      "id": "P5",
+      "name": "mutation",
+      "purpose": "Exercise write mix and lifecycle/authorization/projection mutations; account for commit, propagation and convergence.",
+      "concurrency_target": null,
+      "repeats": null,
+      "duration_seconds": null,
+      "entry_gate": "P4 passes",
+      "exit_gate": "mutation accounting reconciles; correctness and ACL gates pass"
+    },
+    {
+      "id": "P6",
+      "name": "recovery",
+      "purpose": "Exercise permitted replay/repair/recovery scenarios and verify convergence.",
+      "concurrency_target": null,
+      "repeats": null,
+      "duration_seconds": null,
+      "entry_gate": "P5 passes",
+      "exit_gate": "recovery evidence reconciles; no hard-gate failure"
+    },
+    {
+      "id": "P7",
+      "name": "warm_repeats",
+      "purpose": "Capture warm-state repeat measurements using the approved repeat count.",
+      "concurrency_target": null,
+      "repeats": 5,
+      "duration_seconds": null,
+      "entry_gate": "P6 passes",
+      "exit_gate": "five warm repeats captured per candidate"
+    },
+    {
+      "id": "P8",
+      "name": "evidence_closure",
+      "purpose": "Reconcile outcomes, raw evidence, checksums, failures and candidate comparability.",
+      "concurrency_target": null,
+      "repeats": null,
+      "duration_seconds": null,
+      "entry_gate": "P7 passes",
+      "exit_gate": "evidence completeness reviewed; no implied campaign acceptance"
+    }
+  ],
+  "open_parameters": {
+    "phase_durations": "OPEN",
+    "ramp_up_and_arrival_model": "OPEN",
+    "hold_intervals": "OPEN",
+    "cache_preparation_and_verification": "OPEN",
+    "timeouts_retries_and_stop_thresholds": "OPEN"
+  },
+  "compatibility": {
+    "synthetic_validation_profile": "P07E-SYNTHETIC-VALIDATION-PROFILE-1.0",
+    "seed": 20261219,
+    "entities": 100000,
+    "relations": 1000000,
+    "revisions": 250000,
+    "search_documents": 100000,
+    "actors": 10000,
+    "revision_007": "FROZEN_UNCHANGED",
+    "candidate_set": [
+      "PG-FTS",
+      "OS-AUTH",
+      "HYBRID"
+    ]
+  },
+  "authorization_boundary": {
+    "candidate_loading": false,
+    "engine_backed_benchmark": false,
+    "campaign_start": false,
+    "production_changes": false,
+    "production_ddl_migrations_iam_rls": false,
+    "engine_selection": false
+  }
+}
