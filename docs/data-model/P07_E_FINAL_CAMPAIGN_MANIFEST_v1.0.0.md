@@ -450,3 +450,15 @@ A concrete topology proposal is recorded in `docs/data-model/p07-workstreams/P07
 - Capture actual runner image, kernel, Docker Engine, CPU, memory, storage, region and network metadata.
 
 This is **PROPOSED / OWNER REQUIRED**, not an approved physical topology. Runner class acceptance, Docker runtime pin policy, egress allowlist, cache protocol, numeric resource/time/spend ceilings and physical engine topology remain unresolved. No provisioning or candidate run is authorized.
+
+
+## WS-C owner ratification — common ARM64 runtime pins — 2026-12-20
+
+The owner explicitly ratified the exact Python base child-manifest digest and Debian `libpq5` package pin for **disposable synthetic validation only**:
+
+- `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` (`linux/arm64/v8`).
+- `libpq5=17.12-0+deb13u1`, ARM64; SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
+
+This supersedes the pending-ratification wording in the preceding technical audit. The Debian snapshot/dependency closure, derived runtime recipe and digest, runner/container/network topology and numeric resource/operational ceilings remain open owner decisions.
+
+This decision does not authorize image pulls/builds, package installation, provisioning, container or engine startup, candidate loading, benchmark execution or campaign start. Revision-007 remains FROZEN / UNCHANGED.
