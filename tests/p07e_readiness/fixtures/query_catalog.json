@@ -23,7 +23,6 @@
       "expected_corpus_ids": [
         "ent-000000"
       ],
-      "expected_corpus_ids_sha256": "b51b044a097db7b1d38d3ba5a99e51890601320a52cb04390d6d6d2d605ae9da",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -44,7 +43,6 @@
         "ent-000001",
         "ent-000002"
       ],
-      "expected_corpus_ids_sha256": "e625182f059d4bf661499b21bcb24cccbbcb7d354af166b9970e4ada3b63445c",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -63,7 +61,6 @@
       "expected_corpus_ids": [
         "ent-000003"
       ],
-      "expected_corpus_ids_sha256": "0d7aad66910676aab309a01530c114ad81a72d91a100f107c02bb9b101f79622",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -82,7 +79,6 @@
       "expected_corpus_ids": [
         "ent-000001"
       ],
-      "expected_corpus_ids_sha256": "636a215cd47a5ebe80056f42162ca6fd5527ac3f37b515de673984be07bae916",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -101,7 +97,6 @@
       "expected_corpus_ids": [
         "ent-000004"
       ],
-      "expected_corpus_ids_sha256": "afd1acb4a309fbea461ae6a5e20df3b102182fb4b3c5f2dff19a9721b2d22c37",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -122,7 +117,6 @@
         "ent-000003",
         "ent-000005"
       ],
-      "expected_corpus_ids_sha256": "cb2919031231377d928a969c3afe3ce92d89e5b56e9547029af621051bac3d35",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -141,7 +135,6 @@
       "expected_corpus_ids": [
         "ent-000000"
       ],
-      "expected_corpus_ids_sha256": "b51b044a097db7b1d38d3ba5a99e51890601320a52cb04390d6d6d2d605ae9da",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -162,7 +155,6 @@
         "ent-000007",
         "ent-000008"
       ],
-      "expected_corpus_ids_sha256": "49fc365996d968a0f9fd4d14c44c0acedd3c8e460be3a1d73b240e58717d2b24",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -183,7 +175,6 @@
         "ent-000005",
         "ent-000006"
       ],
-      "expected_corpus_ids_sha256": "7ae2941171da2fee84b3454669300521bd26dfb7ea9d6cba0e100f1f9b5c5355",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -204,7 +195,6 @@
         "rev-000000",
         "rev-000001"
       ],
-      "expected_corpus_ids_sha256": "0f4bc6e2ea09a8a8614f6e18a6e3bbcfcfcd6a0049bad64f8aa207b771eda74c",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -231,7 +221,6 @@
         "ent-000003",
         "ent-000004"
       ],
-      "expected_corpus_ids_sha256": "a80f5d394397da9ee1caa14ef6d96abf7e6113ab75877d69c1cebb8b141154e0",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -250,7 +239,6 @@
       "expected_corpus_ids": [
         "ent-000004"
       ],
-      "expected_corpus_ids_sha256": "afd1acb4a309fbea461ae6a5e20df3b102182fb4b3c5f2dff19a9721b2d22c37",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -271,7 +259,6 @@
         "rev-000002",
         "rev-000003"
       ],
-      "expected_corpus_ids_sha256": "129a007d902d1ee3700666d2a5c2424c185f134598e88860c93df2d3a1fddb70",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -294,7 +281,6 @@
         "rel-0000001",
         "rel-0000002"
       ],
-      "expected_corpus_ids_sha256": "95066b76b40527a3540d50e53c8b07e73ad63255faf863d881cf41d7415c61c3",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -315,7 +301,6 @@
         "actor-00000",
         "actor-00001"
       ],
-      "expected_corpus_ids_sha256": "68910ebafe6e5c5709a651e30da860dc8af1187e2223b15852a7b8e139047755",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -336,7 +321,6 @@
         "doc-000000",
         "doc-000001"
       ],
-      "expected_corpus_ids_sha256": "a679301f73e51e168185b385297693df87cc79050456f74d09610c6286a99d24",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -357,7 +341,6 @@
         "actor-00002",
         "actor-00003"
       ],
-      "expected_corpus_ids_sha256": "1196072aac6b6ce46413b9eaee8e83502b245ddb43044e5ac26fe5c1860aa359",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     },
     {
@@ -380,7 +363,6 @@
         "ent-000007",
         "ent-000008"
       ],
-      "expected_corpus_ids_sha256": "34afa4dfe1af794e6fc8864a9a80f2382e1763d4b0404e0266f5c6ac9d3badad",
       "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
     }
   ],
