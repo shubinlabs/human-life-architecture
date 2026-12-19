@@ -375,3 +375,9 @@ The remaining P-07 work is consolidated into one coordinated execution campaign 
 - Evidence-backed readiness checklist: **4 PASS / 5 PARTIAL / 11 OPEN**. Main blockers: concrete Q01–Q18 catalogue and expected results; P07-E fixture/parity manifest; candidate revisions/configs/topology; authoritative ACL contract; `W_public`; relevance disposition; recovery/retention/RPO/RTO; candidate-comparable environment; resource/cost ceilings; durable evidence retention; integrated harness/self-test. P07-E-EP v1.0.0 is prepared but separate approval as the exact executable profile is not yet recorded.
 - Existing 100/500 and five cold/warm repeats are approved intended targets, not evidence that concurrency/latency runs were executed. Existing Package 5 generator/ACL artifacts are not P07-E three-candidate benchmark results.
 - **Execution remains blocked and unauthorized.** No expanded benchmark was started; revision-007 unchanged; no production DDL/migrations/IAM/RLS, provisioning/deployment, engine selection or PR #42 merge. P07-G04 OPEN; P07-G10 NOT PASSED.
+
+
+### Owner approval — exact P07-E executable profile
+- Owner explicitly approved the exact `P07-E-EP v1.0.0` as the final executable profile with the confirmation: “Подтверждаю”. The approval is tied to the profile already pinned in the protocol source lock: HLA commit `54e9bcb4d2c4d391360fca24286253e495639809`, profile blob `ffc844e45e427696256acaa96a6b6bcf42319aaf`.
+- This closes readiness item R-03 only. It does **not** authorize campaign start, harness implementation, candidate provisioning, or any expanded benchmark. A separate explicit authorization to start the entire P07-E campaign remains mandatory after all other readiness blockers are resolved.
+- Readiness changes from 4 PASS / 5 PARTIAL / 11 OPEN to **5 PASS / 4 PARTIAL / 11 OPEN**. All other checklist statuses and execution boundaries remain unchanged.
