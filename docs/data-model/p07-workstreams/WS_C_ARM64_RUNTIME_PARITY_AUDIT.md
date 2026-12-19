@@ -14,24 +14,24 @@ The selected base profile is:
 
 | Layer | Selected value | State |
 |---|---|---|
-| OCI source | Docker Official Image \`library/python\` | Verified source |
-| Base tag | \`3.13.18-slim-trixie\` | Exact version tag |
+| OCI source | Docker Official Image `library/python` | Verified source |
+| Base tag | `3.13.18-slim-trixie` | Exact version tag |
 | Base OS | Debian 13 (Trixie) | Derived from official tag |
-| Python | \`3.13.18\` | Matches owner-approved runtime |
-| Target platform | \`linux/arm64/v8\` | Matches owner-approved runner architecture |
-| OCI index digest | \`sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534\` | Metadata verified |
-| ARM64 child manifest digest | \`sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72\` | Metadata verified |
-| Immutable base reference | \`docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72\` | Exact ARM64 child pin |
+| Python | `3.13.18` | Matches owner-approved runtime |
+| Target platform | `linux/arm64/v8` | Matches owner-approved runner architecture |
+| OCI index digest | `sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534` | Metadata verified |
+| ARM64 child manifest digest | `sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` | Metadata verified |
+| Immutable base reference | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` | Exact ARM64 child pin |
 
 ## 2. PostgreSQL client system library
 
 | Field | Selected value |
 |---|---|
-| Debian package | \`libpq5\` |
-| Version | \`17.12-0+deb13u1\` |
-| Architecture | \`arm64\` |
-| Package file | \`libpq5_17.12-0+deb13u1_arm64.deb\` |
-| SHA-256 | \`bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb\` |
+| Debian package | `libpq5` |
+| Version | `17.12-0+deb13u1` |
+| Architecture | `arm64` |
+| Package file | `libpq5_17.12-0+deb13u1_arm64.deb` |
+| SHA-256 | `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` |
 | Package size | 228,808 bytes |
 | Debian suite | Trixie |
 
@@ -43,29 +43,29 @@ The package's transitive OS dependencies must be resolved from a fixed Debian sn
 
 The already owner-approved direct dependencies remain unchanged:
 
-- \`psycopg==3.3.10\`
-- \`psycopg_pool==3.3.4\`
-- \`opensearch-py==3.2.0\`
+- `psycopg==3.3.10`
+- `psycopg_pool==3.3.4`
+- `opensearch-py==3.2.0`
 
-The existing universal \`uv.lock\` remains authoritative for their resolved Python dependency graph. No additional Python direct dependency is introduced by this decision.
+The existing universal `uv.lock` remains authoritative for their resolved Python dependency graph. No additional Python direct dependency is introduced by this decision.
 
 ## 4. Verification evidence
 
 Metadata-only audit workflow:
 
-- Workflow: \`.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml\`
+- Workflow: `.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml`
 - Run: [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50539719497)
-- Source commit: \`989334aca37c3ecc731e96627faa441f4cce982a\`
-- Job: \`155944563591\`
-- Runner: \`ubuntu-24.04-arm\`, GitHub-hosted ARM64.
+- Source commit: `989334aca37c3ecc731e96627faa441f4cce982a`
+- Job: `155944563591`
+- Runner: `ubuntu-24.04-arm`, GitHub-hosted ARM64.
 
 The final pinned workflow run completed SUCCESS with the expected index/child digest assertions and explicit Python config-version check enabled. Checks completed successfully:
 
 1. Retrieved the official Python OCI index metadata and verified the index digest against the raw manifest bytes.
-2. Resolved exactly one \`linux/arm64/v8\` child manifest.
-3. Retrieved the child manifest by digest; both the registry \`Docker-Content-Digest\` header and local SHA-256 matched the selected child digest.
-4. Retrieved only the small OCI config blob and verified \`os=linux\`, \`architecture=arm64\`.
-5. Downloaded the Debian ARM64 \`libpq5\` package without installing it; SHA-256 matched the Debian package download page checksum.
+2. Resolved exactly one `linux/arm64/v8` child manifest.
+3. Retrieved the child manifest by digest; both the registry `Docker-Content-Digest` header and local SHA-256 matched the selected child digest.
+4. Retrieved only the small OCI config blob and verified `os=linux`, `architecture=arm64`.
+5. Downloaded the Debian ARM64 `libpq5` package without installing it; SHA-256 matched the Debian package download page checksum.
 6. Inspected package metadata without installing it; Package, Version and Architecture matched the declared values.
 
 Sources:
@@ -80,9 +80,9 @@ This was a registry/package metadata audit only. It did **not** pull image layer
 
 The final derived runtime image digest remains **UNKNOWN** until a separately authorized build is performed. Before that build, the following must be completed:
 
-- Pin a Debian Trixie snapshot timestamp and capture the complete \`libpq5\` transitive package closure with exact versions and hashes.
+- Pin a Debian Trixie snapshot timestamp and capture the complete `libpq5` transitive package closure with exact versions and hashes.
 - Define the final runtime image recipe, including non-root execution, CA certificates, timezone/locale policy, package cleanup and runtime health/import checks.
-- Obtain owner ratification of the base image child digest and \`libpq5\` package pin.
+- Obtain owner ratification of the base image child digest and `libpq5` package pin.
 - Only after separate authorization, build the common ARM64 runtime image and record its resulting immutable digest; no candidate engine needs to be started for this build.
 
 No final candidate architecture is selected. No provisioning, image-layer pull, container creation, candidate loading, engine-backed validation or campaign start is authorized by this audit. Revision-007 remains FROZEN / UNCHANGED.
