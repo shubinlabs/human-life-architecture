@@ -40,8 +40,8 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Architecture | PostgreSQL authoritative records, relations, revisions, policy inputs and full-text search — PINNED |
 | Engine family/version | PostgreSQL 17 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); immutable image digest still OWNER REQUIRED |
 | Image reference/digest | UNKNOWN — exact immutable image digest required |
-| Extensions and versions | UNKNOWN — enumerate exact installed extensions and versions |
-| Runtime/driver/client versions | UNKNOWN — pin exact versions before execution |
+| Extensions and versions | No additional PostgreSQL extensions — OWNER-APPROVED; PostgreSQL 17 built-in capabilities only |
+| Runtime/driver/client versions | Python 3.13.18; psycopg 3.3.10; psycopg_pool 3.3.4 — OWNER-APPROVED; lock and ARM64 binary install verified in §9 |
 | Schema/index/config revision | UNKNOWN — candidate-specific configuration hash required |
 | Topology, replicas, failover | Candidate logical topology recorded in §7.1; physical node/cluster/replica/failover topology remains UNKNOWN / NOT APPROVED |
 | Connection/pool limits | Balanced client-side caps recorded in §7.1; actual engine/server limits and observed connections remain UNKNOWN |
@@ -57,8 +57,8 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Architecture | OpenSearch search projection; authoritative authorization and record hydration outside OpenSearch — PINNED |
 | Engine family/version | OpenSearch 2.19.1 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); immutable image digest still OWNER REQUIRED |
 | Image reference/digest | UNKNOWN — exact immutable image digest required |
-| Plugins and versions | UNKNOWN |
-| Runtime/client versions | UNKNOWN |
+| Plugins and versions | No separately installed OpenSearch plugins — OWNER-APPROVED; standard OpenSearch 2.19.1 distribution only |
+| Runtime/client versions | Python 3.13.18; opensearch-py 3.2.0; psycopg 3.3.10 / psycopg_pool 3.3.4 for PostgreSQL authority path — OWNER-APPROVED; lock and ARM64 binary install verified in §9 |
 | Index mappings/analyzers/settings hash | UNKNOWN |
 | Nodes, shards, replicas and topology | Sequential isolated candidate runs approved; physical node/cluster/shard/replica topology remains UNKNOWN / NOT APPROVED |
 | Refresh/replication/consistency settings | UNKNOWN |
@@ -77,8 +77,8 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | PostgreSQL version | PostgreSQL 17 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20) |
 | OpenSearch version | OpenSearch 2.19.1 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20) |
 | Both image references/digests | UNKNOWN |
-| PostgreSQL extensions/client versions | UNKNOWN |
-| OpenSearch plugins/analyzers/client versions | UNKNOWN |
+| PostgreSQL extensions/client versions | No additional extensions; psycopg 3.3.10 / psycopg_pool 3.3.4 — OWNER-APPROVED; lock and ARM64 binary install verified in §9 |
+| OpenSearch plugins/analyzers/client versions | No additional plugins; opensearch-py 3.2.0 — OWNER-APPROVED; analyzer/mapping configuration remains UNKNOWN; lock and ARM64 binary install verified in §9 |
 | Projection event schema/version | UNKNOWN — must be versioned before adapter test |
 | Outbox/change capture mechanism | UNKNOWN — no mechanism selected |
 | Event broker/transport | UNKNOWN — do not infer Kafka or another broker |
@@ -245,8 +245,33 @@ The owner explicitly approved the following exact profile for **disposable synth
 | PostgreSQL extensions | No additional extensions | Use PostgreSQL 17 built-in capabilities only; no `pg_trgm` or other extension is approved |
 | OpenSearch plugins | No additional plugins | Use the selected OpenSearch 2.19.1 distribution as pinned; no separately added plugin is approved |
 
-These are owner-approved version pins/policies, not evidence that dependency installation, ARM64 wheel availability, lockfile generation, runtime compatibility tests or engine-backed validation have been executed. Those checks remain pending and must be completed as documentary or otherwise separately authorized synthetic-validation preparation. Any transitive dependencies must be resolved into a reproducible lock artifact before a future run; this decision does not approve unlisted direct dependency versions.
+These are owner-approved direct version pins/policies. The reproducible transitive lock and native ARM64 binary-only installation check have since completed successfully; see §9. Application-level module initialization, libpq availability, connectivity and engine-backed validation remain untested. The lock does not approve additional direct dependencies beyond the listed pins.
 
 This profile applies only to the disposable synthetic-validation candidate environments. It does not authorize pulling images, provisioning or creating containers, installing/running engines, loading candidates, running engine-backed tests, benchmark execution or campaign start. No production runtime, dependency, extension or plugin choice is made by this decision.
 
 The previously approved image pins remain unchanged. Still OWNER REQUIRED: physical runner/topology details; numeric CPU, memory, storage, network, wall-clock and spend ceilings; any additional direct dependencies beyond the exact pins above; and unresolved WS-E retention/replay/backup and evidence-custody decisions. R-10 remains OPEN pending complete source/runtime/configuration/topology evidence; R-16 remains PARTIAL; R-17 remains OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No final candidate architecture is selected.
+
+
+## WS-C ARM64 dependency lock and binary-wheel verification — 2026-12-20
+
+The owner-approved Python profile now has a reproducible universal dependency lock and a successful native ARM64 binary-install check.
+
+| Item | Verified result |
+|---|---|
+| Python pin | `3.13.18` in `.python-version` and `pyproject.toml` |
+| Direct dependencies | `psycopg==3.3.10`, `psycopg_pool==3.3.4`, `opensearch-py==3.2.0` |
+| Resolver | `uv==0.10.0` |
+| Lock | `uv.lock`, lock format v1 / revision 3; SHA-256 hashes recorded for resolved distributions |
+| Runner used for dependency verification | GitHub-hosted `ubuntu-24.04-arm`; Linux / ARM64 |
+| Install verification | `uv sync --locked --no-install-project --no-build` — SUCCESS |
+| Direct-version verification | All three installed distribution metadata versions matched the owner-approved pins |
+| Source builds | Disabled; the resolved dependency set installed from binary distributions |
+| Extensions / plugins | No additional PostgreSQL extensions; no separately installed OpenSearch plugins |
+
+**Evidence:** workflow [50538794527](https://github.com/shubinlabs/human-life-architecture/actions/runs/50538794527), conclusion SUCCESS, run number 1, executed from source commit `51c97d9becdf06fe0c9953ef86edc607a4e159bb`. The generated lock and audit evidence were committed at `8804a1046aa015d162e28f5bdb15b6c27f1a54c4`.
+
+**Files:** `.python-version`, `pyproject.toml`, `uv.lock`, `.github/workflows/p07-wsc-arm64-dependency-lock.yml`, and `docs/data-model/p07-workstreams/WS_C_ARM64_DEPENDENCY_AUDIT.md`.
+
+**Verification boundary:** this proves dependency resolution and successful binary-only installation on the target Python/ARM64 combination. It does not prove application-level module initialization, libpq system-library availability, database/search connectivity, engine behavior, or benchmark performance. No PostgreSQL/OpenSearch images were pulled, no containers or engines were started, and no candidate data was loaded.
+
+Physical topology and numeric CPU/memory/storage/network/time/spend ceilings remain unresolved. R-10 remains OPEN; R-16 PARTIAL; R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No candidate architecture is selected.
