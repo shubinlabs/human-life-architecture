@@ -84,6 +84,9 @@ def validate():
         errors.append("WS-B operation shares must total 100%")
     if mix.get("read_percent") != 90 or mix.get("write_percent") != 10:
         errors.append("WS-B read/write summary mismatch")
+    mapped_cases = {case_id for operation in operations for case_id in operation.get("query_cases", [])}
+    if mapped_cases != {f"Q{i:02d}" for i in range(1, 19)}:
+        errors.append("WS-B operation families must map Q01-Q18 exactly as a set")
     lifecycle = workload.get("lifecycle", {})
     if lifecycle.get("initial_state_distribution_percent") != {"active": 70, "retired": 20, "merged": 10}:
         errors.append("WS-B initial lifecycle distribution must preserve Synthetic Validation Profile v1.0")
