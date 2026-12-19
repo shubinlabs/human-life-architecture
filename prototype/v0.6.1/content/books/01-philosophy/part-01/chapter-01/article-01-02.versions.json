@@ -8,19 +8,28 @@
       "status": "archived-experimental",
       "path": "versions/0.2.0.md",
       "permalink": "?article=01-02&version=0.2.0",
-      "change_summary": "Экспериментальная обзорная редакция: карта дисциплин, междисциплинарность и различение типов утверждений."
+      "change_summary": "Экспериментальная обзорная редакция; сохранена в архиве."
     },
     {
       "version": "0.3.0",
+      "date": "2026-12-19",
+      "status": "archived-editorial-draft",
+      "path": "versions/0.3.0.md",
+      "permalink": "?article=01-02&version=0.3.0",
+      "change_summary": "Расширенная редакция, сохранённая без изменений после полной редакционной переоценки.",
+      "preview_url": "?article=01-02&version=0.3.0"
+    },
+    {
+      "version": "0.4.0",
       "date": null,
       "status": "editorial-draft",
       "path": "01-02-scientific-and-philosophical-knowledge.md",
       "permalink": null,
-      "change_summary": "Расширены концептуальные разделы о психологии, социальных и гуманитарных науках и философии; добавлены конкретные авторские концепции, примеры, методологический раздел и расширенная библиография.",
-      "preview_url": "?article=01-02&version=0.3.0"
+      "change_summary": "Полностью переписана композиция и изложение: вместо каталога дисциплин — связное исследование того, как разные области знания объясняют одну человеческую историю.",
+      "preview_url": "?article=01-02&version=0.4.0"
     }
   ],
-  "latest_version": "0.3.0",
+  "latest_version": "0.4.0",
   "published_version": null,
   "reader_default_version": "0.2.0",
   "preview_mode": true
