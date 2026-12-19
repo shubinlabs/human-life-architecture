@@ -236,7 +236,9 @@ class ArchitectureApp {
   syncArticleUrl(push = false) {
     const url = new URL(window.location.href);
     if (this.state.currentPage === 'article' && ['01-02', '01-03'].includes(this.state.currentArticle)) {
-      url.searchParams.set('article', '01-02'); url.searchParams.set('version', this.state.currentArticleVersion || DEFAULT_ARTICLE_02_VERSION);
+      url.searchParams.set('article', this.state.currentArticle);
+      if (this.state.currentArticle === '01-02') url.searchParams.set('version', this.state.currentArticleVersion || DEFAULT_ARTICLE_02_VERSION);
+      else url.searchParams.delete('version');
     } else { url.searchParams.delete('article'); url.searchParams.delete('version'); }
     const nextUrl = `${url.pathname}${url.search}${url.hash}`;
     if (push) window.history.pushState({}, '', nextUrl); else window.history.replaceState({}, '', nextUrl);
@@ -253,8 +255,8 @@ class ArchitectureApp {
 
   handleArticleVersionPopstate() {
     const url = new URL(window.location.href);
-    if (['01-02', '01-03'].includes(url.searchParams.get('article'))) {
-      const articleId = url.searchParams.get('article');
+    const articleId = url.searchParams.get('article');
+    if (['01-02', '01-03'].includes(articleId)) {
       const version = url.searchParams.get('version');
       this.state.currentPage = 'article'; this.state.currentArticle = articleId;
       if (articleId === '01-02') this.state.currentArticleVersion = ARTICLE_02_VERSIONS.has(version) ? version : DEFAULT_ARTICLE_02_VERSION;
