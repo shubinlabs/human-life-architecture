@@ -1,0 +1,19 @@
+{
+  "article_id": "HLA-01-01-03",
+  "slug": "osnovnye-podhody-k-ponimaniyu-cheloveka",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-20",
+      "status": "editorial-draft",
+      "path": "01-03-main-approaches-to-understanding-human.md",
+      "permalink": null,
+      "change_summary": "Первая редакция: сопоставлены натуралистический, рациональный, социальный, культурный и экзистенциальный подходы к пониманию человека.",
+      "preview_url": "?article=01-03"
+    }
+  ],
+  "latest_version": "0.1.0",
+  "published_version": null,
+  "reader_default_version": "0.1.0",
+  "preview_mode": true
+}
