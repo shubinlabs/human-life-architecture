@@ -73,3 +73,12 @@ Owner-approved NOT EVALUABLE dispositions are recorded only for R-12, R-13 and R
 ## 8. Next action
 
 Implement the OD-07 synthetic-only known-answer harness and the concrete WS-A/WS-B/WS-D fixtures as one bounded change set. Update the readiness manifest only from observed test output and exact read-back; do not infer PASS from this approval record.
+
+
+## 9. Synthetic self-test result — 2026-12-19
+
+- Test source: `tests/p07e_readiness/test_contract.py`; workflow: `.github/workflows/p07e-readiness-selftest.yml`.
+- GitHub Actions run: [50527039426](https://github.com/shubinlabs/human-life-architecture/actions/runs/50527039426), exact head `7f9c78b108331208b4df7baf6508d2e93a5e271d`.
+- Result: **SUCCESS**. Job `synthetic-contract` completed successfully; the `Run synthetic-only contract tests` step succeeded. Seven unittest cases are present in the suite.
+- Scope: synthetic metadata/contract smoke tests only (approved baseline constants, candidate IDs, canonical hash, idempotency/order, outcome semantics and owner-approved NOT EVALUABLE boundaries). This does not establish full Q01–Q18 coverage, three-candidate fixture parity, complete ACL matrix, recovery correctness, engine-backed behavior or full P07-E harness readiness.
+- Accordingly R-19 remains OPEN pending the complete bounded harness/evidence contract; no readiness item is promoted to PASS by this smoke test alone.
