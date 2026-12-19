@@ -102,13 +102,13 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-02 | P07-E v1.0.0 owner approval and one-campaign rule | Explicit owner approval recorded in protocol; no P07-F stage | PASS |
 | R-03 | Exact executable profile approval | Owner explicitly confirmed: “Подтверждаю” in response to the request to approve the exact P07-E-EP v1.0.0 as the final executable profile. Profile file/blob remain pinned as recorded in §2; approval does not authorize campaign start or any benchmark run | PASS |
 | R-04 | Fixture dimensions and approved scale | Existing approved 100k/1m/250k/100k/10k synthetic baseline recorded | PASS |
-| R-05 | P07-E shared fixture manifest and candidate parity contract | Existing corpus artifacts exist, but no P07-E fixture manifest with policy/principal distributions, query catalogue version, expected-result hashes and three-candidate parity sign-off | PARTIAL |
-| R-06 | Generator revision and seed | Generator source commit and seed 20261219 are pinned for existing synthetic runs; P07-E fixture transformation/load pipeline and per-candidate manifest are not pinned | PARTIAL |
-| R-07 | Concrete Q01–Q18 query/operation catalogue | P07-B defines families; concrete request payloads, expected IDs/counts, assertions and query catalogue hash are not frozen | OPEN |
+| R-05 | P07-E shared fixture manifest and candidate parity contract | Added bounded sample fixture manifest and structural validator; full corpus distributions, candidate load receipts and actual parity sign-off remain absent | PARTIAL |
+| R-06 | Generator revision and seed | Existing Package 5 generator/seed evidence remains pinned; new sample fixture is deterministic, but P07-E full transformation/load pipeline and per-candidate manifests are not pinned | PARTIAL |
+| R-07 | Concrete Q01–Q18 query/operation catalogue | Added machine-readable Q01–Q18 synthetic request cases with language, principal, expected IDs and assertion semantics; not yet bound to generated full corpus or executable engine queries | PARTIAL |
 | R-08 | Workload mix and lifecycle proportions | Existing synthetic data has distributions, but P07-E operation rates, read/write mix, lifecycle transitions and phase schedule are not frozen | OPEN |
 | R-09 | Concurrency and repetitions | Owner-approved intended shape: 100 sustained, 500 burst, five cold and five warm repeats; ramp/arrival model, durations and cache procedure remain unspecified | PARTIAL |
 | R-10 | Candidate source revisions, engine/runtime versions, topology and configuration | No common P07-E pinned candidate manifests or three-candidate environment configurations | OPEN |
-| R-11 | Authoritative ACL/IAM contract and synthetic principal/policy matrix | Existing predicate oracle is bounded and does not define complete policy semantics; authoritative policy owner, action/resource/context matrix and principal matrix are not approved | OPEN |
+| R-11 | Authoritative ACL/IAM contract and synthetic principal/policy matrix | Added bounded synthetic public/restricted/closed matrix with five principals, ACL-01–10 and REV-01–06 known answers and deny-by-default oracle; production policy ownership/adapter and full P07-E ACL/race/facet/graph coverage remain unresolved | PARTIAL |
 | R-12 | Public freshness disposition (`W_public`) | Owner approved NOT EVALUABLE under OD-05; security freshness/revocation hard gate remains mandatory | NOT EVALUABLE |
 | R-13 | Search relevance labels and acceptance method | Owner approved NOT EVALUABLE under OD-05; no relevance pass/fail claim is made | NOT EVALUABLE |
 | R-14 | Recovery, retention, replay, rebuild and backup/restore contract | P07-C defines scenarios; retention assumptions and acceptance/operational contract are not approved | OPEN |
@@ -116,10 +116,10 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-16 | P07-A candidate-comparable execution environment | Existing CI evidence identifies Ubuntu-hosted runners and Python 3.13.x for synthetic checks only; candidate runtime versions, topology, storage, network and cache environment are not pinned | PARTIAL |
 | R-17 | Resource/cost envelope and stop limits | No approved CPU, memory, storage, network, duration or spend ceilings | OPEN |
 | R-18 | Evidence storage, integrity, access and retention | GitHub Actions artifacts are available, but existing workflows use finite 14/30-day retention; no approved durable campaign evidence location/retention policy is recorded | OPEN |
-| R-19 | P07-E disposable harness and known-answer self-test | Seven-case synthetic contract smoke suite passed in run 50527039426 on head 7f9c78b108331208b4df7baf6508d2e93a5e271d; this is not the full P07-E harness or Q01–Q18/candidate suite | OPEN |
+| R-19 | P07-E disposable harness and known-answer self-test | Expanded fixture/query/ACL contract tests and standalone validator added; earlier expanded suite run 50527425876 succeeded; final validator-inclusive run 50527439168 was queued at last verification | PARTIAL |
 | R-20 | Revision-007 freeze and protected boundaries reconfirmed | Profile explicitly forbids changing revision-007; this manifest preserves no-run/no-production/no-merge boundaries | PASS |
 
-**Readiness result:** 5 PASS, 4 PARTIAL, 8 OPEN, 3 NOT EVALUABLE. R-03 remains PASS. Owner-approved NOT EVALUABLE dispositions apply only to R-12 (`W_public`), R-13 (relevance) and R-15 (numeric operational targets); they are not PASS and do not waive security, correctness, recovery-contract or evidence requirements. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
+**Readiness result:** 5 PASS, 7 PARTIAL, 5 OPEN, 3 NOT EVALUABLE. R-03 remains PASS. Owner-approved NOT EVALUABLE dispositions apply only to R-12 (`W_public`), R-13 (relevance) and R-15 (numeric operational targets); they are not PASS and do not waive security, correctness, recovery-contract or evidence requirements. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
 
 ## 6. Frozen campaign contract
 
@@ -202,7 +202,7 @@ No implicit authorization is created by completing this manifest, updating the c
 
 ## Readiness closure bundle — R-05–R-19
 
-The remaining 15 readiness items are consolidated in [P07-E Readiness Closure Bundle v1.0.0](./P07_E_READINESS_CLOSURE_BUNDLE_v1.0.0.md). It defines six integrated workstreams, required evidence for every R-05–R-19 item, one consolidated owner-decision batch (OD-01–OD-08), and a single-batch closure sequence. This is a preparation/control artifact only: **readiness statuses remain 5 PASS / 4 PARTIAL / 11 OPEN** until evidence is implemented, validated and read back. The bundle does not authorize campaign start or expanded measurements.
+The remaining readiness items are consolidated in [P07-E Readiness Closure Bundle v1.0.0](./P07_E_READINESS_CLOSURE_BUNDLE_v1.0.0.md). OD-01–OD-08 are approved and recorded. Current checklist: **5 PASS / 7 PARTIAL / 5 OPEN / 3 NOT EVALUABLE**. NOT EVALUABLE is not PASS. Technical evidence and remaining WS-A–WS-F gaps are recorded in the approval/workstream closure record. The bundle does not authorize campaign start or expanded measurements.
 
 
 ## Owner approval and workstream disposition — 2026-12-19
@@ -213,3 +213,12 @@ OD-01–OD-08 were explicitly approved by the owner (“Утверждаю”). 
 ### R-19 evidence note — synthetic smoke test
 
 GitHub Actions run [50527039426](https://github.com/shubinlabs/human-life-architecture/actions/runs/50527039426) completed SUCCESS on the exact self-test workflow head. It validates only synthetic metadata/contract invariants. R-19 remains OPEN until the full disposable harness, known-answer catalogue, ACL/zero-leak and recovery evidence are implemented and validated. The run does not authorize or represent an engine-backed campaign.
+
+
+## WS-A/WS-B/WS-D implementation evidence — 2026-12-20
+
+- **WS-A:** added `tests/p07e_readiness/fixtures/fixture_manifest.json` and `validate_contract.py`. The file records the approved Package 5 cardinalities/seed/hash and a small deterministic sample graph with referential-integrity checks. It explicitly does not claim full-corpus regeneration or candidate parity; distributions remain UNKNOWN and candidate receipts are absent. R-05/R-06 remain PARTIAL.
+- **WS-B:** added `tests/p07e_readiness/fixtures/query_catalog.json` with Q01–Q18 request descriptions, language, principal, expected synthetic IDs and assertion semantics. Query cases are not yet bound to generated full-corpus IDs, query execution plans or operation-rate mix. R-07 is PARTIAL; R-08 remains OPEN.
+- **WS-D:** added `tests/p07e_readiness/fixtures/acl_matrix.json` with public/restricted/closed resources, five synthetic principals, ACL-01–10 and REV-01–06 scenarios, fail-closed rules and zero-post-commit disclosure invariant. This is a synthetic contract only, not production IAM or complete P07-E ACL suite. R-11 is PARTIAL; R-12/R-13 remain owner-approved NOT EVALUABLE.
+- **WS-F:** expanded the self-test and added a standalone validator; the validator-inclusive CI result is tracked separately. R-19 is PARTIAL, not PASS.
+- No engine-backed candidate test, expanded benchmark, provisioning, production DDL/migration/IAM/RLS or revision-007 change occurred.
