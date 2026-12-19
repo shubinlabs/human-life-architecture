@@ -145,3 +145,20 @@ The owner explicitly approved the proposed request mix, lifecycle transitions an
 - Structural validator and unit tests now cover operation-share totals, lifecycle transition totals and terminal state, phase order, target/repeat preservation, open durations and Revision-007 freeze.
 
 R-08 moves OPEN→PASS for the defined mix/lifecycle/phase-semantics scope. R-09 remains PARTIAL; WS-C and WS-E remain to be completed. Current readiness is 6 PASS / 6 PARTIAL / 5 OPEN / 3 NOT EVALUABLE. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. No candidate loading, engine-backed run, campaign start, provisioning, production DDL/migrations/IAM/RLS, engine selection, Revision-007 change or PR #42 merge is authorized.
+
+
+## 13. WS-C / WS-E documentary implementation — 2026-12-20
+
+Added three versioned artifacts under docs/data-model/p07-workstreams/:
+
+- P07_WS_C_CANDIDATE_ENVIRONMENT_MANIFESTS_V1.md — three candidate configuration manifests, common disposable environment manifest, metric-specific comparability matrix and resource/stop envelope.
+- P07_WS_E_RECOVERY_RETENTION_CONTRACT_V1.md — candidate-neutral source-vs-projection recovery contract, event identity/order/idempotency, replay, poison-event quarantine, gap detection, rebuild/reconciliation, backup/restore and cutover evidence.
+- P07_WS_E_EVIDENCE_CUSTODY_POLICY_V1.md — immutable evidence identity, provenance/integrity, access roles, redaction, retention/export/expiry controls and machine-readable evidence index.
+
+### Disposition
+- WS-C: documentary manifests are present; R-10 OPEN, R-16 PARTIAL, R-17 OPEN.
+- WS-E: recovery contract moves R-14 OPEN → PARTIAL; R-15 remains owner-approved NOT EVALUABLE; R-18 remains OPEN.
+- Current readiness: 6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE.
+- Owner decisions still required: exact candidate versions and image digests; extension/plugin/client versions; topology and connection limits; runner comparability; numeric resource/cost ceilings; replay/event/quarantine and backup/restore retention; evidence location, access, retention and export/restore policy.
+- The PostgreSQL 17 and OpenSearch 2.19.1 declarations are proposals only, not pinned execution versions.
+- No candidate provisioning/loading, engine-backed run, production backup/restore, broker, index rebuild, production DDL/migrations/IAM/RLS, engine selection or campaign start occurred. Revision-007 remains frozen. P07-G04 OPEN; P07-G10 NOT PASSED.
