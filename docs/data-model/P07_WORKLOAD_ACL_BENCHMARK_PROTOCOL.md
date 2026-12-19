@@ -343,3 +343,7 @@ The normative environment-manifest, measurement semantics, cache-state, independ
 ## P07-B integrated representative workload specification
 
 The logical HLA entity model, deterministic synthetic fixture, en/ru/de language coverage, query and read/write lifecycle catalogue, candidate execution paths, correctness gates and fixture-manifest requirements are defined in [`P07_B_REPRESENTATIVE_WORKLOAD_SPECIFICATION.md`](P07_B_REPRESENTATIVE_WORKLOAD_SPECIFICATION.md). This is a design specification only: it does not alter the approved revision-007 profile or authorize expanded workload execution, production schema, DDL or migrations. P07-C will define ACL and consistency acceptance tests against this workload.
+
+## P07-C — ACL and Consistency Specification
+
+The integrated ACL, search/derived-data authorization, revocation, projection propagation, freshness, replay/recovery, convergence and zero-leak correctness contract is specified in [`P07_C_ACL_AND_CONSISTENCY_SPECIFICATION.md`](./P07_C_ACL_AND_CONSISTENCY_SPECIFICATION.md) (v1.0.0). It is a design specification only: no production IAM adapter, numeric freshness SLO, engine choice, schema/DDL/migration, or expanded benchmark run is approved. P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
