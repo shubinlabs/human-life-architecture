@@ -38,7 +38,7 @@ A candidate-specific serialization hash is not interchangeable with the common l
 |---|---|
 | Candidate ID | PG-FTS — PINNED |
 | Architecture | PostgreSQL authoritative records, relations, revisions, policy inputs and full-text search — PINNED |
-| Engine family/version | PostgreSQL 17 — PROPOSED baseline from earlier disposable workflow declaration |
+| Engine family/version | PostgreSQL 17 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); immutable image digest still OWNER REQUIRED |
 | Image reference/digest | UNKNOWN — exact immutable image digest required |
 | Extensions and versions | UNKNOWN — enumerate exact installed extensions and versions |
 | Runtime/driver/client versions | UNKNOWN — pin exact versions before execution |
@@ -55,7 +55,7 @@ A candidate-specific serialization hash is not interchangeable with the common l
 |---|---|
 | Candidate ID | OS-AUTH — PINNED |
 | Architecture | OpenSearch search projection; authoritative authorization and record hydration outside OpenSearch — PINNED |
-| Engine family/version | OpenSearch 2.19.1 — PROPOSED baseline from earlier disposable workflow declaration |
+| Engine family/version | OpenSearch 2.19.1 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); immutable image digest still OWNER REQUIRED |
 | Image reference/digest | UNKNOWN — exact immutable image digest required |
 | Plugins and versions | UNKNOWN |
 | Runtime/client versions | UNKNOWN |
@@ -74,8 +74,8 @@ A candidate-specific serialization hash is not interchangeable with the common l
 |---|---|
 | Candidate ID | HYBRID — PINNED |
 | Architecture | PostgreSQL source of truth + OpenSearch derived projection — PINNED |
-| PostgreSQL version | PostgreSQL 17 — PROPOSED baseline only |
-| OpenSearch version | OpenSearch 2.19.1 — PROPOSED baseline only |
+| PostgreSQL version | PostgreSQL 17 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20) |
+| OpenSearch version | OpenSearch 2.19.1 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20) |
 | Both image references/digests | UNKNOWN |
 | PostgreSQL extensions/client versions | UNKNOWN |
 | OpenSearch plugins/analyzers/client versions | UNKNOWN |
@@ -95,8 +95,8 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | CI runner family | GitHub-hosted Ubuntu runner | Earlier workflow declaration; exact image revision UNKNOWN |
 | Runner OS image/architecture | ubuntu-latest; architecture UNKNOWN | Mutable label; capture actual run metadata |
 | Python | 3.13 in current self-test workflows | PINNED for those workflows only; not candidate runtime |
-| PostgreSQL | 17 | PROPOSED earlier disposable declaration; not immutable image pin |
-| OpenSearch | 2.19.1 | PROPOSED earlier disposable declaration; not immutable image pin |
+| PostgreSQL | 17 | OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); not immutable image pin |
+| OpenSearch | 2.19.1 | OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); not immutable image pin |
 | Container runtime/kernel | UNKNOWN | Capture only from actual disposable run |
 | CPU model/allocated cores | UNKNOWN | Do not infer from runner class |
 | RAM limit/available memory | UNKNOWN | Do not infer |
@@ -146,20 +146,36 @@ No numeric limits are approved yet. The following fields must be owner-set befor
 
 Stop conditions also include unauthorized network access, production credential discovery, secret leakage, fixture mismatch, data-integrity failure, unexpected external dependency and evidence-write failure. A stop must be fail-safe and preserve the partial run identity/logs without continuing load.
 
-## 7. Owner decisions still required
+## 7. Owner decisions recorded — 2026-12-20
 
-1. Confirm or replace PostgreSQL 17 and OpenSearch 2.19.1 as disposable candidate versions. These remain proposals, not frozen pins.
-2. Approve immutable image references/digests and exact extension/plugin/client versions.
-3. Approve candidate topology and connection/pool limits, including the client connection comparability rule.
-4. Approve common disposable runner class or explicitly accept metric-specific conditional comparability where hardware cannot be equalized.
-5. Set numeric CPU, memory, storage, network, wall-clock and spend ceilings.
-6. Approve the stop/cleanup policy and whether candidate containers may be run in parallel or must be isolated/sequential.
+The owner approved the following disposable-validation engine-version baseline:
+
+| Candidate component | Approved baseline | Scope / limitation |
+|---|---|---|
+| PostgreSQL | **17** | Disposable synthetic validation only; not an immutable image pin |
+| OpenSearch | **2.19.1** | Disposable synthetic validation only; not an immutable image pin |
+
+The approval does not select PG-FTS, OS-AUTH or HYBRID as the final architecture and does not authorize provisioning, candidate loading, engine-backed tests or campaign start.
+
+The following remain explicitly **OWNER REQUIRED** until the manifests are refined:
+- Exact immutable image references and digests for each engine/container.
+- PostgreSQL extensions and versions; OpenSearch plugins and versions.
+- Runtime, driver and client versions for each candidate.
+
+No values may be inferred or silently defaulted. Exact image digests remain a hard pre-provisioning gate.
+
+## 8. Owner decisions still required
+
+1. Approve candidate topology and connection/pool limits, including the client-connection comparability rule.
+2. Approve the common disposable runner class or explicitly accept metric-specific conditional comparability where hardware cannot be equalized.
+3. Set numeric CPU, memory, storage, network, wall-clock and spend ceilings.
+4. Approve the stop/cleanup policy and whether candidate containers may be run in parallel or must be isolated/sequential.
 
 Silence does not approve a proposal. UNKNOWN remains UNKNOWN. No provisioning or engine-backed tests are authorized by this document.
 
-## 8. Readiness mapping
+## 9. Readiness mapping
 
-- R-10: OPEN until all three candidate manifests contain immutable source/image/runtime/configuration/topology pins.
+- R-10: OPEN until all three candidate manifests contain immutable image/source/runtime/configuration/topology pins; approved engine family versions alone do not close this requirement.
 - R-16: PARTIAL until the actual disposable environment is captured and comparability is classified per metric.
 - R-17: OPEN until numeric owner resource/cost ceilings and stop limits are approved and validated.
 - P07-G04 remains OPEN; P07-G10 remains NOT PASSED.
