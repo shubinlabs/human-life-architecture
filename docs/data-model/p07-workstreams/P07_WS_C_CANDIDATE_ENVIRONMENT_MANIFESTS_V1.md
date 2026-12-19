@@ -314,3 +314,43 @@ The observed runner-provided libpq 19.0 is superseded as a candidate-runtime ass
 **Open before derived runtime image creation:** pin a Debian snapshot timestamp and full transitive OS package closure; define the final image recipe and non-root/runtime hardening; owner-ratify the base child digest and libpq package pin. The final derived runtime image digest is UNKNOWN because no image was built. The audit did not pull image layers, install packages, create containers or start engines.
 
 The common base applies identically to PG-FTS, OS-AUTH and HYBRID. It does not select a final candidate architecture or authorize provisioning, candidate loading, engine-backed validation or campaign start.
+
+
+## 11. Proposed runner, container and network topology — OWNER REVIEW REQUIRED
+
+**Status:** PROPOSED ONLY. This section translates the already approved sequential/isolation principle into a concrete disposable topology for owner review. It does not select physical hardware or authorize provisioning.
+
+### 11.1 Runner proposal
+
+- One ephemeral GitHub-hosted \`ubuntu-24.04-arm\` runner job for the complete sequential PG-FTS → OS-AUTH → HYBRID comparison.
+- Use the same runner instance for all three candidates to reduce host-level hardware variance.
+- Run candidates strictly one at a time. Do not use a parallel matrix or shared live candidate services.
+- Capture actual runner image version, Ubuntu build, kernel, Docker Engine version, CPU model/core allocation, memory, storage, region and relevant network metadata for every campaign.
+- The runner class is a proposal, not an approved physical hardware selection. GitHub-hosted hardware/resource variability remains a comparability risk until measured.
+
+### 11.2 Candidate-local container topology
+
+| Candidate | Disposable containers/processes | Candidate-local storage/network |
+|---|---|---|
+| PG-FTS | Shared adapter runtime + PostgreSQL 17 | Dedicated project namespace, private network and PostgreSQL volume |
+| OS-AUTH | Shared adapter runtime + PostgreSQL 17 authority + OpenSearch 2.19.1 projection | Separate dedicated project namespace, private network and volumes |
+| HYBRID | Shared adapter runtime (adapter + up to 10 approved projection workers) + PostgreSQL 17 + OpenSearch 2.19.1 | Separate dedicated project namespace, private network and volumes; event transport remains unselected |
+
+The same immutable runtime base candidate is used for all three. Engine images retain their separately owner-approved ARM64 child-manifest pins. No broker or extra engine is inferred for HYBRID.
+
+### 11.3 Network and isolation boundaries
+
+- One private Docker network per candidate; never reuse a network across candidate runs.
+- Do not publish database/search ports to public interfaces. Prefer no host-published ports; the adapter runtime reaches services by private service DNS on its candidate network.
+- Candidate containers receive no general internet egress during measurement. Runner-host egress, when separately authorized, is limited to the registries/package sources needed for setup and the approved GitHub evidence-upload path.
+- No production endpoints, production credentials or production network dependencies.
+- Dedicated candidate volumes only. After each run, tear down that candidate's containers, network and volumes, then verify the namespace is empty before starting the next candidate.
+- On integrity, isolation, secret, unexpected-egress or evidence-write failure: stop the sequence, preserve run identity/logs and do not advance to the next candidate.
+
+### 11.4 Comparability and unresolved controls
+
+Using one ephemeral runner for the sequence reduces between-host variance but does not itself guarantee identical cache state, CPU availability, noisy-neighbor conditions, storage performance or network behavior. R-09 cache preparation/control remains OPEN. Capture actual resource observations and classify each metric; do not infer limits from the runner label.
+
+Still OWNER REQUIRED: acceptance of the runner class and single-runner sequence; exact Docker Engine/runtime/kernel pin policy; network egress allowlist and evidence-upload boundary; cache protocol; physical resource ceilings; wall-clock and spend ceilings. Node/cluster/shard/replica/failover choices remain separate and unresolved.
+
+No provisioning, image-layer pull, container creation, candidate loading, engine-backed test, benchmark execution or campaign start is authorized by this proposal.
