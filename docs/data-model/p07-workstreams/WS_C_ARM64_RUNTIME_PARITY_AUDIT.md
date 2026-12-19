@@ -54,12 +54,12 @@ The existing universal \`uv.lock\` remains authoritative for their resolved Pyth
 Metadata-only audit workflow:
 
 - Workflow: \`.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml\`
-- Run: [50539719497](https://github.com/shubinlabs/human-life-architecture/actions/runs/50539719497)
-- Source commit: \`0d202a4a284ae1fef83b6da317dbfdee4cf17e1a\`
+- Run: [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50539719497)
+- Source commit: \`989334aca37c3ecc731e96627faa441f4cce982a\`
 - Job: \`155944563591\`
 - Runner: \`ubuntu-24.04-arm\`, GitHub-hosted ARM64.
 
-Checks completed successfully:
+The final pinned workflow run completed SUCCESS with the expected index/child digest assertions and explicit Python config-version check enabled. Checks completed successfully:
 
 1. Retrieved the official Python OCI index metadata and verified the index digest against the raw manifest bytes.
 2. Resolved exactly one \`linux/arm64/v8\` child manifest.
