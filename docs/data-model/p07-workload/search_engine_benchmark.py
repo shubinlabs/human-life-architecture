@@ -8,6 +8,7 @@ No HLA production schema, data, IAM adapter, or deployment is touched.
 from __future__ import annotations
 import concurrent.futures, json, os, statistics, time, threading, urllib.request, urllib.error, subprocess, re, socket
 from http.client import HTTPConnection
+from psycopg.conninfo import conninfo_to_dict
 from urllib.parse import urlsplit
 from pathlib import Path
 
@@ -19,12 +20,17 @@ INDEX = "hla-p07-benchmark"
 _OS_PARSED = urlsplit(OS_URL)
 _OS_HOST = _OS_PARSED.hostname or "localhost"
 _OS_PORT = _OS_PARSED.port or (443 if _OS_PARSED.scheme == "https" else 80)
+_PG_INFO = conninfo_to_dict(PG_DSN)
+_PG_HOST = _PG_INFO.get("host") or "localhost"
+_PG_PORT = int(_PG_INFO.get("port") or 5432)
 _os_http_local = threading.local()
 _METRIC_LOCK = threading.Lock()
 _METRICS = {
     engine: {"connection_attempts": 0, "successful_connections": 0, "reconnects": 0,
              "retries": 0, "timeouts": 0, "connection_errors": 0,
-             "connection_setup_ms": []}
+             "connection_setup_ms": [], "transport_tcp_connect_ms": [], "client_ready_ms": [],
+             "transport_probe_attempts": 0, "transport_probe_successes": 0,
+             "transport_probe_timeouts": 0, "transport_probe_errors": 0}
     for engine in ("postgresql", "opensearch")
 }
 def record_metric(engine, key, value=1):
@@ -34,15 +40,37 @@ def record_metric(engine, key, value=1):
         else:
             _METRICS[engine][key] += value
 
+def probe_tcp_connect(engine, host, port):
+    """Measure a standalone TCP handshake to the engine endpoint, identically for both."""
+    record_metric(engine, "transport_probe_attempts")
+    started = time.perf_counter()
+    try:
+        with socket.create_connection((host, port), timeout=60):
+            elapsed = (time.perf_counter() - started) * 1000
+        record_metric(engine, "transport_probe_successes")
+        record_metric(engine, "transport_tcp_connect_ms", elapsed)
+        return elapsed
+    except (TimeoutError, socket.timeout):
+        record_metric(engine, "transport_probe_timeouts")
+        record_metric(engine, "transport_probe_errors")
+        raise
+    except OSError:
+        record_metric(engine, "transport_probe_errors")
+        raise
+
 def connect_pg(reconnect=False):
     record_metric("postgresql", "connection_attempts")
     if reconnect:
         record_metric("postgresql", "reconnects")
     started = time.perf_counter()
     try:
-        conn = psycopg.connect(PG_DSN, connect_timeout=90)
+        probe_tcp_connect("postgresql", _PG_HOST, _PG_PORT)
+        conn = psycopg.connect(PG_DSN, connect_timeout=60)
+        ready_ms = (time.perf_counter()-started)*1000
         record_metric("postgresql", "successful_connections")
-        record_metric("postgresql", "connection_setup_ms", (time.perf_counter()-started)*1000)
+        record_metric("postgresql", "client_ready_ms", ready_ms)
+        # Keep the legacy field as an alias for compatibility with prior artifact readers.
+        record_metric("postgresql", "connection_setup_ms", ready_ms)
         return conn
     except (TimeoutError, socket.timeout):
         record_metric("postgresql", "timeouts")
@@ -63,10 +91,19 @@ def prepare_os_connection(reconnect=False):
     started = time.perf_counter()
     conn = HTTPConnection(_OS_HOST, _OS_PORT, timeout=60)
     try:
+        probe_tcp_connect("opensearch", _OS_HOST, _OS_PORT)
         conn.connect()
+        # A completed root request validates HTTP readiness, not only TCP socket creation.
+        conn.request("GET", "/")
+        ready_response = conn.getresponse()
+        ready_response.read()
+        if ready_response.status >= 400:
+            raise RuntimeError(f"OpenSearch HTTP readiness check failed: {ready_response.status}")
+        ready_ms = (time.perf_counter()-started)*1000
         _os_http_local.conn = conn
         record_metric("opensearch", "successful_connections")
-        record_metric("opensearch", "connection_setup_ms", (time.perf_counter()-started)*1000)
+        record_metric("opensearch", "client_ready_ms", ready_ms)
+        record_metric("opensearch", "connection_setup_ms", ready_ms)
         return conn
     except (TimeoutError, socket.timeout):
         record_metric("opensearch", "timeouts")
@@ -454,7 +491,7 @@ def main():
     errors=sum(concurrency[profile][engine]["errors"]
                for profile in concurrency for engine in concurrency[profile])
     result={
-      "run":"P07-SEARCH-ENGINE-BENCHMARK-005","status":"PASS" if errors==0 else "PARTIAL",
+      "run":"P07-SEARCH-ENGINE-BENCHMARK-007","status":"PASS" if errors==0 else "PARTIAL",
       "profile":{"documents":len(docs),"postgresql_indexed_documents":pg_count,
         "opensearch_indexed_documents":os_count,"synthetic_only":True,
         "locales":["en","ru","de"],"cold_repeats":5,"warm_repeats":5,
@@ -472,14 +509,19 @@ def main():
           "opensearch":summarize(warm["opensearch"])}},
       "concurrency":concurrency,
       "connection_metrics":{
-        engine:{**{k:v for k,v in _METRICS[engine].items() if k!="connection_setup_ms"},
+        engine:{**{k:v for k,v in _METRICS[engine].items()
+                    if k not in ("connection_setup_ms","transport_tcp_connect_ms","client_ready_ms")},
+          "transport_tcp_connect_latency":summarize(_METRICS[engine]["transport_tcp_connect_ms"]),
+          "client_ready_latency":summarize(_METRICS[engine]["client_ready_ms"]),
           "connection_setup_latency":summarize(_METRICS[engine]["connection_setup_ms"])}
         for engine in ("postgresql","opensearch")},
       "latency_separation":{
         "query_latency_excludes_client_connection_setup":True,
         "connection_setup_latency_reported_separately":True,
+        "transport_probe":"standalone TCP connect probe to each engine endpoint, same socket.create_connection implementation; probe socket is closed before the actual client connection",
+        "client_readiness":"PostgreSQL psycopg.connect including PostgreSQL startup/authentication; OpenSearch persistent HTTPConnection plus successful GET / readiness response",
         "client_model":"one eager persistent connection per worker for each engine; sequential phases reuse one connection",
-        "driver_protocol_differences":"remain and are documented; measurements are directional"
+        "driver_protocol_differences":"remain explicit; TCP probe is the comparable network baseline, client readiness is protocol-specific and directional"
       },
       "diagnostics":{"postgresql":pg_diag,"opensearch":os_diag},
       "resource_observations":resource,
