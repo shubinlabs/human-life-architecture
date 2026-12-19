@@ -226,7 +226,7 @@ PostgreSQL `initdb` does not support a `--max-connections` argument. The benchma
 - The benchmark harness does not expose a retry counter, so zero benchmark errors does not prove zero internal reconnect attempts. No failed requests were recorded; no claim is made about exact retry frequency.
 - P07-G04 remains OPEN. Synthetic 100k search-only corpus; no representative relevance judgments, Russian morphology, production ACL adapters, revocation/write freshness, complete entity/relation/revision/actor integrated load, host page-cache control or numeric SLO. No engine selection, production DDL, physical-model acceptance, merge or deployment.
 
-## Package 5 — connection instrumentation refinement (run 006)
+## Package 5 — connection instrumentation refinement and measured rerun
 
 The benchmark harness now uses an eager, persistent client connection per worker for both engines:
 - PostgreSQL: one psycopg connection per worker, reused for that worker's request batch.
@@ -237,4 +237,20 @@ The benchmark harness now uses an eager, persistent client connection per worker
 - The stale OpenSearch keep-alive socket path retains a single bounded retry. PostgreSQL operational/interface failures during concurrent requests trigger one reconnect and retry.
 - The script has one entry point; the earlier duplicate main() invocation was removed so a workflow run cannot silently execute the full benchmark twice.
 
-Comparability boundary: both engines now use the same per-worker connection ownership and eager-connect-before-measurement pattern, but their native drivers, protocols and connection semantics are not identical. The figures remain directional. Run 006 is in progress; no new measurements or artifact are claimed in this section until its exact-head workflow and JSON artifact are verified.
+Comparability boundary: both engines now use the same per-worker connection ownership and eager-connect-before-measurement pattern, but their native drivers, protocols and connection semantics are not identical. The figures remain directional. The instrumented rerun is recorded below by its exact GitHub Actions run and artifact. The artifact's internal harness label and upload name remain 005; run ID and commit SHA uniquely identify this execution.
+
+### Instrumented full-profile rerun — 2026-12-19
+
+- GitHub Actions [run 50518311629](https://github.com/shubinlabs/human-life-architecture/actions/runs/50518311629) completed/success on exact benchmark code head `6d793e824d99977873deda9bd997490528268268`. Both disposable service containers initialized; benchmark execution and artifact upload passed.
+- Machine-readable artifact [p07-search-engine-benchmark-005 / 17321039996](https://github.com/shubinlabs/human-life-architecture/actions/runs/50518311629/artifacts/17321039996), 3,043 bytes; ZIP SHA-256 `0fdd529b09ee67697d2fa87884f633817968383471b874f9206b7db3ca6c6a60`; artifact API confirms it is available and unexpired. The JSON payload SHA-256 is `1b9dba4c6d46b1af56dbd6369941d09f0b45b346ebd3b262b7d276fa0e615fb6`.
+- Profile completed: 100,000 documents indexed in each engine; six en/ru/de query cases each returned 20 eligible hits per engine; 0 observed public/current/Published filter leaks; document counts stable; result-set parity not asserted.
+- Cold service-restart first-query samples (5 restarts × 6 queries = 30 samples/engine), p50/p95/p99 ms: PostgreSQL 1.818/2.968/3.026; OpenSearch 9.027/32.939/35.650.
+- Warm repeats (5 × 100 = 500 requests/engine), p50/p95/p99 ms: PostgreSQL 1.008/1.206/1.643; OpenSearch 4.081/6.675/8.100.
+- Sustained 100 workers × 10 requests: PostgreSQL 1,000/1,000 success, 0 errors, 1,474.07 req/s, p50/p95/p99 35.530/79.982/99.052 ms; OpenSearch 1,000/1,000, 0 errors, 891.34 req/s, p50/p95/p99 88.756/184.696/242.476 ms.
+- Burst 500 workers × 1 request: PostgreSQL 500/500 success, 0 errors, 294.59 req/s, p50/p95/p99 312.677/491.434/517.317 ms; OpenSearch 500/500, 0 errors, 719.52 req/s, p50/p95/p99 319.821/408.948/436.735 ms.
+- Connection counters — PostgreSQL: 607 attempts, 607 successful, 6 reconnects, 0 retries, 0 timeouts, 0 connection errors. OpenSearch: 606 attempts, 606 successful, 5 reconnects, 0 retries, 0 timeouts, 0 connection errors.
+- Connection setup latency p50/p95/p99 ms — PostgreSQL 31.491/52.901/61.105; OpenSearch 0.326/1.107/1.887. These setup timings are explicitly outside query latency. The PostgreSQL driver establishes/authenticates a database session while the OpenSearch HTTP client establishes a TCP connection; this protocol-level asymmetry remains and prevents treating setup-time comparison as fully equivalent.
+- Diagnostics: PostgreSQL table 21,741,568 bytes; GIN index 10,608,640 bytes; EXPLAIN ANALYZE execution 1.402 ms with a GIN bitmap index scan. OpenSearch index store 7,270,532 bytes; JVM heap 229,730,608 / 1,073,741,824 bytes; search thread-pool rejected=0. Resource sampler: 27 samples/container, no sampling errors; max CPU 336.04% OpenSearch / 199.76% PostgreSQL; max memory 1.45 GiB / 40.91 MiB.
+- Interpretation: query latency excludes client setup; request latency includes a recovery/retry if one occurs. The observed run had no retries, timeouts or connection errors. Persistent per-worker connection ownership is aligned, but driver/protocol differences remain. Results are directional, environment-specific and not an engine selection.
+- Limitations remain: host page cache not purged; 100k search-only synthetic corpus rather than integrated entity/relation/revision/actor growth data; PostgreSQL `simple` text configuration; no Russian morphology/relevance judgments, production ACL adapter, write/revocation propagation or numeric SLO.
+- P07-G04 remains OPEN. No production DDL, migrations, physical-model acceptance, engine selection, main synchronization, merge or deployment.
