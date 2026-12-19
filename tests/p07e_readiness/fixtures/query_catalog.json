@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0.0",
+  "source": "P07-B v1.0.0 §6; concrete synthetic known-answer examples, not execution profile changes",
+  "language_coverage": [
+    "en",
+    "ru",
+    "de"
+  ],
+  "cases": [
+    {
+      "case_id": "Q01",
+      "family": "exact_title",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "book:alpha",
+      "expected_ids": [
+        "book:alpha"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q02",
+      "family": "full_text",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "concept:agency",
+      "expected_ids": [
+        "concept:agency",
+        "article:agency"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q03",
+      "family": "phrase",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "\"bounded autonomy\"",
+      "expected_ids": [
+        "claim:bounded-autonomy"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q04",
+      "family": "multilingual_alias",
+      "language": "ru",
+      "principal": "anonymous",
+      "request": "самостоятельность",
+      "expected_ids": [
+        "concept:agency"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q05",
+      "family": "faceted",
+      "language": "de",
+      "principal": "anonymous",
+      "request": "type=article;language=de",
+      "expected_ids": [
+        "article:freiheit"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q06",
+      "family": "graph_expansion",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "concept:agency",
+      "expected_ids": [
+        "claim:bounded-autonomy",
+        "source:synthetic-a"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q07",
+      "family": "entity_detail",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "book:alpha",
+      "expected_ids": [
+        "book:alpha"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q08",
+      "family": "content_hierarchy",
+      "language": "ru",
+      "principal": "user-alice",
+      "request": "book:alpha",
+      "expected_ids": [
+        "chapter:alpha-1",
+        "article:alpha-1-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q09",
+      "family": "evidence_trail",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "claim:bounded-autonomy",
+      "expected_ids": [
+        "source:synthetic-a",
+        "citation:synthetic-a-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q10",
+      "family": "revision_aware_read",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "article:agency@current+prior",
+      "expected_ids": [
+        "revision:agency-2",
+        "revision:agency-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q11",
+      "family": "visibility_filtered_search",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "visibility=public",
+      "expected_ids": [
+        "book:alpha",
+        "concept:agency",
+        "article:agency",
+        "claim:bounded-autonomy",
+        "article:freiheit"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q12",
+      "family": "related_content",
+      "language": "de",
+      "principal": "user-alice",
+      "request": "concept:agency",
+      "expected_ids": [
+        "article:freiheit"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q13",
+      "family": "create_update",
+      "language": "en",
+      "principal": "owner-1",
+      "request": "article:new-synthetic",
+      "expected_ids": [
+        "revision:new-synthetic-1",
+        "revision:new-synthetic-2"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q14",
+      "family": "publish_unpublish",
+      "language": "en",
+      "principal": "owner-1",
+      "request": "article:draft-synthetic",
+      "expected_ids": [
+        "state:draft",
+        "state:published",
+        "state:unpublished"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q15",
+      "family": "revoke_access",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "grant:restricted-synthetic",
+      "expected_ids": [
+        "allow:before-revoke",
+        "deny:after-revoke"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q16",
+      "family": "projection_repair",
+      "language": "en",
+      "principal": "service-reconciler",
+      "request": "projection:article-agency",
+      "expected_ids": [
+        "source-version:2",
+        "projection-version:2"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q17",
+      "family": "delete_tombstone",
+      "language": "en",
+      "principal": "owner-1",
+      "request": "article:tombstone-synthetic",
+      "expected_ids": [
+        "state:tombstoned",
+        "discoverable:false"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    },
+    {
+      "case_id": "Q18",
+      "family": "bulk_read",
+      "language": "ru",
+      "principal": "user-alice",
+      "request": "entity-set:alpha",
+      "expected_ids": [
+        "book:alpha",
+        "chapter:alpha-1",
+        "article:alpha-1-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture"
+    }
+  ]
+}
