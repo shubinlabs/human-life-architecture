@@ -131,20 +131,23 @@ class ArchitectureApp {
     }
 
     if (control.hasAttribute('data-book')) {
+      this.persistReadingPosition();
       this.state.currentBook = control.dataset.book;
-      this.navigate('book');
+      this.navigate('book', false);
       return;
     }
 
     if (control.hasAttribute('data-chapter')) {
+      this.persistReadingPosition();
       this.state.currentChapter = Number(control.dataset.chapter);
-      this.navigate('chapter');
+      this.navigate('chapter', false);
       return;
     }
 
     if (control.hasAttribute('data-article')) {
+      this.persistReadingPosition();
       this.state.currentArticle = control.dataset.article;
-      this.navigate('article');
+      this.navigate('article', false);
       return;
     }
 
@@ -172,10 +175,10 @@ class ArchitectureApp {
     catch (error) { console.error('Не удалось сформировать PDF статьи:', error); this.toast.show('Не удалось сформировать PDF. Проверьте подключение и повторите попытку.'); }
     finally { if (button) { button.disabled = false; button.removeAttribute('aria-busy'); button.innerHTML = button.dataset.originalLabel || '<span aria-hidden="true">↓</span> Скачать PDF'; delete button.dataset.originalLabel; } }
   }
-  navigate(pageId) {
+  navigate(pageId, persistCurrent = true) {
     if (!PAGE_IDS.has(pageId)) return;
 
-    this.persistReadingPosition();
+    if (persistCurrent) this.persistReadingPosition();
     this.authorPopover.close({ restoreFocus: false });
     this.state.currentPage = pageId;
     this.sidebar.closeAfterNavigation();
@@ -335,8 +338,9 @@ class ArchitectureApp {
 
     const matchingBook = books.find((book) => book.title.toLocaleLowerCase('ru').includes(query));
     if (matchingBook) {
+      this.persistReadingPosition();
       this.state.currentBook = matchingBook.id;
-      this.navigate('book');
+      this.navigate('book', false);
       return;
     }
 
