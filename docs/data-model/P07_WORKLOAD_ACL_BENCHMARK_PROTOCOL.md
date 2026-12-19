@@ -347,3 +347,8 @@ The logical HLA entity model, deterministic synthetic fixture, en/ru/de language
 ## P07-C — ACL and Consistency Specification
 
 The integrated ACL, search/derived-data authorization, revocation, projection propagation, freshness, replay/recovery, convergence and zero-leak correctness contract is specified in [`P07_C_ACL_AND_CONSISTENCY_SPECIFICATION.md`](./P07_C_ACL_AND_CONSISTENCY_SPECIFICATION.md) (v1.0.0). It is a design specification only: no production IAM adapter, numeric freshness SLO, engine choice, schema/DDL/migration, or expanded benchmark run is approved. P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
+
+
+## P07-D — architecture comparison specification
+
+The three-candidate comparison contract for PostgreSQL FTS, OpenSearch with authoritative authorization, and PostgreSQL-source-of-truth + OpenSearch-projection hybrid is defined in [`P07_D_ARCHITECTURE_COMPARISON_SPECIFICATION.md`](./P07_D_ARCHITECTURE_COMPARISON_SPECIFICATION.md) (v1.0.0). It applies P07-A reproducibility, P07-B representative workload and P07-C ACL/consistency/recovery requirements as one shared contract. It requires equivalent logical fixtures, authorization semantics, lifecycle scenarios, correctness gates and end-to-end measurement boundaries; security failures are hard failures and invalidate performance ranking. Numeric `W_public`, RPO/RTO, relevance thresholds, decision weights and final engine selection remain unapproved/owner-controlled. This is a design specification only: revision-007 profile is unchanged, and no expanded three-candidate workload implementation or execution, production DDL/migrations, provisioning, deployment or merge is authorized. P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
