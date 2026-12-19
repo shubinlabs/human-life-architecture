@@ -1,7 +1,7 @@
 import { books, chapterArticles, chapterGroups } from '../data/content.js';
 
 const STORAGE_KEY = 'hla-reading-history-v1';
-const READABLE_ARTICLE_IDS = new Set(['01-01', '01-02']);
+const READABLE_ARTICLE_IDS = new Set(chapterArticles.filter((article) => !article.status.includes('В разработке')).map((article) => article.id));
 
 const emptyState = () => ({
   version: 1,
@@ -149,7 +149,7 @@ export class ReadingProgress {
       : location.page === 'chapter'
         ? this.state.chapters[chapterKey(location.bookId, location.chapterIndex ?? 0)]
         : this.state.books[location.bookId];
-    return Math.max(0, Math.min(1, Number(record?.scrollRatio ?? this.state.lastLocation?.scrollRatio) || 0));
+    return Math.max(0, Math.min(1, Number(record?.scrollRatio) || 0));
   }
 
   getSnapshot() {
