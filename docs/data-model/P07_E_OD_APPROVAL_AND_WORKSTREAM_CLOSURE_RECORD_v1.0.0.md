@@ -279,3 +279,20 @@ Observed on the runner:
 - No database or search endpoint was contacted; no network/database/search connection was attempted.
 
 **Interpretation and boundary:** the ARM64 GitHub-hosted runner provides a discoverable and loadable system libpq, and all approved Python client modules initialize successfully in this disposable runner context. The observed libpq 19.0 is a runner-provided system-library fact, not an owner-approved libpq pin, not a PostgreSQL server version, and not yet a guarantee that a future candidate image will contain the same library. Candidate runtime image/system-library parity remains to be specified. No image was pulled; no container or engine was started; no candidate data or benchmark was run.
+
+
+## WS-C common ARM64 adapter runtime base — verification record — 2026-12-20
+
+**Owner decision:** the principle of one common pinned ARM64 runtime base for PG-FTS, OS-AUTH and HYBRID is approved. Exact technical pins below are selected and verified, pending owner ratification.
+
+- Python base: \`docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72\`.
+- Platform: \`linux/arm64/v8\`; OCI index digest \`sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534\`.
+- Base OS / Python: Debian 13 Trixie / Python \`3.13.18\`.
+- PostgreSQL client system library: Debian \`libpq5=17.12-0+deb13u1\`, architecture \`arm64\`.
+- Debian package SHA-256: \`bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb\`.
+
+**Verification:** [GitHub Actions run 50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit \`989334aca37c3ecc731e96627faa441f4cce982a\`, SUCCESS. Raw OCI index and child-manifest digests were checked; platform and Python config were checked; Debian package bytes and metadata were checked without installation. Full record: \`docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md\`.
+
+**Closure disposition:** the shared base and libpq package candidate are technically pinned, but runtime parity is not fully closed. The Debian snapshot and transitive OS package closure remain unresolved; the derived runtime image has not been built and its digest is UNKNOWN; owner ratification of the exact base/package pins is pending.
+
+No image layers were pulled, no derived image built, no package installed, no containers or engines started, no candidate data loaded, and no benchmark/campaign run. No provisioning or engine-backed validation is authorized. Revision-007 remains FROZEN / UNCHANGED.
