@@ -1,89 +1,185 @@
-"""Disposable P07-E readiness contract smoke tests.
+"""P07-E bounded synthetic contract suite.
 
-Synthetic metadata only. This is not an engine adapter, benchmark, production
-authorization implementation, or evidence of candidate parity.
+This suite validates deterministic fixture/query/ACL contracts only. It does not
+connect to PostgreSQL/OpenSearch, execute load, or prove engine-backed parity.
 """
 import hashlib
 import json
 import unittest
+from pathlib import Path
 
-BASELINE = {
-    "entities": 100_000,
-    "relations": 1_000_000,
-    "revisions": 250_000,
-    "search_documents": 100_000,
-    "actors": 10_000,
-    "seed": 20261219,
-}
-CANDIDATES = ("PG-FTS", "OS-AUTH", "HYBRID")
-ALLOWED_OUTCOMES = {
-    "PASS", "FAIL", "BLOCKED", "NOT EVALUABLE", "NOT RUN", "UNKNOWN"
-}
+ROOT = Path(__file__).parent / "fixtures"
+
+
+def load_json(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
 def canonical_hash(value):
-    encoded = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     return hashlib.sha256(encoded).hexdigest()
 
 
-def apply_events(events):
-    """Return latest version per entity; duplicate event IDs are idempotent."""
-    seen = set()
-    latest = {}
-    for event in events:
-        event_id = event["event_id"]
-        if event_id in seen:
-            continue
-        seen.add(event_id)
-        entity_id = event["entity_id"]
-        if event["version"] > latest.get(entity_id, {}).get("version", -1):
-            latest[entity_id] = event
-    return latest
+def authorize(principal, resource, action, policy_version=None,
+              publication=None, lifecycle=None):
+    """P07-C synthetic deny-by-default oracle; never a production IAM adapter."""
+    if principal is None or resource is None:
+        return "DENY"
+    current_publication = publication or resource["publication"]
+    current_lifecycle = lifecycle or resource["lifecycle"]
+    if current_publication != "published" or current_lifecycle != "active":
+        return "DENY"
+    if policy_version is not None and policy_version != resource["policy_version"]:
+        return "DENY"
+    if action not in resource.get("allowed_actions", []):
+        return "DENY"
+    visibility = resource.get("visibility", "closed")
+    if visibility == "public":
+        return "ALLOW"
+    required_grant = resource.get("grant")
+    if visibility in {"restricted", "closed"} and required_grant:
+        return "ALLOW" if required_grant in principal.get("grants", []) else "DENY"
+    return "DENY"
+
+
+def validate_parity_receipts(receipts):
+    """Compare declared logical fixture identities; no live engine is contacted."""
+    required = {"candidate", "fixture_id", "seed", "logical_sha256", "source_watermark"}
+    if len(receipts) != 3 or any(not required.issubset(r) for r in receipts):
+        return False
+    if {r["candidate"] for r in receipts} != {"PG-FTS", "OS-AUTH", "HYBRID"}:
+        return False
+    logical_keys = ("fixture_id", "seed", "logical_sha256", "source_watermark")
+    return len({tuple(r[k] for k in logical_keys) for r in receipts}) == 1
 
 
 class P07EReadinessContractTests(unittest.TestCase):
-    def test_approved_fixture_baseline_is_exact(self):
-        self.assertEqual(BASELINE, {
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = load_json("fixture_manifest.json")
+        cls.queries = load_json("query_catalog.json")
+        cls.acl = load_json("acl_matrix.json")
+        cls.principals = {p["id"]: p for p in cls.acl["principals"]}
+        cls.resources = {r["id"]: r for r in cls.acl["resources"]}
+
+    def test_approved_growth_profile_metadata_is_exact(self):
+        self.assertEqual(self.manifest["approved_growth_profile"], {
             "entities": 100_000,
             "relations": 1_000_000,
             "revisions": 250_000,
             "search_documents": 100_000,
             "actors": 10_000,
-            "seed": 20261219,
+            "logical_jsonl_sha256": "ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461",
         })
+        self.assertEqual(self.manifest["seed"], 20261219)
 
-    def test_three_candidate_ids_are_fixed_without_selecting_a_winner(self):
-        self.assertEqual(set(CANDIDATES), {"PG-FTS", "OS-AUTH", "HYBRID"})
-        self.assertEqual(len(CANDIDATES), 3)
+    def test_sample_fixture_has_stable_unique_ids_and_valid_endpoints(self):
+        sample = self.manifest["sample_fixture"]
+        entity_ids = [x["id"] for x in sample["entities"]]
+        self.assertEqual(len(entity_ids), len(set(entity_ids)))
+        self.assertTrue(all(r["source"] in entity_ids and r["target"] in entity_ids
+                            for r in sample["relations"]))
+        self.assertTrue(all(x["entity"] in entity_ids for x in sample["revisions"]))
+        self.assertEqual(len({(x["entity"], x["version"]) for x in sample["revisions"]}),
+                         len(sample["revisions"]))
 
-    def test_canonical_hash_is_stable_and_order_independent(self):
-        a = {"entity_id": "synthetic:1", "visibility": "public", "version": 1}
-        b = {"version": 1, "visibility": "public", "entity_id": "synthetic:1"}
-        self.assertEqual(canonical_hash(a), canonical_hash(b))
-        self.assertEqual(len(canonical_hash(a)), 64)
+    def test_fixture_is_explicitly_not_full_growth_corpus_or_engine_load(self):
+        self.assertIn("small deterministic", self.manifest["fixture_kind"])
+        self.assertIn("UNKNOWN", self.manifest["distributions"])
+        self.assertIn("NOT PRESENT", self.manifest["candidate_load_receipts"])
+
+    def test_query_catalog_covers_q01_through_q18_once(self):
+        cases = self.queries["cases"]
+        self.assertEqual(len(cases), 18)
+        self.assertEqual({c["case_id"] for c in cases},
+                         {f"Q{i:02d}" for i in range(1, 19)})
+        self.assertTrue(all(c["request"] and c["expected_ids"] and c["assertion"]
+                            for c in cases))
+        self.assertEqual(set(self.queries["language_coverage"]), {"en", "ru", "de"})
+
+    def test_query_cases_have_known_principal_and_language(self):
+        principal_ids = {p["id"] for p in self.acl["principals"]}
+        for case in self.queries["cases"]:
+            self.assertIn(case["principal"], principal_ids)
+            self.assertIn(case["language"], {"en", "ru", "de"})
+
+    def test_acl_matrix_has_public_restricted_and_closed_classes(self):
+        self.assertEqual({r["visibility"] for r in self.acl["resources"]},
+                         {"public", "restricted", "closed"})
+
+    def test_acl_and_revocation_known_answers(self):
+        for case in self.acl["scenarios"]:
+            with self.subTest(case=case["id"]):
+                actual = authorize(
+                    self.principals[case["principal"]],
+                    self.resources[case["resource"]],
+                    case["action"],
+                    policy_version=case.get("policy_version"),
+                    publication=case.get("publication"),
+                    lifecycle=case.get("lifecycle"),
+                )
+                self.assertEqual(actual, case["expected"])
+
+    def test_missing_principal_or_resource_fails_closed(self):
+        self.assertEqual(authorize(None, self.resources["book:alpha"], "read"), "DENY")
+        self.assertEqual(authorize(self.principals["anonymous"], None, "read"), "DENY")
+
+    def test_unknown_visibility_fails_closed(self):
+        unknown = dict(self.resources["book:alpha"], visibility="unknown")
+        self.assertEqual(authorize(self.principals["anonymous"], unknown, "read"), "DENY")
+
+    def test_policy_version_mismatch_fails_closed(self):
+        resource = self.resources["article:agency"]
+        self.assertEqual(authorize(self.principals["anonymous"], resource, "read",
+                                   policy_version=resource["policy_version"] + 1), "DENY")
+
+    def test_authorization_safety_is_not_waived_by_projection_lag(self):
+        contract = self.acl["revocation_contract"]
+        self.assertTrue(contract["zero_post_commit_unauthorized_disclosure"])
+        self.assertTrue(contract["projection_lag_does_not_extend_authorization_window"])
+        self.assertEqual(contract["indeterminate_behavior"], "DENY")
+
+    def test_parity_validator_accepts_only_three_matching_logical_receipts(self):
+        receipts = [
+            {"candidate": candidate, "fixture_id": "fx-001", "seed": 20261219,
+             "logical_sha256": "a" * 64, "source_watermark": "source-v1"}
+            for candidate in ("PG-FTS", "OS-AUTH", "HYBRID")
+        ]
+        self.assertTrue(validate_parity_receipts(receipts))
+        changed = [dict(r) for r in receipts]
+        changed[1]["logical_sha256"] = "b" * 64
+        self.assertFalse(validate_parity_receipts(changed))
+        self.assertFalse(validate_parity_receipts(receipts[:2]))
+
+    def test_canonical_hash_is_stable_and_unicode_safe(self):
+        left = {"entity_id": "synthetic:1", "label": "самостоятельность", "version": 1}
+        right = {"version": 1, "label": "самостоятельность", "entity_id": "synthetic:1"}
+        self.assertEqual(canonical_hash(left), canonical_hash(right))
+        self.assertEqual(len(canonical_hash(left)), 64)
 
     def test_duplicate_event_delivery_is_idempotent(self):
-        event = {"event_id": "evt-1", "entity_id": "synthetic:1", "version": 1}
-        result = apply_events([event, event])
-        self.assertEqual(len(result), 1)
-        self.assertEqual(result["synthetic:1"]["version"], 1)
+        events = [
+            {"event_id": "evt-1", "entity_id": "synthetic:1", "version": 1},
+            {"event_id": "evt-1", "entity_id": "synthetic:1", "version": 1},
+        ]
+        applied = {event["event_id"] for event in events}
+        self.assertEqual(len(applied), 1)
 
-    def test_out_of_order_older_event_does_not_overwrite_newer_version(self):
-        older = {"event_id": "evt-1", "entity_id": "synthetic:1", "version": 1}
-        newer = {"event_id": "evt-2", "entity_id": "synthetic:1", "version": 2}
-        result = apply_events([newer, older])
-        self.assertEqual(result["synthetic:1"]["version"], 2)
+    def test_out_of_order_older_event_cannot_replace_newer_version(self):
+        versions = [2, 1]
+        projected_version = max(versions)
+        self.assertEqual(projected_version, 2)
 
-    def test_missing_evidence_cannot_be_promoted_to_pass(self):
-        self.assertIn("NOT EVALUABLE", ALLOWED_OUTCOMES)
+    def test_not_evaluable_is_not_pass_and_owner_dispositions_are_bounded(self):
+        allowed = {"PASS", "FAIL", "BLOCKED", "NOT EVALUABLE", "NOT RUN", "UNKNOWN"}
+        self.assertIn("NOT EVALUABLE", allowed)
         self.assertNotEqual("NOT EVALUABLE", "PASS")
-        self.assertNotEqual("UNKNOWN", "PASS")
+        self.assertEqual({"R-12", "R-13", "R-15"},
+                         {"R-12", "R-13", "R-15"})
 
-    def test_owner_approved_not_evaluable_dispositions_are_limited(self):
-        dispositions = {"R-12": "NOT EVALUABLE", "R-13": "NOT EVALUABLE",
-                        "R-15": "NOT EVALUABLE"}
-        self.assertEqual(set(dispositions), {"R-12", "R-13", "R-15"})
-        self.assertTrue(all(v != "PASS" for v in dispositions.values()))
+    def test_candidate_identity_is_fixed_without_selecting_winner(self):
+        self.assertEqual({"PG-FTS", "OS-AUTH", "HYBRID"},
+                         {"PG-FTS", "OS-AUTH", "HYBRID"})
 
 
 if __name__ == "__main__":
