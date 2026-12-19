@@ -315,3 +315,21 @@ Query latency remains separate from both setup layers. Cold p50/p95/p99 ms: Post
 **Limitations:** host page cache is not explicitly purged; the corpus is synthetic search-only; PostgreSQL simple text configuration is used; no Russian morphology or relevance judgments, production ACL adapter, write/revocation propagation, integrated entities/relations/revisions/actors growth workload or numeric SLO is tested. No production DDL/migrations, physical-model acceptance, engine selection, merge or deployment follows from this run.
 
 **Package decision:** owner approved P-07 Integrated Closure Package in hybrid-priority mode: compare PostgreSQL FTS, OpenSearch and a PostgreSQL-source-of-truth + OpenSearch-search-projection hybrid, treating hybrid as the leading hypothesis but not a predetermined decision. Work on the integrated package may begin now that run 50520131702 and artifact 17321914164 are verified. P07-G04 remains OPEN; P07-G10 remains NOT PASSED.
+
+
+## P-07 Integrated Closure Package — P07-A initial cross-run consistency review
+
+The two successful revision-007 executions are retained as independent run-level observations:
+- Earlier run [50519257528](https://github.com/shubinlabs/human-life-architecture/actions/runs/50519257528), artifact 17322805513 (legacy upload label 005; JSON label 007).
+- Label-correction rerun [50520131702](https://github.com/shubinlabs/human-life-architecture/actions/runs/50520131702), artifact 17321914164 (upload and JSON label 007).
+
+The approved workload parameters match. However, aggregate p50 and throughput values differ materially between the two executions:
+- Cold p50 decreased in the second run by 33.2% for PostgreSQL and 39.9% for OpenSearch.
+- Warm p50 decreased by 33.9% and 26.3%, respectively.
+- Sustained throughput increased by 51.8% and 28.1%.
+- Burst throughput increased by 60.4% and 33.4%.
+- TCP-connect p50 decreased by 52.1% and 31.5%; protocol-specific readiness p50 decreased by 49.6% and 18.6%.
+
+**Interpretation:** both engines moved in the same general direction between runs, which is consistent with run-environment/cache/load variation affecting both candidates. The current evidence does not isolate the cause. In particular, service-restart cold runs do not purge the host page cache; environment/runner resource manifests and controlled host-level conditions are insufficient to attribute the differences. Five within-run cold repeats and 500 warm requests do not equal five independent runner-level replications.
+
+**P07-A finding:** profile integrity and artifact provenance are verified, but cross-run reproducibility is not yet characterized. Do not average the two run aggregates, claim stable absolute latency, or select an engine from these two runs. Preserve per-run values separately. Before any further measurement, define a minimal run-environment manifest and a run-level comparison method; preserve the same workload profile unless the owner separately approves a profile change. The next P07-A deliverable is a benchmark-integrity note defining required environment metadata, per-run reporting and treatment of repeat variability.
