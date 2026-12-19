@@ -303,3 +303,15 @@ No image layers were pulled, no derived image built, no package installed, no co
 The manifest now contains an owner-reviewable proposal (§11): one ephemeral `ubuntu-24.04-arm` runner for the sequential candidate sequence; candidate-local adapter/engine containers; unique private networks and volumes; no public service ports, production endpoints/credentials or general service-container egress during measurement; verified teardown before the next candidate; and capture of actual runner/hardware/runtime/network metadata.
 
 **Disposition:** proposal only; not owner-approved. The runner class, Docker Engine/runtime pin policy, egress boundary, cache protocol, physical resource ceilings and operational limits remain OWNER REQUIRED. The proposal does not authorize image pulls, image builds, provisioning, container creation, candidate loading, engine-backed tests or campaign start.
+
+
+## WS-C owner decision — common ARM64 runtime pins — 2026-12-20
+
+The owner explicitly ratified both exact runtime inputs for **disposable synthetic validation only**:
+
+1. Python base: `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`, platform `linux/arm64/v8`.
+2. Debian PostgreSQL client package: `libpq5=17.12-0+deb13u1`, architecture `arm64`, SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
+
+The exact pins were previously verified by metadata-only workflow evidence; this owner decision supersedes the pending-ratification status. It does not close the Debian snapshot/transitive dependency closure or authorize a derived image build. The derived image digest remains UNKNOWN.
+
+The runner/container/network topology remains a proposal, not approved. Numeric CPU/memory/storage/network/time/spend ceilings remain OWNER REQUIRED. No image layers were pulled, no package installed, no derived image built, no provisioning or engine-backed validation occurred or is authorized. Revision-007 remains FROZEN / UNCHANGED.
