@@ -100,7 +100,7 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 |---|---|---|---|
 | R-01 | P07-A/B/C/D exact source versions and hashes pinned | All four source commits and Git blob IDs recorded in §2 | PASS |
 | R-02 | P07-E v1.0.0 owner approval and one-campaign rule | Explicit owner approval recorded in protocol; no P07-F stage | PASS |
-| R-03 | Exact executable profile approval | P07-E-EP v1.0.0 is prepared and source-pinned; separate explicit approval of this exact profile as the executable profile has not been recorded | PARTIAL |
+| R-03 | Exact executable profile approval | Owner explicitly confirmed: “Подтверждаю” in response to the request to approve the exact P07-E-EP v1.0.0 as the final executable profile. Profile file/blob remain pinned as recorded in §2; approval does not authorize campaign start or any benchmark run | PASS |
 | R-04 | Fixture dimensions and approved scale | Existing approved 100k/1m/250k/100k/10k synthetic baseline recorded | PASS |
 | R-05 | P07-E shared fixture manifest and candidate parity contract | Existing corpus artifacts exist, but no P07-E fixture manifest with policy/principal distributions, query catalogue version, expected-result hashes and three-candidate parity sign-off | PARTIAL |
 | R-06 | Generator revision and seed | Generator source commit and seed 20261219 are pinned for existing synthetic runs; P07-E fixture transformation/load pipeline and per-candidate manifest are not pinned | PARTIAL |
@@ -119,7 +119,7 @@ Legend: **PASS** = the required entry evidence exists; **PARTIAL** = a relevant 
 | R-19 | P07-E disposable harness and known-answer self-test | Existing generator and bounded ACL oracle are not the integrated three-candidate harness; P07-E known-answer suite has not been implemented or validated | OPEN |
 | R-20 | Revision-007 freeze and protected boundaries reconfirmed | Profile explicitly forbids changing revision-007; this manifest preserves no-run/no-production/no-merge boundaries | PASS |
 
-**Readiness result:** 4 PASS, 5 PARTIAL, 11 OPEN. The count is a checklist summary only; it is not a weighted score. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
+**Readiness result:** 5 PASS, 4 PARTIAL, 11 OPEN. R-03 was closed by explicit owner approval of P07-E-EP v1.0.0; all other statuses remain unchanged. The count is a checklist summary only; it is not a weighted score. Execution remains blocked by all PARTIAL/OPEN mandatory entries.
 
 ## 6. Frozen campaign contract
 
