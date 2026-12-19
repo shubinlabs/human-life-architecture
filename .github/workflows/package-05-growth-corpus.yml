@@ -5,6 +5,8 @@ on:
     branches: [stage-03/p07-integrated-closure-2026-12-19-v2]
     paths:
       - 'docs/data-model/p07-workload/p07e_synthetic_validation_profile_v1.py'
+      - 'tests/p07e_readiness/fixtures/query_catalog.json'
+      - 'tests/p07e_readiness/validate_corpus_bindings.py'
       - '.github/workflows/package-05-growth-corpus.yml'
   workflow_dispatch:
 
@@ -22,12 +24,20 @@ jobs:
           python-version: '3.13'
       - name: Generate and validate Synthetic Validation Profile v1.0
         run: python docs/data-model/p07-workload/p07e_synthetic_validation_profile_v1.py --seed 20261219 --output-dir artifacts
-      - name: Upload deterministic corpus and realized-distribution manifest
+      - name: Bind Q01-Q18 to stable IDs in the generated full corpus
+        run: >-
+          python tests/p07e_readiness/validate_corpus_bindings.py
+          --corpus artifacts/hla-growing-public-profile-001.jsonl.gz
+          --manifest artifacts/hla-growing-public-profile-001.manifest.json
+          --query-catalog tests/p07e_readiness/fixtures/query_catalog.json
+          --report artifacts/p07e-q01-q18-corpus-bindings.json
+      - name: Upload deterministic corpus, manifest and Q01-Q18 binding report
         uses: actions/upload-artifact@v4
         with:
           name: hla-p07e-synthetic-validation-profile-v1
           path: |
             artifacts/hla-growing-public-profile-001.jsonl.gz
             artifacts/hla-growing-public-profile-001.manifest.json
+            artifacts/p07e-q01-q18-corpus-bindings.json
           if-no-files-found: error
           retention-days: 14
