@@ -301,3 +301,14 @@ The recovery contract separates authoritative-source durability from derived-ind
 **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE.** This supersedes earlier readiness snapshots in this versioned record. The change is limited to R-14 OPEN → PARTIAL because a concrete candidate-neutral recovery contract now exists. No other readiness status is promoted.
 
 No candidate was provisioned or loaded. No engine-backed run, production backup/restore, broker, index rebuild, production DDL/migration/IAM/RLS, engine selection or campaign start occurred. Revision-007 remains FROZEN / UNCHANGED. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. PR #42 remains unmerged; this work is proposed separately in Draft PR.
+
+## WS-C owner decision — engine-version baseline — 2026-12-20
+
+The owner approved **PostgreSQL 17** and **OpenSearch 2.19.1** as the engine-version baseline for **disposable synthetic validation only**. These values supersede the earlier PROPOSED status in the WS-C manifests, but they are not immutable image pins and do not select a final architecture.
+
+Still OWNER REQUIRED before any provisioning:
+- Exact immutable image references and digests for each engine/container.
+- PostgreSQL extensions and versions; OpenSearch plugins and versions.
+- Runtime, driver and client versions for each candidate.
+
+R-10 remains OPEN because complete candidate image/source/runtime/configuration/topology pins are absent. The approval does not authorize provisioning, candidate loading, engine-backed tests or campaign start. Candidate set PG-FTS / OS-AUTH / HYBRID remains an evaluation set, not an architecture selection. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**; P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
