@@ -203,3 +203,12 @@ The execution mode (sequential isolated runs) and Balanced client-side caps (Pos
 - R-17: OPEN until numeric owner resource/cost ceilings and stop limits are approved and validated.
 - P07-G04 remains OPEN; P07-G10 remains NOT PASSED.
 - P07-E campaign remains NOT STARTED; no candidate has been loaded.
+
+
+## WS-C owner decision — common runner architecture — 2026-12-20
+
+The owner approved `linux/arm64` as the mandatory runner architecture for all three candidate runs: PG-FTS, OS-AUTH and HYBRID. This is a shared architecture constraint for future disposable synthetic validation; it does not select physical runner hardware, node/cluster topology, CPU/RAM/storage/network allocations, region/co-tenancy, or a final candidate architecture.
+
+The approval does not authorize provisioning, candidate loading, engine-backed tests, benchmark execution or campaign start. Immutable platform-specific image manifest digests must still be verified for `linux/arm64`; PostgreSQL extensions, OpenSearch plugins, runtime/driver/client versions, and numerical resource/time/spend ceilings remain OWNER REQUIRED. No other previously unknown parameter is approved by this decision.
+
+Readiness remains R-10 OPEN, R-16 PARTIAL and R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
