@@ -5,6 +5,7 @@ connect to PostgreSQL/OpenSearch, execute load, or prove engine-backed parity.
 """
 import hashlib
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -117,6 +118,23 @@ class P07EReadinessContractTests(unittest.TestCase):
             with self.subTest(case=case["case_id"]):
                 self.assertEqual(case["expected_ids_sha256"], ids_digest)
                 self.assertEqual(case["case_checksum_sha256"], case_digest)
+
+    def test_q01_q18_bind_to_unique_stable_full_corpus_ids(self):
+        logical_to_corpus = {}
+        corpus_to_logical = {}
+        allowed = re.compile(r"^(ent-\\d{6}|rev-\\d{6}|rel-\\d{7}|doc-\\d{6}|actor-\\d{5})$")
+        for case in self.queries["cases"]:
+            logical_ids = case["expected_ids"]
+            corpus_ids = case["expected_corpus_ids"]
+            self.assertEqual(len(logical_ids), len(corpus_ids))
+            self.assertEqual(case["expected_corpus_ids_sha256"], hashlib.sha256(
+                json.dumps(corpus_ids, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            ).hexdigest())
+            for logical_id, corpus_id in zip(logical_ids, corpus_ids):
+                self.assertRegex(corpus_id, allowed)
+                self.assertEqual(logical_to_corpus.setdefault(logical_id, corpus_id), corpus_id)
+                self.assertEqual(corpus_to_logical.setdefault(corpus_id, logical_id), logical_id)
+        self.assertEqual(len(corpus_to_logical), 22)
 
     def test_acl_matrix_has_public_restricted_and_closed_classes(self):
         self.assertEqual({r["visibility"] for r in self.acl["resources"]},
