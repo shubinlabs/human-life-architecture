@@ -162,3 +162,17 @@ Added three versioned artifacts under docs/data-model/p07-workstreams/:
 - Owner decisions still required: exact candidate versions and image digests; extension/plugin/client versions; topology and connection limits; runner comparability; numeric resource/cost ceilings; replay/event/quarantine and backup/restore retention; evidence location, access, retention and export/restore policy.
 - The PostgreSQL 17 and OpenSearch 2.19.1 declarations are proposals only, not pinned execution versions.
 - No candidate provisioning/loading, engine-backed run, production backup/restore, broker, index rebuild, production DDL/migrations/IAM/RLS, engine selection or campaign start occurred. Revision-007 remains frozen. P07-G04 OPEN; P07-G10 NOT PASSED.
+
+## 14. WS-C engine-version baseline — owner decision — 2026-12-20
+
+The owner approved PostgreSQL **17** and OpenSearch **2.19.1** as the baseline versions for disposable synthetic validation only.
+
+The earlier PROPOSED version status is superseded. The approval does not pin immutable images, select a final candidate architecture, or authorize provisioning, candidate loading, engine-backed tests or campaign start.
+
+The following remain OWNER REQUIRED:
+- Exact immutable image references/digests.
+- PostgreSQL extensions and versions.
+- OpenSearch plugins and versions.
+- Runtime, driver and client versions for each candidate.
+
+R-10 remains OPEN pending complete image/source/runtime/configuration/topology pins. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
