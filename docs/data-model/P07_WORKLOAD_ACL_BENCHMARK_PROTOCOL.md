@@ -291,3 +291,27 @@ The legacy `connection_setup_latency` values exactly alias `client_ready_latency
 Query latency remains separate from both setup layers. Cold p50/p95/p99 ms: PostgreSQL 2.813/4.166/4.476; OpenSearch 15.679/63.938/66.606. Warm p50/p95/p99 ms: PostgreSQL 1.533/2.242/2.332; OpenSearch 5.398/9.383/13.178. Sustained 100×10: PostgreSQL 920.72 req/s, p50/p95/p99 46.461/126.810/193.815 ms; OpenSearch 695.50 req/s, 114.537/175.662/209.700 ms. Burst 500×1: PostgreSQL 177.56 req/s, 501.996/869.975/910.873 ms; OpenSearch 369.18 req/s, 369.775/524.530/569.540 ms.
 
 **Interpretation and boundary:** the standalone TCP probe is the comparable transport baseline. Client readiness remains protocol-specific (PostgreSQL session startup/authentication vs OpenSearch HTTP readiness) and is directional, not a like-for-like application operation. Results are environment-specific and do not select an engine. Host page cache was not explicitly purged; corpus remains synthetic search-only; Russian morphology/relevance, production ACL adapter, write/revocation propagation, integrated entity/relation/revision/actor growth corpus and numeric SLO are not tested. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. No production DDL/migrations, physical-model acceptance, engine selection, merge or deployment.
+
+
+## P-07 revision 007 — artifact label correction verified and repeat execution (2026-12-19)
+
+**Execution:** [GitHub Actions run 50520131702](https://github.com/shubinlabs/human-life-architecture/actions/runs/50520131702) completed SUCCESS on workflow-only commit `860be755d8d4b588a2cd9e79c08e4d8f7de933d7`. Job `disposable-search-benchmark`, benchmark step, artifact upload and container shutdown all succeeded. Workflow artifact is now correctly named `p07-search-engine-benchmark-007`, ID `17321914164`, 3,342 bytes, ZIP SHA-256 `7a9c84bfa1780931722369166cd1f03d179474214c5d29671fa4bfb87d4a3739`. Artifact was downloaded and inspected. It contains `p07-search-benchmark-result.json` (13,159 bytes), JSON SHA-256 `148b7d0225b1ea2b09334a592ab78c1bdde7ee429fa7d57d9e321566af949c56`; payload run label `P07-SEARCH-ENGINE-BENCHMARK-007`, status `PASS`.
+
+**Profile verification:** unchanged: 100,000 synthetic search documents per engine; five service-restart cold repeats; five warm repeats / 500 requests per engine; sustained 100 workers × 10 requests; burst 500 workers × 1 request; six en/ru/de query cases. Both engines indexed 100,000 documents; each of the six query cases returned 20 hits per engine; 0 observed returned-result ACL leakage; stable document counts; result-set parity not asserted. Concurrency: 3,000/3,000 successful requests across sustained and burst phases; zero errors. The workflow edit changed only the artifact upload name; benchmark script and approved workload parameters were not changed.
+
+**Repeat-run measurements (ms unless noted):**
+- Cold service-restart first query, 30 samples/engine — PostgreSQL p50/p95/p99 1.880/2.803/2.934; OpenSearch 9.417/35.394/38.200.
+- Warm, 500 requests/engine — PostgreSQL 1.013/1.549/1.632; OpenSearch 3.981/6.696/9.084.
+- Sustained 100×10 — PostgreSQL 1,397.47 req/s, p50/p95/p99 29.000/96.153/120.718; OpenSearch 890.98 req/s, 80.561/165.410/217.167.
+- Burst 500×1 — PostgreSQL 284.82 req/s, 319.668/498.092/517.765; OpenSearch 492.50 req/s, 290.016/390.690/414.100.
+
+**Connection evidence:**
+- Comparable standalone TCP connect probe — PostgreSQL 607 samples, p50/p95/p99 0.631/9.064/13.621; OpenSearch 606 samples, 0.589/2.788/4.494. All probes succeeded; zero probe timeouts/errors.
+- Protocol-specific readiness (not equivalent operations) — PostgreSQL psycopg startup/authentication, 607 samples, p50/p95/p99 38.237/65.417/73.013; OpenSearch persistent HTTP connection + successful GET /, 606 samples, 4.261/13.777/17.036.
+- Counters — PostgreSQL 607 attempts / 607 successful / 6 reconnects / 0 retries / 0 timeouts / 0 connection errors; OpenSearch 606 / 606 / 5 / 0 / 0 / 0.
+
+**Interpretation:** this is a second successful execution of the same approved profile, not a change to the profile. Its latency and throughput values differ from the prior successful run, as expected for separate environment-specific executions; retain both runs as independent evidence rather than averaging them or silently replacing the prior result. The artifact label mismatch is resolved. The standalone TCP probe remains the comparable transport baseline; protocol-specific readiness remains directional only. No engine is selected.
+
+**Limitations:** host page cache is not explicitly purged; the corpus is synthetic search-only; PostgreSQL simple text configuration is used; no Russian morphology or relevance judgments, production ACL adapter, write/revocation propagation, integrated entities/relations/revisions/actors growth workload or numeric SLO is tested. No production DDL/migrations, physical-model acceptance, engine selection, merge or deployment follows from this run.
+
+**Package decision:** owner approved P-07 Integrated Closure Package in hybrid-priority mode: compare PostgreSQL FTS, OpenSearch and a PostgreSQL-source-of-truth + OpenSearch-search-projection hybrid, treating hybrid as the leading hypothesis but not a predetermined decision. Work on the integrated package may begin now that run 50520131702 and artifact 17321914164 are verified. P07-G04 remains OPEN; P07-G10 remains NOT PASSED.
