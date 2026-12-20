@@ -389,3 +389,10 @@ The actual incremental package delta against the Python base image remains UNKNO
 **Owner-approved:** Variant B, include Debian `ca-certificates=20250419+deb13u1` from the fixed Debian snapshot `20261219T084158Z`. The metadata-verified empty-status reference closure with the CA package is 21 packages / 9,511,444 bytes. The three-package delta over the no-CA reference is 1,770,644 bytes; exact versions, sizes and hashes are recorded in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
 
 The actual incremental delta relative to the pinned Python base remains UNKNOWN until base package inventory is available. This owner decision does not authorize image pull/build, package download/install, provisioning or container/engine execution.
+
+
+## Common ARM64 Python runtime — owner-approved UID/GID (2026-12-20)
+
+**Owner-approved:** UID/GID `10001:10001` for the shared Python runtime used by PG-FTS, OS-AUTH and HYBRID. This is the approved non-root runtime identity; it does not imply approval of other proposed container-hardening settings.
+
+No image pull/build, package download/install, provisioning, container/engine startup, candidate load, endpoint test or benchmark is authorized. Image build/install is explicitly NOT AUTHORIZED. Revision-007 remains FROZEN / UNCHANGED.
