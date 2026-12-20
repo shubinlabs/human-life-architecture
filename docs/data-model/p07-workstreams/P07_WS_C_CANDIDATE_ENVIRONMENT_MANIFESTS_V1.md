@@ -396,3 +396,10 @@ The actual incremental delta relative to the pinned Python base remains UNKNOWN 
 **Owner-approved:** UID/GID `10001:10001` for the shared Python runtime used by PG-FTS, OS-AUTH and HYBRID. This is the approved non-root runtime identity; it does not imply approval of other proposed container-hardening settings.
 
 No image pull/build, package download/install, provisioning, container/engine startup, candidate load, endpoint test or benchmark is authorized. Image build/install is explicitly NOT AUTHORIZED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## Common ARM64 runtime — owner-approved container hardening baseline (2026-12-20)
+
+**Owner-approved baseline for PG-FTS, OS-AUTH and HYBRID disposable synthetic-validation candidates:** read-only root filesystem; all Linux capabilities dropped; `no-new-privileges` enabled; secrets mounted read-only; private candidate network with no public DB/search ports; and no general internet egress during measurement windows.
+
+This is approval of the stated configuration baseline only. It does not authorize provisioning, image pull/build, package download/install, container creation or startup, engine startup, candidate loading, endpoint tests or benchmarks. Image build/install remains explicitly NOT AUTHORIZED. No provisioning or container launch is authorized. Revision-007 remains FROZEN / UNCHANGED.
