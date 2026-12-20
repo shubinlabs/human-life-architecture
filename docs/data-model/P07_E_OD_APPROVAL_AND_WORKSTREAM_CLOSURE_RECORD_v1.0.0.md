@@ -312,6 +312,20 @@ The owner explicitly ratified both exact runtime inputs for **disposable synthet
 1. Python base: `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`, platform `linux/arm64/v8`.
 2. Debian PostgreSQL client package: `libpq5=17.12-0+deb13u1`, architecture `arm64`, SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
 
-The exact pins were previously verified by metadata-only workflow evidence; this owner decision supersedes the pending-ratification status. It does not close the Debian snapshot/transitive dependency closure or authorize a derived image build. The derived image digest remains UNKNOWN.
+The exact pins were previously verified by metadata-only workflow evidence and explicitly ratified by the owner. The mandatory ARM64 binary dependency closure is now metadata-verified from Debian snapshot `20261219T084158Z`; the derived image digest remains UNKNOWN.
 
 The runner/container/network topology remains a proposal, not approved. Numeric CPU/memory/storage/network/time/spend ceilings remain OWNER REQUIRED. No image layers were pulled, no package installed, no derived image built, no provisioning or engine-backed validation occurred or is authorized. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C Debian ARM64 system dependency closure — closure record — 2026-12-20
+
+**Disposition:** the fixed Debian snapshot and mandatory `libpq5` binary dependency closure are METADATA VERIFIED.
+
+- Snapshot: `20261219T084158Z`; Debian `trixie` and `trixie-security`, component `main`.
+- Target: owner-ratified `libpq5=17.12-0+deb13u1`, ARM64, SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
+- APT empty-status simulation resolved 18 mandatory ARM64 packages, total archive size 7,740,800 bytes; exact metadata is recorded in `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`.
+- Debian archive and security key files were SHA-256 and fingerprint checked; APT signed-index refresh and dependency simulation succeeded.
+- `Recommends` were excluded; optional `ca-certificates` and other recommendations are recorded separately.
+- Workflow [50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857), source `5963846a94c2582c0d029123b5b4863cf60d3989`, job `156054968531`, SUCCESS.
+
+This is metadata/documentary verification only. No `.deb` payload downloaded or installed; no OCI image pulled or built; no container, engine, candidate data or benchmark. The actual incremental package delta against the Python base image, final runtime recipe/hardening and derived image digest remain open. Separate explicit authorization is still required for any image pull/build, installation or provisioning.
