@@ -189,3 +189,10 @@ This task performs documentation and review of already available metadata only. 
 This approval selects the system trust-store design only. It does not claim the three packages are all incremental to the pinned Python base; base-aware package delta remains UNKNOWN. Private/internal CA roots must still be supplied separately where needed, mounted read-only, and must not be replaced by disabling TLS verification.
 
 **Authorization boundary:** this decision does NOT authorize image pull, image build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Those actions require separate explicit authorization. The Dockerfile remains a non-executable skeleton until the base-aware APT plan and hash-verified Python installer/export are resolved.
+
+
+## 16. Owner decision — runtime UID/GID — 2026-12-20
+
+**APPROVED BY OWNER: UID/GID `10001:10001`.** The common ARM64 Python runtime shall use UID `10001` and GID `10001` for its non-root runtime identity across PG-FTS, OS-AUTH and HYBRID disposable synthetic-validation candidates.
+
+This approval fixes the runtime identity only. It does not approve the remaining hardening proposals (read-only root filesystem, dropping all Linux capabilities, `no-new-privileges`, secret-mount policy, network/egress restrictions), nor does it authorize image pull/build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Image build/install is explicitly NOT AUTHORIZED. Revision-007 remains FROZEN / UNCHANGED.
