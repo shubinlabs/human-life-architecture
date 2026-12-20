@@ -2,7 +2,7 @@
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-PARITY  
 **Version:** 1.0.0  
-**Status:** BASE IMAGE AND SYSTEM PACKAGE TECHNICALLY VERIFIED — OWNER RATIFICATION REQUIRED — DERIVED IMAGE NOT BUILT  
+**Status:** BASE IMAGE AND LIBPQ PINS OWNER-RATIFIED — DEBIAN ARM64 DEPENDENCY CLOSURE METADATA VERIFIED — DERIVED IMAGE NOT BUILT  
 **Date:** 2026-12-20  
 **Scope:** Disposable synthetic validation only; common adapter runtime for PG-FTS, OS-AUTH and HYBRID.
 
@@ -37,7 +37,7 @@ The selected base profile is:
 
 This selects the PostgreSQL 17 client-library major line for the owner-approved PostgreSQL 17 disposable baseline. It replaces the earlier incidental runner observation of libpq 19.0; that runner value is not carried into the candidate runtime.
 
-The package's transitive OS dependencies must be resolved from a fixed Debian snapshot and captured as a package closure before producing the derived runtime image. The package pin and checksum alone do not pin that dependency closure.
+The complete mandatory ARM64 binary dependency closure is recorded in `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`, resolved from the signed Debian snapshot `20261219T084158Z`. The package pin, exact dependency versions, package sizes and SHA-256 values are now pinned together as metadata; no package archive was downloaded.
 
 ## 3. Shared Python dependency profile
 
@@ -100,3 +100,19 @@ The owner ratification supersedes the earlier “owner ratification required” 
 The metadata-only audit remains the evidence for the exact pins. No image layers were pulled, no package installed, no derived image built, no containers or engines started, and no candidate data or benchmark run. Any image pull/build, package installation, provisioning or engine-backed validation requires separate explicit authorization.
 
 Next: pin the Debian snapshot and capture the complete transitive OS package closure; then submit topology and resource/operational limits for owner decisions. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 7. Debian ARM64 dependency closure — verified — 2026-12-20
+
+The owner-ratified `libpq5=17.12-0+deb13u1` package now has a complete mandatory binary dependency closure resolved from Debian snapshot `20261219T084158Z` across `trixie` and `trixie-security`, component `main`.
+
+- 18 ARM64 packages including `libpq5`.
+- Aggregate package archive size from signed index metadata: 7,740,800 bytes.
+- Each package's exact version, architecture, filename, size and SHA-256 is recorded in `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`.
+- APT used an empty installed-package status and `--no-install-recommends`; this is a conservative closure, not a claim that all 18 packages must be newly added to the Python base.
+- Debian archive and security signing keys were verified by pinned SHA-256 and primary fingerprint. APT signature verification succeeded.
+- Recommendations such as `ca-certificates` are explicitly excluded and listed separately.
+
+Evidence workflow run [50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857), source commit `5963846a94c2582c0d029123b5b4863cf60d3989`, job `156054968531`. Machine-readable artifact [17345306228](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857/artifacts/17345306228), SHA-256 `a3ce06514483b6269ff0bbc7d5d2220a7753ee86c02c36d50302dcca89e5ac67`.
+
+The metadata audit downloaded repository indexes and signing-key metadata only. No `.deb` payload was downloaded or installed. No image was pulled or built, no container or engine was started, and no candidate data or benchmark was run. The derived image recipe and final digest remain open; a build still requires separate authorization.
