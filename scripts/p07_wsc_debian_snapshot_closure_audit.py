@@ -114,6 +114,17 @@ def main() -> None:
                 raise RuntimeError(f"Debian signing-key SHA256 mismatch for {filename}: {actual_sha}")
             asc = root / filename
             asc.write_bytes(raw)
+            key_listing = run(["gpg", "--show-keys", "--with-colons", str(asc)])
+            fingerprints = [
+                line.split(":")[9]
+                for line in key_listing.splitlines()
+                if line.startswith("fpr:")
+            ]
+            if not fingerprints or fingerprints[0] != expected_fingerprint:
+                raise RuntimeError(
+                    f"Debian signing-key fingerprint mismatch for {filename}: "
+                    f"{fingerprints[0] if fingerprints else 'no fingerprint'}"
+                )
             dearmored = root / (filename + ".gpg")
             run(["gpg", "--batch", "--yes", "--dearmor", "--output", str(dearmored), str(asc)])
             keyring_parts.append(dearmored)
