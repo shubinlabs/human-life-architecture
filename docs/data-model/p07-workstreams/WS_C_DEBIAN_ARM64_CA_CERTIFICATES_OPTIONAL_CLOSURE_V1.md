@@ -65,9 +65,16 @@ The workflow fetched signed repository indexes and pinned public-key metadata on
 ## 5. Decision status
 
 **Metadata comparison: PASS.**  
-**Owner selection of CA variant: OPEN.**  
+**Owner selection of CA variant: APPROVED — Variant B.**  
 **Base-aware incremental package delta: UNKNOWN.**
 
 Variant B (include the system CA bundle) adds three packages / 1,770,644 bytes in the conservative empty-status metadata closure and is the more operationally forgiving default. Variant A (omit system CA certificates) remains viable only with explicit CA-file configuration for libpq and an audited trust bundle for each TLS client.
 
-No CA variant is owner-approved by this document. Any image pull/build, package installation, provisioning or engine-backed validation requires separate explicit authorization. Revision-007 remains FROZEN / UNCHANGED.
+Owner approved Variant B on 2026-12-20: include Debian `ca-certificates=20250419+deb13u1` in the common ARM64 runtime. This approval is limited to the design and metadata pin. Any image pull/build, package installation, provisioning or engine-backed validation requires separate explicit authorization. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 6. Owner approval and authorization boundary
+
+On 2026-12-20 the owner explicitly selected Variant B. The system CA bundle is approved for inclusion in the common ARM64 runtime. The 21-package / 9,511,444-byte figure remains an empty-status reference closure, not the base-aware incremental package delta.
+
+This approval does NOT authorize image pull/build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Those require separate explicit authorization. Revision-007 remains FROZEN / UNCHANGED.
