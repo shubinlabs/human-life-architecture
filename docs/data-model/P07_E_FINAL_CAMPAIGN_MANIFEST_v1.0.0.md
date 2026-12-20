@@ -459,6 +459,13 @@ The owner explicitly ratified the exact Python base child-manifest digest and De
 - `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` (`linux/arm64/v8`).
 - `libpq5=17.12-0+deb13u1`, ARM64; SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
 
-This supersedes the pending-ratification wording in the preceding technical audit. The Debian snapshot/dependency closure, derived runtime recipe and digest, runner/container/network topology and numeric resource/operational ceilings remain open owner decisions.
+This supersedes the pending-ratification wording in the preceding technical audit. The Debian snapshot and mandatory ARM64 `libpq5` dependency closure are now metadata-verified at snapshot `20261219T084158Z`; the derived runtime recipe/digest, runner/container/network topology and numeric resource/operational ceilings remain open owner decisions.
 
 This decision does not authorize image pulls/builds, package installation, provisioning, container or engine startup, candidate loading, benchmark execution or campaign start. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C Debian ARM64 system dependency closure — verification evidence — 2026-12-20
+
+The owner-ratified `libpq5=17.12-0+deb13u1` ARM64 package has a complete mandatory dependency closure resolved from signed Debian snapshot `20261219T084158Z` (Trixie and Trixie Security, main). APT resolved 18 packages including the target, with aggregate .deb size 7,740,800 bytes from metadata. Exact versions, filenames, sizes, dependencies and SHA-256 values are recorded in `docs/data-model/p07-workstreams/WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`.
+
+Verification: workflow run [50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857), source commit `5963846a94c2582c0d029123b5b4863cf60d3989`, job `156054968531`. The resolver used an empty installed-package status and `--no-install-recommends`; signed repository metadata was verified. No package payload was downloaded or installed. The derived runtime image remains unbuilt and its digest UNKNOWN; no build or provisioning is authorized.
