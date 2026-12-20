@@ -180,3 +180,12 @@ No health check, import test, TLS test, image inspection or container execution 
 - Existing Python dependency lock/import evidence is recorded in `WS_C_ARM64_DEPENDENCY_AUDIT.md` and `WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
 
 This task performs documentation and review of already available metadata only. No image pull, build, package archive download, package installation, provisioning, container/engine start, candidate load, TLS endpoint test or benchmark is authorized or performed. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 15. Owner decision — system CA trust store — 2026-12-20
+
+**APPROVED BY OWNER: Variant B.** The common ARM64 Python runtime shall include Debian `ca-certificates`, using the metadata-verified package version `20250419+deb13u1` from snapshot `20261219T084158Z`. The corresponding empty-status reference closure is 21 packages / 9,511,444 bytes, with a three-package delta (`ca-certificates`, `debconf`, `openssl`) of 1,770,644 bytes over the no-CA profile. Exact hashes and sizes remain in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
+
+This approval selects the system trust-store design only. It does not claim the three packages are all incremental to the pinned Python base; base-aware package delta remains UNKNOWN. Private/internal CA roots must still be supplied separately where needed, mounted read-only, and must not be replaced by disabling TLS verification.
+
+**Authorization boundary:** this decision does NOT authorize image pull, image build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Those actions require separate explicit authorization. The Dockerfile remains a non-executable skeleton until the base-aware APT plan and hash-verified Python installer/export are resolved.
