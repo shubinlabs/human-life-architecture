@@ -95,7 +95,7 @@ The owner explicitly ratified both exact technical pins below for **disposable s
 - Python base: `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`, platform `linux/arm64/v8`.
 - PostgreSQL client library: Debian `libpq5=17.12-0+deb13u1`, architecture `arm64`, SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
 
-The owner ratification supersedes the earlier “owner ratification required” status for these two inputs. It does not approve the Debian snapshot or transitive package closure, derived runtime recipe/digest, runner/container/network topology, or numeric resource/operational limits.
+The owner ratification supersedes the earlier “owner ratification required” status for these two inputs. The Debian snapshot and mandatory transitive ARM64 package closure are separately metadata-verified in §7 and the closure record. This ratification does not approve the derived runtime recipe/digest, runner/container/network topology, or numeric resource/operational limits.
 
 The metadata-only audit remains the evidence for the exact pins. No image layers were pulled, no package installed, no derived image built, no containers or engines started, and no candidate data or benchmark run. Any image pull/build, package installation, provisioning or engine-backed validation requires separate explicit authorization.
 
