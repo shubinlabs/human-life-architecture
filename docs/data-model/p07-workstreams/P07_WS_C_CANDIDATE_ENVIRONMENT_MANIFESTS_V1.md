@@ -382,3 +382,10 @@ The common ARM64 runtime base and exact `libpq5` pin are owner-ratified for disp
 - Audit run [50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857) SUCCESS; source commit `5963846a94c2582c0d029123b5b4863cf60d3989`.
 
 The actual incremental package delta against the Python base image remains UNKNOWN until the base image package inventory is inspected in a separately authorized build/inspection. No package payloads were downloaded or installed, no image pulled/built, and no provisioning or engine-backed validation occurred or is authorized.
+
+
+## Common ARM64 Python runtime — system CA trust store decision (2026-12-20)
+
+**Owner-approved:** Variant B, include Debian `ca-certificates=20250419+deb13u1` from the fixed Debian snapshot `20261219T084158Z`. The metadata-verified empty-status reference closure with the CA package is 21 packages / 9,511,444 bytes. The three-package delta over the no-CA reference is 1,770,644 bytes; exact versions, sizes and hashes are recorded in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
+
+The actual incremental delta relative to the pinned Python base remains UNKNOWN until base package inventory is available. This owner decision does not authorize image pull/build, package download/install, provisioning or container/engine execution.
