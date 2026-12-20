@@ -41,7 +41,7 @@ The signed Debian snapshot audit resolved the mandatory `Depends` / `Pre-Depends
 
 The 18 packages are a **conservative empty-status closure**, not an instruction to reinstall or downgrade all 18 packages into the Python base. The Python base's installed package inventory is unknown because image layers were not pulled. Consequently, the exact incremental package delta and compatibility of snapshot versions with the base image remain unverified. Do not run an unconditional bulk install of all 18 pins until a separately authorized inspection establishes the base inventory and an APT simulation against that inventory shows no unintended removals/downgrades.
 
-The previous audit excluded `Recommends`, including `ca-certificates`. The two trust-store variants are compared in §4. The exact `ca-certificates` package closure at this snapshot has **not** yet been resolved by the existing 18-package audit; no package version, hash, size or incremental package count is asserted here.
+The previous mandatory audit excluded `Recommends`, including `ca-certificates`. A separate signed-snapshot metadata audit has now resolved the optional CA profile from the same timestamp: 21 packages / 9,511,444 bytes from empty status, versus 18 / 7,740,800 bytes without the CA package. The three-package delta is 1,770,644 bytes: `ca-certificates=20250419+deb13u1` (all, 160,720 bytes), `debconf=1.5.91` (all, 121,088 bytes), and `openssl=3.5.10-1~deb13u1` (arm64, 1,488,836 bytes). Exact SHA-256 values and workflow evidence are recorded in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`. This remains an empty-status closure, not the incremental delta against the Python base.
 
 ## 3. Minimal runtime recipe — reproducibility contract
 
@@ -116,8 +116,8 @@ There are two distinct trust mechanisms and they must not be conflated:
 ### Variant B — system CA package
 
 - Add `ca-certificates` as an explicit package, not by silently changing the meaning of `--no-install-recommends`.
-- Resolve its exact version, architecture (Debian package may be `all`), filename, size, SHA-256, signed-snapshot origin and full incremental `Depends` closure against the same fixed snapshot.
-- Resolve against the actual Python base package inventory when that inventory becomes available; do not add the empty-status closure on top of the existing 18-package list by assumption.
+- Use the metadata-verified pins and hashes in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md` for the empty-status reference closure.
+- Resolve against the actual Python base package inventory when that inventory becomes available; do not assume all three packages are incremental additions or add the empty-status closure on top of the existing 18-package list.
 - Use the system bundle for libpq only when configured for `sslrootcert=system`; continue to verify server identity with `sslmode=verify-full`.
 - Keep private/internal CA roots separately versioned and mounted read-only; do not bake private trust roots or credentials into the image.
 
@@ -165,7 +165,7 @@ No health check, import test, TLS test, image inspection or container execution 
 |---|---|---|
 | RT-01 | Actual package inventory of the pinned Python base | UNKNOWN; cannot inspect without image-layer access |
 | RT-02 | Base-aware exact incremental APT plan for libpq | OPEN; requires package inventory and simulation |
-| RT-03 | `ca-certificates` exact version/hash/size and full snapshot dependency delta | OPEN; existing audit explicitly excluded Recommends |
+| RT-03 | `ca-certificates` exact version/hash/size and empty-status snapshot dependency delta | METADATA VERIFIED; base-aware incremental delta remains UNKNOWN |
 | RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | OPEN |
 | RT-05 | Final runtime UID/GID and filesystem/security policy ratification | OWNER DECISION REQUIRED |
 | RT-06 | CA variant selection | OWNER DECISION REQUIRED |
@@ -175,6 +175,8 @@ No health check, import test, TLS test, image inspection or container execution 
 
 - Debian closure audit: [workflow run 50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857), source commit `5963846a94c2582c0d029123b5b4863cf60d3989`.
 - Machine-readable closure artifact: [17345306228](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857/artifacts/17345306228), SHA-256 `a3ce06514483b6269ff0bbc7d5d2220a7753ee86c02c36d50302dcca89e5ac67`.
+- Optional CA closure comparison: [workflow run 50654670739](https://github.com/shubinlabs/human-life-architecture/actions/runs/50654670739), SUCCESS; artifact [17377835831](https://github.com/shubinlabs/human-life-architecture/actions/runs/50654670739/artifacts/17377835831), SHA-256 `90d7e51b7d22bc36148c197e8dc3f115c733e66c000dc56e61c1e6ac03517182`.
+- Exact CA package metadata: `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
 - Existing Python dependency lock/import evidence is recorded in `WS_C_ARM64_DEPENDENCY_AUDIT.md` and `WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
 
 This task performs documentation and review of already available metadata only. No image pull, build, package archive download, package installation, provisioning, container/engine start, candidate load, TLS endpoint test or benchmark is authorized or performed. Revision-007 remains FROZEN / UNCHANGED.
