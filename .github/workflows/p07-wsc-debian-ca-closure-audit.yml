@@ -1,0 +1,38 @@
+name: P-07 WS-C Debian ARM64 CA certificate metadata closure audit
+
+on:
+  push:
+    branches:
+      - "stage-03/p07-wsc-wse-contracts-v1"
+    paths:
+      - ".github/workflows/p07-wsc-debian-ca-closure-audit.yml"
+      - "scripts/p07_wsc_debian_ca_certificates_closure_audit.py"
+  pull_request:
+    paths:
+      - ".github/workflows/p07-wsc-debian-ca-closure-audit.yml"
+      - "scripts/p07_wsc_debian_ca_certificates_closure_audit.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Compare signed Debian ARM64 closures with and without ca-certificates
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Resolve metadata-only closure comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo /usr/bin/python3 scripts/p07_wsc_debian_ca_certificates_closure_audit.py
+      - name: Upload machine-readable comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: p07-wsc-debian-arm64-ca-certificates-comparison
+          path: p07-wsc-debian-arm64-ca-certificates-comparison.json
+          if-no-files-found: error
+          retention-days: 90
