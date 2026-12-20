@@ -134,3 +134,8 @@ The document deliberately marks the Dockerfile as a non-executable skeleton: exa
 ## 15. Owner decision — CA variant — 2026-12-20
 
 Owner explicitly approved Variant B: include Debian `ca-certificates` in the common ARM64 Python runtime. This is a design/package-pin decision only; it does not authorize image pull/build, package download/install, provisioning, container/engine startup, candidate loading, endpoint tests or benchmarks. The base-aware incremental package delta remains UNKNOWN.
+
+
+## Owner decision — common ARM64 runtime UID/GID — 2026-12-20
+
+**APPROVED:** UID `10001`, GID `10001` (`10001:10001`) for the common ARM64 Python runtime shared by PG-FTS, OS-AUTH and HYBRID. This is a runtime identity decision only; it does not approve other proposed hardening settings or authorize image pull/build, package download/install, provisioning, container/engine startup, candidate loading, endpoint tests or benchmarks. Image build/install is explicitly NOT AUTHORIZED. Revision-007 remains FROZEN / UNCHANGED.
