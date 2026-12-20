@@ -116,3 +116,16 @@ The owner-ratified `libpq5=17.12-0+deb13u1` package now has a complete mandatory
 Evidence workflow run [50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857), source commit `5963846a94c2582c0d029123b5b4863cf60d3989`, job `156054968531`. Machine-readable artifact [17345306228](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857/artifacts/17345306228), SHA-256 `a3ce06514483b6269ff0bbc7d5d2220a7753ee86c02c36d50302dcca89e5ac67`.
 
 The metadata audit downloaded repository indexes and signing-key metadata only. No `.deb` payload was downloaded or installed. No image was pulled or built, no container or engine was started, and no candidate data or benchmark was run. The derived image recipe and final digest remain open; a build still requires separate authorization.
+
+
+## 14. Common runtime recipe and hardening — documented design — 2026-12-20
+
+The minimal runtime recipe, non-root/read-only hardening profile, smoke-check contract and CA trust-store comparison are documented in `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md`.
+
+The existing 18-package `libpq5` closure remains unchanged and metadata-verified against snapshot `20261219T084158Z`. It was resolved with an empty installed-package status and `--no-install-recommends`; it must not be treated as an exact incremental install list for the pinned Python base. The base image's installed package inventory remains unknown because no image layers were pulled.
+
+The Python lock already includes `certifi` transitively through the approved `opensearch-py==3.2.0` dependency graph. This is separate from Debian's system CA store. The existing Debian audit excluded `ca-certificates` as a recommendation; its exact package version/hash/size and snapshot dependency delta have not yet been resolved. Therefore the with-CA variant is compared conceptually but is not yet a metadata-pinned install profile.
+
+**Owner decision required:** select Variant A (no OS CA bundle; explicit mounted CA files for libpq and certifi/explicit CA for OpenSearch) or Variant B (add a separately pinned Debian system CA bundle). Variant B is the recommended operational default, not an approved selection. The runtime hardening values in the recipe document are proposals and do not amend the approved client pool caps or resource ceilings.
+
+The document deliberately marks the Dockerfile as a non-executable skeleton: exact base-aware APT delta and hash-verified Python installer/export remain unresolved. No image pull/build, package download/install, provisioning, container or engine startup, candidate load, TLS endpoint test or benchmark was performed or authorized. The derived image digest remains UNKNOWN. Revision-007 remains FROZEN / UNCHANGED.
