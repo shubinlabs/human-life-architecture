@@ -94,7 +94,7 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Execution boundary | Disposable CI/test only | PINNED by OD-07/OD-08 |
 | CI runner family | GitHub-hosted Ubuntu runner | Earlier workflow declaration; exact image revision UNKNOWN |
 | Runner OS image/architecture | Future candidate runner image: OWNER REQUIRED; architecture `linux/arm64` approved | Capture exact runner image revision and hardware metadata per run; do not infer from the dependency/audit runner |
-| Shared runtime base image | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` (`linux/arm64/v8`) | Technically verified; owner ratification required; no image layers pulled |
+| Shared runtime base image | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` (`linux/arm64/v8`) | Owner-ratified for disposable synthetic validation; metadata verified; no image layers pulled |
 | Runtime OS / Python | Debian 13 Trixie / Python 3.13.18 | Exact official ARM64 base manifest verified; shared across PG-FTS, OS-AUTH and HYBRID |
 | PostgreSQL client system library | `libpq5=17.12-0+deb13u1` (`arm64`); package SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` | Package metadata and SHA-256 verified; complete mandatory dependency closure pinned to Debian snapshot `20261219T084158Z` in `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md` |
 | Derived runtime image digest | UNKNOWN | Not built; build requires separate authorization |
