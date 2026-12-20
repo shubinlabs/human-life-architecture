@@ -41,7 +41,7 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Engine family/version | PostgreSQL 17 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); immutable image digest still OWNER REQUIRED |
 | Image reference/digest | UNKNOWN — exact immutable image digest required |
 | Extensions and versions | No additional PostgreSQL extensions — OWNER-APPROVED; PostgreSQL 17 built-in capabilities only |
-| Runtime/driver/client versions | Shared Python 3.13.18 runtime; `psycopg==3.3.10`; `psycopg_pool==3.3.4`; common ARM64 base image and `libpq5` pins in §10 — technically verified; owner ratification required |
+| Runtime/driver/client versions | Shared Python 3.13.18 runtime; `psycopg==3.3.10`; `psycopg_pool==3.3.4`; common ARM64 base image and `libpq5` pins in §10 — owner-ratified; mandatory Debian dependency closure metadata verified |
 | Schema/index/config revision | UNKNOWN — candidate-specific configuration hash required |
 | Topology, replicas, failover | Candidate logical topology recorded in §7.1; physical node/cluster/replica/failover topology remains UNKNOWN / NOT APPROVED |
 | Connection/pool limits | Balanced client-side caps recorded in §7.1; actual engine/server limits and observed connections remain UNKNOWN |
@@ -58,7 +58,7 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Engine family/version | OpenSearch 2.19.1 — OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); immutable image digest still OWNER REQUIRED |
 | Image reference/digest | UNKNOWN — exact immutable image digest required |
 | Plugins and versions | No separately installed OpenSearch plugins — OWNER-APPROVED; standard OpenSearch 2.19.1 distribution only |
-| Runtime/client versions | Shared Python 3.13.18 runtime; `opensearch-py==3.2.0`; `psycopg==3.3.10`; `psycopg_pool==3.3.4`; common ARM64 base image and `libpq5` pins in §10 — technically verified; owner ratification required |
+| Runtime/client versions | Shared Python 3.13.18 runtime; `opensearch-py==3.2.0`; `psycopg==3.3.10`; `psycopg_pool==3.3.4`; common ARM64 base image and `libpq5` pins in §10 — owner-ratified; mandatory Debian dependency closure metadata verified |
 | Index mappings/analyzers/settings hash | UNKNOWN |
 | Nodes, shards, replicas and topology | Sequential isolated candidate runs approved; physical node/cluster/shard/replica topology remains UNKNOWN / NOT APPROVED |
 | Refresh/replication/consistency settings | UNKNOWN |
@@ -96,7 +96,7 @@ A candidate-specific serialization hash is not interchangeable with the common l
 | Runner OS image/architecture | Future candidate runner image: OWNER REQUIRED; architecture `linux/arm64` approved | Capture exact runner image revision and hardware metadata per run; do not infer from the dependency/audit runner |
 | Shared runtime base image | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` (`linux/arm64/v8`) | Technically verified; owner ratification required; no image layers pulled |
 | Runtime OS / Python | Debian 13 Trixie / Python 3.13.18 | Exact official ARM64 base manifest verified; shared across PG-FTS, OS-AUTH and HYBRID |
-| PostgreSQL client system library | `libpq5=17.12-0+deb13u1` (`arm64`); package SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` | Package bytes and metadata verified; dependency closure still requires a fixed Debian snapshot |
+| PostgreSQL client system library | `libpq5=17.12-0+deb13u1` (`arm64`); package SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` | Package metadata and SHA-256 verified; complete mandatory dependency closure pinned to Debian snapshot `20261219T084158Z` in `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md` |
 | Derived runtime image digest | UNKNOWN | Not built; build requires separate authorization |
 | PostgreSQL | 17 | OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); not immutable image pin |
 | OpenSearch | 2.19.1 | OWNER-APPROVED DISPOSABLE SYNTHETIC-VALIDATION BASELINE (2026-12-20); not immutable image pin |
@@ -370,3 +370,15 @@ This ratification supersedes the earlier pending-owner-ratification status for t
 Still unresolved: Debian snapshot timestamp and complete transitive OS package closure; derived runtime recipe/hardening and final image digest; runner/container/network topology; cache protocol; physical topology; numeric CPU/memory/storage/network, wall-clock and spend ceilings.
 
 No image pull/build, package installation, provisioning, container/engine start, candidate loading or benchmark execution is authorized by this ratification. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 13. WS-C Debian ARM64 system dependency closure — verified — 2026-12-20
+
+The common ARM64 runtime base and exact `libpq5` pin are owner-ratified for disposable synthetic validation only. The complete mandatory binary dependency closure has been resolved against the signed Debian snapshot `20261219T084158Z` (Trixie + Trixie Security, main).
+
+- 18 ARM64 packages including `libpq5`; 7,740,800 bytes aggregate package archive size from metadata.
+- Exact package versions, filenames, sizes and SHA-256 values: `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`.
+- APT resolver ran with an empty installed-package status and `--no-install-recommends`; optional recommendations are separate.
+- Audit run [50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857) SUCCESS; source commit `5963846a94c2582c0d029123b5b4863cf60d3989`.
+
+The actual incremental package delta against the Python base image remains UNKNOWN until the base image package inventory is inspected in a separately authorized build/inspection. No package payloads were downloaded or installed, no image pulled/built, and no provisioning or engine-backed validation occurred or is authorized.
