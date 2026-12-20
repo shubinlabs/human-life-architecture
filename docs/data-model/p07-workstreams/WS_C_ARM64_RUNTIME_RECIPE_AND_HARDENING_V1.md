@@ -196,3 +196,16 @@ This approval selects the system trust-store design only. It does not claim the 
 **APPROVED BY OWNER: UID/GID `10001:10001`.** The common ARM64 Python runtime shall use UID `10001` and GID `10001` for its non-root runtime identity across PG-FTS, OS-AUTH and HYBRID disposable synthetic-validation candidates.
 
 This approval fixes the runtime identity only. It does not approve the remaining hardening proposals (read-only root filesystem, dropping all Linux capabilities, `no-new-privileges`, secret-mount policy, network/egress restrictions), nor does it authorize image pull/build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Image build/install is explicitly NOT AUTHORIZED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 17. Owner decision — container hardening baseline — 2026-12-20
+
+**APPROVED BY OWNER for the common ARM64 Python runtime and disposable synthetic-validation candidates (PG-FTS, OS-AUTH, HYBRID):**
+- Root filesystem: read-only.
+- Linux capabilities: drop all capabilities.
+- Process security: enable `no-new-privileges`.
+- Secrets: mount read-only; no writable secret mounts.
+- Network: private candidate network; do not publish DB or search service ports to public interfaces.
+- Measurement egress: no general internet egress during measurement windows.
+
+This approval ratifies the listed baseline only. It does not authorize provisioning, image pulls/builds, package downloads/installations, container creation or startup, engine startup, candidate loading, endpoint tests or benchmark execution. Image build/install remains explicitly NOT AUTHORIZED. No provisioning or container launch is authorized. Revision-007 remains FROZEN / UNCHANGED.
