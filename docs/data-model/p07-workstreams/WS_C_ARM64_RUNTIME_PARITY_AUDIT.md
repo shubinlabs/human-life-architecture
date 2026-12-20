@@ -139,3 +139,10 @@ Owner explicitly approved Variant B: include Debian `ca-certificates` in the com
 ## Owner decision — common ARM64 runtime UID/GID — 2026-12-20
 
 **APPROVED:** UID `10001`, GID `10001` (`10001:10001`) for the common ARM64 Python runtime shared by PG-FTS, OS-AUTH and HYBRID. This is a runtime identity decision only; it does not approve other proposed hardening settings or authorize image pull/build, package download/install, provisioning, container/engine startup, candidate loading, endpoint tests or benchmarks. Image build/install is explicitly NOT AUTHORIZED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## Owner decision — common ARM64 container hardening baseline — 2026-12-20
+
+**OWNER-APPROVED:** read-only root filesystem; drop all Linux capabilities; `no-new-privileges`; read-only secret mounts; private candidate network with no publicly exposed DB/search ports; and no general internet egress during measurement windows. This baseline applies to the common ARM64 Python runtime and its PG-FTS, OS-AUTH and HYBRID disposable synthetic-validation candidates.
+
+The decision approves these configuration requirements only. It does not authorize provisioning, image pull/build, package download/install, container creation/startup, engine startup, candidate loading, endpoint tests or benchmarks. Image build/install remains explicitly NOT AUTHORIZED; provisioning and container launch are not authorized. Revision-007 remains FROZEN / UNCHANGED.
