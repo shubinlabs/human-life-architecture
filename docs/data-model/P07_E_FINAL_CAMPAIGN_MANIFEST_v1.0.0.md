@@ -434,7 +434,7 @@ Detailed evidence: `docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AU
 
 The prior runner observation of libpq 19.0 is not part of the selected candidate runtime; the candidate system library is libpq 17.12 from Debian Trixie.
 
-**Still open:** pin a Debian snapshot timestamp and complete transitive OS package closure; define the derived runtime image recipe and hardening; obtain owner ratification of the base child digest and libpq package pin. The final derived runtime image digest remains UNKNOWN because it has not been built.
+**Current disposition (supersedes the earlier pending items):** Debian snapshot `20261219T084158Z` and the complete mandatory ARM64 `libpq5` dependency closure are metadata-verified; the owner has ratified the exact base child digest and `libpq5` package pin for disposable synthetic validation only. The derived runtime image recipe/hardening remains open, and its final digest remains UNKNOWN because it has not been built.
 
 This audit did not pull image layers, build/publish a runtime image, install the package, create containers, start PostgreSQL/OpenSearch, load candidate data or run a benchmark. It does not authorize provisioning or campaign start. Revision-007 remains FROZEN / UNCHANGED.
 
