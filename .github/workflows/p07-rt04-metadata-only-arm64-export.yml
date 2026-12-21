@@ -87,13 +87,17 @@ jobs:
 
           def parse_pinned_requirement(raw):
               requirement = raw.split(";", 1)[0].strip()
-              match = re.fullmatch(
-                  r"([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[A-Za-z0-9_,.-]+\])?==([^\s;]+)",
-                  requirement,
-              )
-              if not match:
-                  raise ValueError(f"unsupported or unpinned requirement: {raw}")
-              return normalize(match.group(1)), match.group(2)
+              if requirement.endswith("\\\\"):
+                  requirement = requirement[:-1].strip()
+              name, separator, version = requirement.partition("==")
+              if (
+                  not separator
+                  or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name)
+                  or not version
+                  or any(character.isspace() for character in version)
+              ):
+                  raise ValueError(f"unsupported or unpinned requirement: {raw!r}")
+              return normalize(name), version
 
           lock = tomllib.loads(Path("uv.lock").read_text())
           locked = {
