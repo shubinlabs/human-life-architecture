@@ -107,6 +107,8 @@ jobs:
               line = raw_line.strip()
               if not line or line.startswith("#") or line.startswith("--"):
                   continue
+              if line.endswith("\\"):
+                  line = line[:-1].rstrip()
               exported.add(parse_pinned_requirement(line))
 
           if not exported:
