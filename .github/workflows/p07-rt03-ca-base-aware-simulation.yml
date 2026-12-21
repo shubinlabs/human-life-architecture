@@ -1,0 +1,67 @@
+name: P-07 RT-03 Base-aware CA package simulation
+
+on:
+  push:
+    branches:
+      - audit/p07-rt03-ca-base-aware-simulation
+    paths:
+      - .github/workflows/p07-rt03-ca-base-aware-simulation.yml
+      - scripts/p07_wsc_debian_ca_base_aware_simulation.py
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  simulate:
+    name: Simulate approved CA package against pinned ARM64 dpkg state
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Retrieve owner-approved read-only dpkg inventory artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: p07-rt01-readonly-dpkg-inspection
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50899714792
+          path: p07-rt01-readonly-dpkg-inspection
+
+      - name: Verify exact base state and simulate CA package with signed snapshot metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s p07-rt01-readonly-dpkg-inspection/package-db/var/lib/dpkg/status
+          test -s p07-rt01-readonly-dpkg-inspection/package-db/var/lib/apt/extended_states
+          sudo /usr/bin/python3 scripts/p07_wsc_debian_ca_base_aware_simulation.py
+
+      - name: Assert zero incremental CA package actions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          evidence = json.loads(Path("p07-wsc-debian-arm64-ca-base-aware-simulation.json").read_text())
+          assert evidence["target"]["package"] == "ca-certificates"
+          assert evidence["target"]["version"] == "20250419+deb13u1"
+          assert evidence["target"]["architecture"] == "all"
+          assert evidence["base_installed_version"] == "20250419+deb13u1"
+          assert evidence["package_count"] == 0
+          assert evidence["binary_payloads_downloaded"] is False
+          assert evidence["packages_installed"] is False
+          assert evidence["containers_or_images_created"] is False
+          assert evidence["base_status_unchanged_after_simulation"] is True
+          assert evidence["base_extended_states_unchanged_after_simulation"] is True
+          print("PASS: approved CA package is already present at the exact pinned version; incremental package delta is zero.")
+          PY
+
+      - name: Upload RT-03 base-aware CA simulation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: p07-rt03-ca-base-aware-arm64-simulation
+          path: p07-wsc-debian-arm64-ca-base-aware-simulation.json
+          if-no-files-found: error
+          retention-days: 90
