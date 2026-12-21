@@ -1,0 +1,207 @@
+name: P-07 RT-04 metadata-only ARM64 export
+
+on:
+  push:
+    branches:
+      - verify/p07-rt04-uv010-arm64-corrected
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    name: Verify pinned ARM64 tooling and export locked requirements
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact validation branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Assert ARM64 runner and set exact Python runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "aarch64"
+          printf 'runner_arch=%s\n' "$(uname -m)"
+      - name: Set up exact Python runtime
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13.18"
+          architecture: arm64
+
+      - name: Verify Python runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          python --version | grep -Fx 'Python 3.13.18'
+          python -c 'import platform; assert platform.machine().lower() in {"aarch64", "arm64"}; print("python_arch=" + platform.machine())'
+
+      - name: Download and verify immutable uv 0.10.0 ARM64 release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uv010"
+          cd "$RUNNER_TEMP/uv010"
+          curl --fail --location --retry 3 --output uv.tar.gz \
+            https://github.com/astral-sh/uv/releases/download/0.10.0/uv-aarch64-unknown-linux-gnu.tar.gz
+          printf '%s  %s\n' \
+            'c300afd5f2d31df039fe6a26a2d68a76b62832098c272a43e1e74ab9efd4fbd7' \
+            'uv.tar.gz' | sha256sum --check -
+          curl --fail --location --retry 3 --output uv.tar.gz.sha256 \
+            https://github.com/astral-sh/uv/releases/download/0.10.0/uv-aarch64-unknown-linux-gnu.tar.gz.sha256
+          printf '%s  %s\n' \
+            'e3aa959ca48bcc3da3ee44646f73dc10cb30558d266e55e302f88f742ac43072' \
+            'uv.tar.gz.sha256' | sha256sum --check -
+          sidecar_digest="$(awk 'NR == 1 {print $1}' uv.tar.gz.sha256)"
+          printf '%s  %s\n' "$sidecar_digest" 'uv.tar.gz' | sha256sum --check -
+          tar -xzf uv.tar.gz
+          uv_bin="$(find . -type f -path '*/uv' -perm -u+x -print -quit)"
+          test -n "$uv_bin"
+          "$uv_bin" --version | grep -Fx 'uv 0.10.0'
+          echo "$(dirname "$PWD/$uv_bin")" >> "$GITHUB_PATH"
+
+      - name: Export twice and verify lock references
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv --version | grep -Fx 'uv 0.10.0'
+          uv export --locked --format requirements.txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          cp "$RUNNER_TEMP/requirements.txt" "$RUNNER_TEMP/requirements-first.txt"
+          uv export --locked --format requirements.txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          cmp --silent "$RUNNER_TEMP/requirements-first.txt" "$RUNNER_TEMP/requirements.txt"
+          cp "$RUNNER_TEMP/requirements.txt" "$RUNNER_TEMP/wsc-runtime-requirements.txt"
+          printf 'REPRODUCIBILITY=PASS (two exports byte-identical)\n'
+
+          python - "$RUNNER_TEMP/wsc-runtime-requirements.txt" <<'PY'
+          import re
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          def normalize(name):
+              return re.sub(r"[-_.]+", "-", name).lower()
+
+          def parse_pinned_requirement(raw):
+              requirement = raw.split(";", 1)[0].strip()
+              name, separator, version = requirement.partition("==")
+              if (
+                  not separator
+                  or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name)
+                  or not version
+                  or any(character.isspace() for character in version)
+              ):
+                  raise ValueError(f"unsupported or unpinned requirement: {raw!r}")
+              return normalize(name), version
+
+          lock = tomllib.loads(Path("uv.lock").read_text())
+          lock_hashes = {}
+          for package in lock["package"]:
+              if (package.get("source") or {}).get("virtual") is not None:
+                  continue
+              key = (normalize(package["name"]), package["version"])
+              hashes = set()
+              artifacts = [package.get("sdist"), *package.get("wheels", [])]
+              for artifact in artifacts:
+                  if artifact and artifact.get("hash", "").startswith("sha256:"):
+                      hashes.add(artifact["hash"].split(":", 1)[1])
+              lock_hashes.setdefault(key, set()).update(hashes)
+          locked = set(lock_hashes)
+
+          exported = set()
+          exported_hashes = {}
+          current_package = None
+          for raw_line in Path(sys.argv[1]).read_text().splitlines():
+              line = raw_line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              if line.startswith("--hash=sha256:"):
+                  if current_package is None:
+                      raise SystemExit(f"FAIL: hash without preceding requirement: {raw_line!r}")
+                  digest = line.split(":", 1)[1].rstrip(chr(92)).strip()
+                  exported_hashes[current_package].add(digest)
+                  continue
+              if line.startswith("--"):
+                  continue
+              if line.endswith(chr(92)):
+                  line = line[:-1].rstrip()
+              current_package = parse_pinned_requirement(line)
+              exported.add(current_package)
+              exported_hashes.setdefault(current_package, set())
+
+          if not exported:
+              raise SystemExit("FAIL: no pinned requirements were parsed from export")
+
+          absent_from_lock = sorted(exported - locked)
+          if absent_from_lock:
+              raise SystemExit(
+                  f"FAIL: exported package/version pairs absent from uv.lock: {absent_from_lock}"
+              )
+
+          missing_hashes = sorted(key for key, hashes in exported_hashes.items() if not hashes)
+          if missing_hashes:
+              raise SystemExit(f"FAIL: exported requirements without SHA-256 hashes: {missing_hashes}")
+
+          unreferenced_hashes = []
+          for key, hashes in exported_hashes.items():
+              unexpected = sorted(hashes - lock_hashes.get(key, set()))
+              if unexpected:
+                  unreferenced_hashes.append((key, unexpected))
+          if unreferenced_hashes:
+              raise SystemExit(
+                  f"FAIL: exported SHA-256 hashes absent from matching uv.lock package: {unreferenced_hashes}"
+              )
+
+          project = tomllib.loads(Path("pyproject.toml").read_text())
+          direct = {
+              parse_pinned_requirement(requirement)
+              for requirement in project["project"]["dependencies"]
+          }
+          missing_direct = sorted(direct - exported)
+          if missing_direct:
+              raise SystemExit(
+                  f"FAIL: direct dependencies missing from export: {missing_direct}"
+              )
+
+          missing_direct_from_lock = sorted(direct - locked)
+          if missing_direct_from_lock:
+              raise SystemExit(
+                  f"FAIL: direct dependencies absent from uv.lock: {missing_direct_from_lock}"
+              )
+
+          total_hashes = sum(len(hashes) for hashes in exported_hashes.values())
+          print(f"LOCK_MEMBERSHIP_CHECK=PASS ({len(exported)} exported package/version pairs found in uv.lock)")
+          print(f"HASH_REFERENCE_CHECK=PASS ({total_hashes} exported SHA-256 hashes referenced by matching lock entries)")
+          print(f"DIRECT_DEPENDENCIES=PASS ({len(direct)} exact direct pins present in export and lock)")
+          print(f"EXPORTED_PACKAGE_COUNT={len(exported)}")
+          PY
+
+          {
+            printf 'uv.lock  '
+            sha256sum uv.lock | awk '{print $1}'
+            printf 'wsc-runtime-requirements.txt  '
+            sha256sum "$RUNNER_TEMP/wsc-runtime-requirements.txt" | awk '{print $1}'
+          } > "$RUNNER_TEMP/rt04-sha256.txt"
+          cat "$RUNNER_TEMP/rt04-sha256.txt"
+          {
+            echo "runner_arch=$(uname -m)"
+            echo "python_version=$(python --version 2>&1)"
+            echo "uv_version=$(uv --version)"
+            echo "source_commit=$GITHUB_SHA"
+            cat "$RUNNER_TEMP/rt04-sha256.txt"
+          } > "$RUNNER_TEMP/rt04-export-manifest.txt"
+
+      - name: Upload exact metadata-only evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p07-rt04-uv010-arm64-export
+          path: |
+            uv.lock
+            ${{ runner.temp }}/wsc-runtime-requirements.txt
+            ${{ runner.temp }}/rt04-sha256.txt
+            ${{ runner.temp }}/rt04-export-manifest.txt
+          if-no-files-found: error
