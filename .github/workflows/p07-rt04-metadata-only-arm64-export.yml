@@ -1,0 +1,105 @@
+name: P-07 RT-04 metadata-only ARM64 export
+
+on:
+  push:
+    branches:
+      - verify/p07-rt04-uv010-arm64
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    name: Verify uv 0.10.0 and export locked requirements
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact validation branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Assert ARM64 runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "aarch64"
+          python3 --version
+          printf 'runner_arch=%s\n' "$(uname -m)"
+
+      - name: Download and verify immutable uv 0.10.0 ARM64 release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uv010"
+          cd "$RUNNER_TEMP/uv010"
+          curl --fail --location --retry 3 --output uv.tar.gz \
+            https://github.com/astral-sh/uv/releases/download/0.10.0/uv-aarch64-unknown-linux-gnu.tar.gz
+          printf '%s  %s\n' \
+            'c300afd5f2d31df039fe6a26a2d68a76b62832098c272a43e1e74ab9efd4fbd7' \
+            'uv.tar.gz' | sha256sum --check -
+          curl --fail --location --retry 3 --output uv.tar.gz.sha256 \
+            https://github.com/astral-sh/uv/releases/download/0.10.0/uv-aarch64-unknown-linux-gnu.tar.gz.sha256
+          printf '%s  %s\n' \
+            'e3aa959ca48bcc3da3ee44646f73dc10cb30558d266e55e302f88f742ac43072' \
+            'uv.tar.gz.sha256' | sha256sum --check -
+          sidecar_digest="$(awk 'NR == 1 {print $1}' uv.tar.gz.sha256)"
+          printf '%s  %s\n' "$sidecar_digest" 'uv.tar.gz' | sha256sum --check -
+          tar -xzf uv.tar.gz
+          uv_bin="$(find . -type f -path '*/uv' -perm -u+x -print -quit)"
+          test -n "$uv_bin"
+          "$uv_bin" --version | grep -Fx 'uv 0.10.0'
+          echo "$(dirname "$PWD/$uv_bin")" >> "$GITHUB_PATH"
+
+      - name: Export twice, hash exact bytes, and compare against uv.lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv --version | grep -Fx 'uv 0.10.0'
+          uv export --locked --format requirements.txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements-a.txt"
+          uv export --locked --format requirements.txt --no-emit-project \
+            --output-file "$RUNNER_TEMP/requirements-b.txt"
+          cmp --silent "$RUNNER_TEMP/requirements-a.txt" "$RUNNER_TEMP/requirements-b.txt"
+          printf 'REPRODUCIBILITY=PASS (two exports byte-identical)\n'
+          printf 'SHA256 exact input and export bytes:\n'
+          sha256sum uv.lock "$RUNNER_TEMP/requirements-a.txt"
+          python3 - "$RUNNER_TEMP/requirements-a.txt" <<'PY'
+          import re
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          def norm(name):
+              return re.sub(r"[-_.]+", "-", name).lower()
+
+          lock = tomllib.loads(Path("uv.lock").read_text())
+          locked = {
+              (norm(pkg["name"]), pkg["version"])
+              for pkg in lock["package"]
+              if pkg.get("source", {}).get("virtual") is None
+          }
+          exported = set()
+          for line in Path(sys.argv[1]).read_text().splitlines():
+              match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\\s;\\\\]+)", line.strip())
+              if match:
+                  exported.add((norm(match.group(1)), match.group(2)))
+          if not exported:
+              raise SystemExit("FAIL: export parser found no pinned requirements")
+          unexpected = sorted(exported - locked)
+          if unexpected:
+              raise SystemExit(f"FAIL: export contains package/version pairs absent from lock: {unexpected}")
+          project = tomllib.loads(Path("pyproject.toml").read_text())
+          direct = set()
+          for requirement in project["project"]["dependencies"]:
+              match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\\s;]+)$", requirement)
+              if not match:
+                  raise SystemExit(f"FAIL: unexpected direct dependency syntax: {requirement}")
+              direct.add((norm(match.group(1)), match.group(2)))
+          missing_direct = sorted(direct - exported)
+          if missing_direct:
+              raise SystemExit(f"FAIL: direct dependencies missing from export: {missing_direct}")
+          print(f"LOCK_CONSISTENCY=PASS ({len(exported)} exported package/version pairs are present in uv.lock)")
+          print(f"DIRECT_DEPENDENCIES=PASS ({len(direct)} pinned direct dependencies present)")
+          print("EXPORTED_REQUIREMENTS_BEGIN")
+          print(Path(sys.argv[1]).read_text(), end="")
+          print("EXPORTED_REQUIREMENTS_END")
+          PY
