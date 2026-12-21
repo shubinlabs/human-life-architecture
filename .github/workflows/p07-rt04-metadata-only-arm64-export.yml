@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - verify/p07-rt04-uv010-arm64
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -49,7 +50,7 @@ jobs:
           "$uv_bin" --version | grep -Fx 'uv 0.10.0'
           echo "$(dirname "$PWD/$uv_bin")" >> "$GITHUB_PATH"
 
-      - name: Export twice, hash exact bytes, and compare against uv.lock
+      - name: Export twice, hash exact bytes, and validate lock references
         shell: bash
         run: |
           set -euo pipefail
@@ -59,10 +60,10 @@ jobs:
           uv export --locked --format requirements.txt --no-emit-project \
             --output-file "$RUNNER_TEMP/requirements-b.txt"
           cmp --silent "$RUNNER_TEMP/requirements-a.txt" "$RUNNER_TEMP/requirements-b.txt"
+          cp "$RUNNER_TEMP/requirements-a.txt" "$RUNNER_TEMP/wsc-runtime-requirements.txt"
           printf 'REPRODUCIBILITY=PASS (two exports byte-identical)\n'
-          printf 'SHA256 exact input and export bytes:\n'
-          sha256sum uv.lock "$RUNNER_TEMP/requirements-a.txt"
-          python3 - "$RUNNER_TEMP/requirements-a.txt" <<'PY'
+          sha256sum uv.lock "$RUNNER_TEMP/wsc-runtime-requirements.txt"
+          python3 - "$RUNNER_TEMP/wsc-runtime-requirements.txt" <<'PY'
           import re
           import sys
           import tomllib
@@ -77,29 +78,65 @@ jobs:
               for pkg in lock["package"]
               if pkg.get("source", {}).get("virtual") is None
           }
+
           exported = set()
-          for line in Path(sys.argv[1]).read_text().splitlines():
-              match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\\s;\\\\]+)", line.strip())
-              if match:
-                  exported.add((norm(match.group(1)), match.group(2)))
+          for raw_line in Path(sys.argv[1]).read_text().splitlines():
+              line = raw_line.strip()
+              if not line or line.startswith("#") or line.startswith("--"):
+                  continue
+              requirement = line.split(";", 1)[0].strip()
+              match = re.match(
+                  r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^]]+\])?==([^\s]+)$",
+                  requirement,
+              )
+              if not match:
+                  raise SystemExit(f"FAIL: unsupported or unpinned export line: {raw_line}")
+              exported.add((norm(match.group(1)), match.group(2)))
+
           if not exported:
               raise SystemExit("FAIL: export parser found no pinned requirements")
+
           unexpected = sorted(exported - locked)
           if unexpected:
-              raise SystemExit(f"FAIL: export contains package/version pairs absent from lock: {unexpected}")
+              raise SystemExit(
+                  f"FAIL: exported package/version pairs absent from uv.lock: {unexpected}"
+              )
+
           project = tomllib.loads(Path("pyproject.toml").read_text())
           direct = set()
           for requirement in project["project"]["dependencies"]:
-              match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\\s;]+)$", requirement)
+              match = re.match(
+                  r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;]+)$",
+                  requirement,
+              )
               if not match:
-                  raise SystemExit(f"FAIL: unexpected direct dependency syntax: {requirement}")
+                  raise SystemExit(
+                      f"FAIL: unexpected direct dependency syntax: {requirement}"
+                  )
               direct.add((norm(match.group(1)), match.group(2)))
+
           missing_direct = sorted(direct - exported)
           if missing_direct:
-              raise SystemExit(f"FAIL: direct dependencies missing from export: {missing_direct}")
-          print(f"LOCK_CONSISTENCY=PASS ({len(exported)} exported package/version pairs are present in uv.lock)")
-          print(f"DIRECT_DEPENDENCIES=PASS ({len(direct)} pinned direct dependencies present)")
+              raise SystemExit(
+                  f"FAIL: direct dependencies missing from export: {missing_direct}"
+              )
+
+          print(
+              f"LOCK_REFERENCE_CHECK=PASS ({len(exported)} exported package/version pairs found in uv.lock)"
+          )
+          print(
+              f"DIRECT_DEPENDENCIES=PASS ({len(direct)} pinned direct dependencies present)"
+          )
           print("EXPORTED_REQUIREMENTS_BEGIN")
           print(Path(sys.argv[1]).read_text(), end="")
           print("EXPORTED_REQUIREMENTS_END")
           PY
+
+      - name: Upload exact export and lockfile evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p07-rt04-uv010-arm64-export
+          path: |
+            uv.lock
+            ${{ runner.temp }}/wsc-runtime-requirements.txt
+          if-no-files-found: error
