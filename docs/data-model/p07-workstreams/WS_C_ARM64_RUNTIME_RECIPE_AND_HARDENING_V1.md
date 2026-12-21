@@ -160,10 +160,12 @@ No health check, import test, TLS test, image inspection or container execution 
 | RT-01 | Actual package inventory of the pinned Python base | UNKNOWN; cannot inspect without image-layer access |
 | RT-02 | Base-aware exact incremental APT plan for libpq | OPEN; requires package inventory and simulation |
 | RT-03 | `ca-certificates` exact version/hash/size and empty-status snapshot dependency delta | METADATA VERIFIED; base-aware incremental delta remains UNKNOWN |
-| RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | OPEN |
+| RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | **CLOSED — OWNER ACCEPTED METADATA-ONLY EVIDENCE**; export reproducibility, lock membership and hash references verified; see `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md` and Actions run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397). Existing pip-based dependency-install path was not exercised and is outside the accepted RT-04 closure scope. |
 | RT-05 | Final runtime UID/GID and filesystem/security policy ratification | APPROVED — UID/GID `10001:10001` and hardening controls ratified in §§16–17; implementation verification remains pending |
 | RT-06 | CA variant selection | APPROVED — Variant B (`ca-certificates=20250419+deb13u1`) ratified in §15; base-aware incremental package delta remains UNKNOWN |
 | RT-07 | Final derived image digest/SBOM/build receipt | UNKNOWN; no build authorized/performed |
+
+Owner disposition (2026-12-21): RT-04 is CLOSED on the basis of the accepted metadata-only ARM64 evidence. The controlled run verified the uv 0.10.0 tool archive before execution, generated two byte-identical locked exports, recorded exact SHA-256 values for `uv.lock` and the export, and validated all 15 exported package/version pairs plus all 80 exported hashes against matching lock entries. This closure does not claim that the existing pip-based dependency-install workflow was exercised or independently hardened; no project dependencies were installed. The accepted evidence record is `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md`; workflow run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397).
 
 ## 8. Evidence and explicit non-actions
 
