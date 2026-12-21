@@ -30,7 +30,8 @@ jobs:
       - name: Verify committed manifest and SHA-256
         run: |
           python3 scripts/p07/generate_rt02_package_manifest.py --check
-          sha256sum -c docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256
+          cd docs/data-model/p07-workstreams/evidence
+          sha256sum -c P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256
       - name: Verify deterministic regeneration
         run: |
           cp docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json /tmp/manifest.before.json
