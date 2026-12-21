@@ -422,10 +422,10 @@ async function loadArticle02V050() {
   const response = await fetch(new URL('../content/books/01-philosophy/part-01/chapter-01/01-02-scientific-and-philosophical-knowledge.md?v=20261222-01', import.meta.url));
   if (!response.ok) throw new Error(`Не удалось загрузить редакцию 0.5.0: HTTP ${response.status}`);
   let markdown = await response.text();
-  markdown = markdown.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\s*/, '');
-  markdown = markdown.replace(/^# .+\\r?\\n(?:\\r?\\n\\*.*\\*\\s*)?/, '');
+  markdown = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\s*/, '');
+  markdown = markdown.replace(/^# .+\r?\n(?:\r?\n\*.*\*\s*)?/, '');
   const authorButton = (_match, id, label) => `<button class="text-button" data-author="${id}" type="button">${label}</button>`;
-  markdown = markdown.replace(/\\[@author:([a-z0-9_-]+)\\|([^\\]]+)\\]/gi, authorButton);
+  markdown = markdown.replace(/\[@author:([a-z0-9_-]+)\|([^\]]+)\]/gi, authorButton);
   if (!window.marked?.parse) throw new Error('Не загружен Markdown-рендерер.');
   setArticle02HtmlV050(window.marked.parse(markdown));
 }
