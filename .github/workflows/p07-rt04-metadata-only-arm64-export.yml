@@ -122,12 +122,12 @@ jobs:
               if line.startswith("--hash=sha256:"):
                   if current_package is None:
                       raise SystemExit(f"FAIL: hash without preceding requirement: {raw_line!r}")
-                  digest = line.split(":", 1)[1].rstrip("\\\\").strip()
+                  digest = line.split(":", 1)[1].rstrip(chr(92)).strip()
                   exported_hashes[current_package].add(digest)
                   continue
               if line.startswith("--"):
                   continue
-              if line.endswith("\\\\"):
+              if line.endswith(chr(92)):
                   line = line[:-1].rstrip()
               current_package = parse_pinned_requirement(line)
               exported.add(current_package)
