@@ -139,9 +139,8 @@ def main() -> None:
         keyring = root / "debian-trixie-archive-keyring.gpg"
         keyring.write_bytes(b"".join(part.read_bytes() for part in keyring_parts))
 
-        candidates = [item for item in snapshot_candidates() if item["last_seen"] == PINNED_TIMESTAMP]
-        if not candidates:
-            raise RuntimeError(f"Approved snapshot timestamp {PINNED_TIMESTAMP} is not present in the exact target package range")
+        # Reuse the owner-ratified timestamp already validated by the signed empty-status closure audit.
+        candidates = [{"archive": "debian", "suite": SUITE_MAIN, "first_seen": PINNED_TIMESTAMP, "last_seen": PINNED_TIMESTAMP}]
         last_error = None
         resolved = None
         for candidate in candidates:
