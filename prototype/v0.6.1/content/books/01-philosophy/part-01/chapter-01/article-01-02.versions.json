@@ -30,16 +30,15 @@
     },
     {
       "version": "0.5.0",
-      "date": null,
-      "status": "editorial-draft",
+      "date": "2026-12-22",
+      "status": "published",
       "path": "01-02-scientific-and-philosophical-knowledge.md",
-      "permalink": null,
-      "change_summary": "Расширен обзор научных и философских традиций; подробнее раскрыты отечественная психология, индийская, китайская, исламская и африканская философия; добавлены восемь классифицированных утверждений и расширенная библиография.",
-      "preview_url": "?article=01-02&version=0.5.0"
+      "permalink": "?article=01-02&version=0.5.0",
+      "change_summary": "Расширен обзор научных и философских традиций; подробнее раскрыты отечественная психология, индийская, китайская, исламская и африканская философия; добавлены восемь классифицированных утверждений и расширенная библиография."
     }
   ],
   "latest_version": "0.5.0",
-  "published_version": null,
-  "reader_default_version": "0.2.0",
-  "preview_mode": true
+  "published_version": "0.5.0",
+  "reader_default_version": "0.5.0",
+  "preview_mode": false
 }

@@ -6,9 +6,9 @@ part: HLA-01-P01
 chapter: HLA-01-C01
 slug: chelovek-v-sisteme-nauchnogo-i-filosofskogo-znaniya
 language: ru
-status: editorial-draft
+status: published
 version: 0.5.0
-published_at: null
+published_at: 2026-12-22
 content_type: interdisciplinary-research-article
 reading_time_minutes: 32
 author_refs:
