@@ -1,9 +1,9 @@
 # HLA — передача контекста
 
-**Версия:** 1.3.69  
+**Версия:** 1.3.71  
 **Актуально на:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture · branch main
-**Активная рабочая ветка:** `integration/stage-03-p07-wsc-into-main-2026-12-22`
+**Активная рабочая ветка:** `docs/p07-wsc-rt01-rt02-rt04-evidence-reconcile-2026-12-22`
 
 ## Обязательный протокол
 
@@ -1034,5 +1034,32 @@ Next action: complete the migrated GitHub Actions P-07.5 evidence workflow, insp
 - Current PR #78 comparison: 286 commits ahead / 0 behind `main`; 62 changed files; GitHub reports mergeable=true. PR #78 head is `4affe8bc9d70ab6afdd8e2ed9b923eac50e83277`; base/main remains `242ef0756a98a40def74f7c59810860a4cbbb618`. Main is unchanged.
 - Review caveats remain: dependency-lock workflow has `contents: write` and can commit/push generated lock/audit output to its designated source branch; it was not run. Package 5 benchmark workflow can start PostgreSQL 17 and OpenSearch 2.19.1 service containers when manually dispatched; it was not run. Neither workflow is authorized by this checkpoint.
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
-- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 CLOSED; RT-07 remains UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — P-07.5 post-merge continuation baseline
+
+- HLA PR #78 is merged into `main` using a merge commit. Current main: `ff846b537aa3fdddb6640606ed4bdd41df39b755`; PR #78 head: `2bc66df65a50b05132870afc7348711d744a4c01`. Exact-head CI was 6/6 SUCCESS immediately before merge; post-merge read-back confirmed main at the merge commit.
+- PR #79 remains separate, OPEN/DRAFT/UNMERGED; head `005691811ac912a7551a7d6bd64dab16c6e72bdb`, base `integration/stage-03-p07-wsc-into-main-2026-12-22`, compare to main 8 ahead / 3 behind. Its exact-head metadata-only audit and no-deb guard passed. Do not retarget, merge or close without separate authorization; first reconcile overlapping workflow changes.
+- PCS PR #8 remains separate, OPEN/DRAFT/UNMERGED; head `eafa074a5f8e6884b5803280f48948d5cd4c1a15`, base main, 19 ahead / 0 behind at checkpoint. Do not merge without separate authorization.
+- P-07.5 gates remain unchanged: RT-01/RT-02/RT-04 CLOSED; RT-03 CLOSED; RT-07 UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe NOT BUILD-READY. Revision-007 FROZEN / UNCHANGED.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark was performed or authorized.
+
+### Next actions
+1. Review downstream evidence PRs #72 → #73 → #74 → #75 → #76 against merged main, including branch bases, diffs, exact-head CI and whether their evidence is already represented in main.
+2. Review PR #79 for overlap with safeguards already integrated by PR #78; preserve it as a separate unmerged PR until separately dispositioned.
+3. Continue documentary/static closure only where it materially reduces open gates. RT-03 base-aware delta and RT-07 image digest/build receipt require image-layer/build evidence; no image pull/build or provisioning without separate authorization.
+4. Keep PR #79 and PCS PR #8 unmerged unless separately authorized.
+
+
+## 2026-12-22 — RT-03 base-aware CA delta verified
+
+- RT-03 CLOSED: the pinned ARM64 base already contains `ca-certificates=20250419+deb13u1:all`; signed Debian Snapshot metadata confirms size 160,720 bytes and SHA-256 `c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54`.
+- Base-aware APT simulation run #50923438162 SUCCESS; artifact #17489883794 (ZIP SHA-256 `74f196bfb33e6a2abd287883c75d2e26fea92beeea46ac0f1255e7d535d1ea14`). Exact RT-01 dpkg status and APT extended_states hashes were used; APT reported zero upgrades, zero installs, zero removals and zero not-upgraded packages. No .deb payload downloaded or installed.
+- RT-07 remains UNKNOWN. Runtime recipe NOT BUILD-READY. Revision-007 FROZEN / UNCHANGED. No image build, provisioning, container/engine/database startup, endpoint test, candidate load or benchmark.
+
+### Next actions
+1. Complete exact-head checks and read-back for the consolidated P-07.5 evidence PR; keep it Draft until review is complete.
+2. Continue RT-07 evidence planning without building an image or provisioning; any build remains separately gated.
+3. Keep PR #79 and PCS PR #8 separate and unmerged absent separate explicit authorization.

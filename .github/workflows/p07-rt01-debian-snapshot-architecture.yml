@@ -1,0 +1,119 @@
+name: P-07 RT-01 Debian Snapshot Architecture Metadata Audit
+
+on:
+  push:
+    branches:
+      - audit/p07-rt01-debian-snapshot-architecture
+    paths:
+      - .github/workflows/p07-rt01-debian-snapshot-architecture.yml
+  pull_request:
+    branches:
+      - docs/p07-rt01-base-package-inventory-evidence
+    paths:
+      - .github/workflows/p07-rt01-debian-snapshot-architecture.yml
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-architectures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Query Debian Snapshot machine-readable metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/raw
+          cat > evidence/queries.tsv <<'EOF'
+          acl\t2.3.2-2
+          attr\t1:2.5.2-3
+          audit\t1:4.0.2-2+deb13u1
+          bzip2\t1.0.8-6
+          cdebconf\t0.280
+          db5.3\t5.3.28+dfsg2-9
+          gcc-14\t14.2.0-19
+          gdbm\t1.24-2
+          glibc\t2.41-12+deb13u6
+          gmp\t2:6.3.0+dfsg-3
+          libbsd\t0.12.2-2
+          libcap-ng\t0.8.5-4
+          libffi\t3.4.8-2
+          libmd\t1.1.0-2
+          libseccomp\t2.6.0-2
+          libselinux\t3.8.1-1
+          libsemanage\t3.8.1-1
+          libsepol\t3.8.1-1
+          libxcrypt\t1:4.4.38-1
+          libzstd\t1.5.7+dfsg-1+deb13u1
+          lz4\t1.10.0-4
+          ncurses\t6.5+20250216-2
+          nettle\t3.10.1-1
+          pam\t1.7.0-5
+          pcre2\t10.46-1~deb13u3
+          perl\t5.40.1-6+deb13u1
+          readline\t8.2-6
+          rust-sequoia-sqv\t1.3.0-3
+          shadow\t1:4.17.5-0+deb13u1
+          sqlite3\t3.46.1-7+deb13u2
+          systemd\t257.13-1~deb13u1
+          sysvinit\t3.14-4
+          xxhash\t0.8.3-2
+          xz-utils\t5.8.1-1+deb13u2
+          zlib\t1:1.3.dfsg+really1.3.1-1+deb13u1
+          EOF
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, json, pathlib, urllib.parse, urllib.request, urllib.error, time
+          root=pathlib.Path("evidence")
+          def enc(v): return urllib.parse.quote(v,safe="")
+          def get_json(url):
+              last=None
+              for attempt in range(3):
+                  req=urllib.request.Request(url,headers={"User-Agent":"HLA-P07-RT01-metadata-audit/1.0","Accept":"application/json"})
+                  try:
+                      with urllib.request.urlopen(req,timeout=15) as response:
+                          raw=response.read()
+                          return response.status,raw,json.loads(raw),None
+                  except urllib.error.HTTPError as exc:
+                      raw=exc.read()
+                      return exc.code,raw,{},str(exc)
+                  except Exception as exc:
+                      last=str(exc)
+                      time.sleep(0.5*(attempt+1))
+              return 0,b"",{},last
+          def audit(line):
+              package,version=line.split("\\t",1)
+              source_url="https://snapshot.debian.org/mr/package/{}/{}/binpackages".format(enc(package),enc(version))
+              binary_url="https://snapshot.debian.org/mr/binary/{}/".format(enc(package))
+              ss,sraw,spayload,se=get_json(source_url)
+              bs,braw,bpayload,be=get_json(binary_url)
+              sresult=spayload.get("result",[]) if ss==200 else []
+              bresult=bpayload.get("result",[]) if bs==200 else []
+              same=[]
+              for c in sresult:
+                  if c.get("name")==package and c.get("version"):
+                      u="https://snapshot.debian.org/mr/binary/{}/{}/binfiles".format(enc(package),enc(c["version"]))
+                      st,raw,payload,err=get_json(u)
+                      files=payload.get("result",[]) if st==200 else []
+                      same.append({"name":package,"version":c["version"],"http_status":st,"architectures":sorted({x.get("architecture") for x in files if x.get("architecture")}),"records":len(files),"error":err,"raw_sha256":hashlib.sha256(raw).hexdigest()})
+              (root/"raw"/(package+"-source-binpackages.json")).write_bytes(sraw)
+              (root/"raw"/(package+"-binary-versions.json")).write_bytes(braw)
+              exact=[x for x in bresult if x.get("binary_version")==version]
+              return {"package":package,"version":version,"source_binpackages_http_status":ss,"source_binpackages_error":se,"source_binary_candidates":sresult,"binary_versions_http_status":bs,"binary_versions_error":be,"binary_exact_version_candidates":exact,"same_name_source_binary_details":same,"raw_source_binpackages_sha256":hashlib.sha256(sraw).hexdigest(),"raw_binary_versions_sha256":hashlib.sha256(braw).hexdigest()}
+          lines=(root/"queries.tsv").read_text().splitlines()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              rows=list(pool.map(audit,lines))
+          rows.sort(key=lambda x:x["package"])
+          summary={"source":"Debian Snapshot machine-readable metadata API","scope":"metadata only; no .deb downloads","queried":len(rows),"results":rows}
+          payload=json.dumps(summary,indent=2,sort_keys=True).encode()
+          (root/"architecture-resolution.json").write_bytes(payload)
+          (root/"architecture-resolution.sha256").write_text(hashlib.sha256(payload).hexdigest()+"  architecture-resolution.json\\n")
+          print(json.dumps({"queried":len(rows),"source_binpackages_200":sum(x["source_binpackages_http_status"]==200 for x in rows),"binary_versions_200":sum(x["binary_versions_http_status"]==200 for x in rows),"exact_binary_version_candidates":sum(len(x["binary_exact_version_candidates"]) for x in rows),"same_name_source_binary_details":sum(len(x["same_name_source_binary_details"]) for x in rows),"summary_sha256":hashlib.sha256(payload).hexdigest(),"packages":[{"package":x["package"],"version":x["version"],"source_status":x["source_binpackages_http_status"],"source_candidates":len(x["source_binary_candidates"]),"binary_status":x["binary_versions_http_status"],"exact_binary_versions":len(x["binary_exact_version_candidates"]),"same_name_arches":[{"version":b["version"],"architectures":b["architectures"]} for b in x["same_name_source_binary_details"]]} for x in rows]},indent=2))
+          PY
+      - name: Upload raw API responses and normalized evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: p07-rt01-debian-snapshot-architecture-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

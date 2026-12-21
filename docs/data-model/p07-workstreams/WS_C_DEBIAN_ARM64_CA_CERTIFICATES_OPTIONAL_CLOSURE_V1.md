@@ -1,8 +1,8 @@
 # WS-C — Debian ARM64 Optional CA Certificates Closure
 
 **Document ID:** P07-WS-C-DEBIAN-ARM64-CA-CLOSURE  
-**Version:** 1.0.0  
-**Status:** METADATA VERIFIED — OWNER CA-VARIANT DECISION OPEN — NO PACKAGE INSTALLATION  
+**Version:** 1.0.1  
+**Status:** METADATA VERIFIED — VARIANT B APPROVED — RT-03 CLOSED; NO PACKAGE INSTALLATION  
 **Date:** 2026-12-20  
 **Scope:** Optional system CA trust-store package for the common ARM64 Python runtime; disposable synthetic validation only.
 
@@ -43,8 +43,8 @@ The CA package archive itself is 160,720 bytes; the full optional delta is 1,770
 ## 3. Interpretation and limits
 
 - The 21-package result is a conservative closure resolved from an empty installed-package status. It is not the actual incremental package list for the pinned Python image.
-- The Python base's installed package inventory remains unknown because image layers were not pulled. Some of the three delta packages may already be present; base-aware APT simulation is still required before a build recipe can be finalized.
-- This result does not prove that installing these exact versions over the pinned Python base would avoid upgrades/downgrades or removals.
+- The 21-package result is not the incremental plan for the pinned Python base. RT-01 subsequently established the exact pinned-base package inventory; RT-03 confirmed `ca-certificates=20250419+deb13u1:all` is already installed and the base-aware incremental CA package delta is zero.
+- RT-03's signed-snapshot base-aware APT simulation verified zero upgrades, zero installs, zero removals and zero not-upgraded packages for the approved CA package. This is a metadata/simulation result, not an installation or runtime test.
 - The CA-enabled profile provides a Debian system CA trust bundle. It does not replace private/internal CA roots, which should be separately versioned and mounted read-only.
 - The existing Python `certifi` package in the locked OpenSearch client dependency graph remains distinct from the Debian system trust store.
 - Neither profile has been installed or tested in a container.
@@ -66,15 +66,29 @@ The workflow fetched signed repository indexes and pinned public-key metadata on
 
 **Metadata comparison: PASS.**  
 **Owner selection of CA variant: APPROVED — Variant B.**  
-**Base-aware incremental package delta: UNKNOWN.**
+**Base-aware incremental package delta: CLOSED — ZERO INCREMENTAL CA PACKAGE ACTIONS (RT-03).**
 
 Variant B (include the system CA bundle) adds three packages / 1,770,644 bytes in the conservative empty-status metadata closure and is the more operationally forgiving default. Variant A (omit system CA certificates) remains viable only with explicit CA-file configuration for libpq and an audited trust bundle for each TLS client.
 
-Owner approved Variant B on 2026-12-20: include Debian `ca-certificates=20250419+deb13u1` in the common ARM64 runtime. This approval is limited to the design and metadata pin. Any image pull/build, package installation, provisioning or engine-backed validation requires separate explicit authorization. Revision-007 remains FROZEN / UNCHANGED.
+Owner approved Variant B on 2026-12-20: include Debian `ca-certificates=20250419+deb13u1` in the common ARM64 runtime. RT-03 later confirmed that exact package/version is already present in the pinned base, so no incremental CA package installation is required. This approval is limited to the design and metadata pin. Any image pull/build, package installation, provisioning or engine-backed validation requires separate explicit authorization. Revision-007 remains FROZEN / UNCHANGED.
 
 
 ## 6. Owner approval and authorization boundary
 
-On 2026-12-20 the owner explicitly selected Variant B. The system CA bundle is approved for inclusion in the common ARM64 runtime. The 21-package / 9,511,444-byte figure remains an empty-status reference closure, not the base-aware incremental package delta.
+On 2026-12-20 the owner explicitly selected Variant B. The system CA bundle is approved for inclusion in the common ARM64 runtime. The 21-package / 9,511,444-byte figure remains an empty-status reference closure, not the base-aware incremental package delta. RT-03 closed that delta at zero after confirming the exact approved CA package is already installed in the pinned base.
 
 This approval does NOT authorize image pull/build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Those require separate explicit authorization. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 7. Base-aware CA package delta — verified — 2026-12-22
+
+The exact pinned ARM64 base inventory contains `ca-certificates=20250419+deb13u1:all` as installed. A separate APT simulation against the exact RT-01 dpkg status and APT extended_states, using the same signed snapshot `20261219T084158Z`, confirms that the approved package is already present and requires no incremental installation.
+
+- Workflow run [50923438162](https://github.com/shubinlabs/human-life-architecture/actions/runs/50923438162), SUCCESS; base-aware job 157197582817 SUCCESS.
+- Initial evidence artifact #17489883794; ZIP SHA-256 `74f196bfb33e6a2abd287883c75d2e26fea92beeea46ac0f1255e7d535d1ea14`.
+- Consolidated PR exact-head verification: run #50924070603, job `Verify CA package is already present in the pinned ARM64 base`; artifact #17491121346; ZIP SHA-256 `5cc3cb3bf37054953971b4da4dddd138b73c090b936e0c20cfc3604018e9dd17`.
+- Signed metadata: size 160,720 bytes; SHA-256 `c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54`.
+- APT summary: `0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded`.
+- No .deb payload downloaded, no package installed, and the exact base package-state hashes remained unchanged.
+
+**RT-03 is CLOSED — zero base-aware incremental CA package delta.** The 21-package empty-status closure remains a reference profile, not a base installation plan. RT-07 remains UNKNOWN; runtime recipe NOT BUILD-READY. Revision-007 remains FROZEN / UNCHANGED.

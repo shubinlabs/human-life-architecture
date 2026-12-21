@@ -1,6 +1,6 @@
 # HLA — текущее состояние проекта
 
-**Версия документа:** 1.1.89  
+**Версия документа:** 1.1.91  
 **Дата актуализации:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture  
 **Ветка:** main
@@ -12,7 +12,7 @@
 | Проект | Архитектура человеческой жизни (HLA) |
 | Этап 1 — аудит проекта | Accepted 2026-12-17; findings прототипа сохранены |
 | Этап 2 — архитектурная спецификация | Accepted 2026-12-17; явная приёмка владельца получена |
-| Этап 3 — модель данных | In Progress; logical model 0.3.0 Accepted; physical model 0.18.9 Draft (PostgreSQL candidate only); dictionary 0.13.7; lifecycle state machines 0.10.8 (50 aggregate kinds/306 normalized transition codes); crosswalk 0.11.10; P-01..P-06 owner decisions accepted at design level; physical audit 1.11.11 NOT PASSED; review report 1.2.35 NOT PASSED; P-07.5 unified execution package 0.1.9 active; P-07 evidence register 0.6.13; RT-01 CLOSED, RT-02 CLOSED, RT-04 CLOSED; RT-03 base-aware CA incremental delta UNKNOWN; RT-07 derived-image digest/build receipt UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN, P07-G10 NOT PASSED; Revision-007 FROZEN / UNCHANGED; PR #72–#76 remain a separate unmerged downstream chain |
+| Этап 3 — модель данных | In Progress; logical model 0.3.0 Accepted; physical model 0.18.9 Draft (PostgreSQL candidate only); dictionary 0.13.7; lifecycle state machines 0.10.8 (50 aggregate kinds/306 normalized transition codes); crosswalk 0.11.10; P-01..P-06 owner decisions accepted at design level; physical audit 1.11.11 NOT PASSED; review report 1.2.35 NOT PASSED; P-07.5 unified execution package 0.1.9 active; P-07 evidence register 0.6.13; RT-01 CLOSED, RT-02 CLOSED, RT-04 CLOSED; RT-03 CLOSED — base-aware CA simulation verified; zero incremental package delta; RT-07 derived-image digest/build receipt UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN, P07-G10 NOT PASSED; Revision-007 FROZEN / UNCHANGED; PR #72–#76 remain a separate unmerged downstream chain |
 | Этапы 4–16 | Planned |
 | Целевая production-система | Не реализована; программирование не начиналось |
 | GitHub | shubinlabs/human-life-architecture; main; документы обновляются с read-back |
@@ -1253,3 +1253,23 @@ Stage 3 remains In Progress; physical model remains Draft; physical audit 1.11.1
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
 - No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — PR #78 merged into main; P-07.5 continuation baseline
+
+- HLA PR #78 was merged using GitHub merge method `merge` after explicit owner authorization and final exact-head checks. PR head: `2bc66df65a50b05132870afc7348711d744a4c01`; pre-merge main: `242ef0756a98a40def74f7c59810860a4cbbb618`; merge commit: `ff846b537aa3fdddb6640606ed4bdd41df39b755`.
+- All six exact-head checks completed SUCCESS immediately before merge: Mermaid validation, no-Debian-payload guard, Debian CA metadata closure, Debian libpq5 signed snapshot closure, P07-E readiness self-test, and Package 5 synthetic growth profile. GitHub accepted the merge with expected head SHA supplied.
+- Post-merge read-back confirmed PR #78 CLOSED/MERGED and `main` at the merge commit.
+- PR #79 remains OPEN/DRAFT/UNMERGED (head `005691811ac912a7551a7d6bd64dab16c6e72bdb`; base remains integration branch; compare to main 8 ahead / 3 behind). Exact-head metadata-only audit and no-deb guard passed. Do not retarget, merge or close without separate decision; review workflow overlap against safeguards already integrated.
+- PCS PR #8 remains OPEN/DRAFT/UNMERGED (head `eafa074a5f8e6884b5803280f48948d5cd4c1a15`; base main; 19 ahead / 0 behind at checkpoint). No merge authorization is implied.
+- P-07.5 statuses remain: RT-01/RT-02/RT-04 CLOSED; RT-03 CLOSED — base-aware CA simulation verified; zero incremental package delta; RT-07 derived-image digest/build receipt UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe NOT BUILD-READY. Revision-007 FROZEN / UNCHANGED.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark was performed or authorized.
+
+
+## 2026-12-22 — RT-03 base-aware CA package delta closed
+
+- RT-03 is CLOSED on exact pinned-base evidence. The read-only RT-01 inventory records `ca-certificates=20250419+deb13u1:all` as installed; the signed Debian Snapshot metadata records the same version, package size 160,720 bytes and SHA-256 `c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54`.
+- Base-aware APT simulation run #50923438162 completed SUCCESS. It used the exact RT-01 dpkg status and APT extended_states hashes with signed snapshot `20261219T084158Z`; summary: `0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded`.
+- Artifact #17489883794 ZIP SHA-256 `74f196bfb33e6a2abd287883c75d2e26fea92beeea46ac0f1255e7d535d1ea14`; normalized JSON SHA-256 `8fe2f3bcaa095749ad5096f40159cbde474cfebba9cce2ae8eb02b240bd613c0`.
+- No .deb payload was downloaded; no package was installed; base dpkg status and APT extended_states hashes remained unchanged; no container/image was created.
+- RT-07 remains UNKNOWN; runtime recipe remains NOT BUILD-READY. R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.

@@ -39,7 +39,7 @@ The signed Debian snapshot audit resolved the mandatory `Depends` / `Pre-Depends
 - Snapshot signing keys were checked by pinned SHA-256 and primary fingerprint; APT signature verification succeeded.
 - No `.deb` payloads were downloaded or installed.
 
-The 18 packages are a **conservative empty-status closure**, not an instruction to reinstall or downgrade all 18 packages into the Python base. The Python base's installed package inventory is unknown because image layers were not pulled. Consequently, the exact incremental package delta and compatibility of snapshot versions with the base image remain unverified. Do not run an unconditional bulk install of all 18 pins until a separately authorized inspection establishes the base inventory and an APT simulation against that inventory shows no unintended removals/downgrades.
+The 18 packages are a **conservative empty-status reference closure**, not an instruction to reinstall or downgrade all 18 packages into the Python base. The owner-approved read-only inspection of the exact pinned ARM64 child digest subsequently established the installed base inventory (87 installed records: 74 arm64 and 13 all). A base-aware APT simulation against the exact dpkg status and APT extended-state files then resolved the actual incremental plan for `libpq5=17.12-0+deb13u1`: 10 new ARM64 packages, 1,070,980 bytes of archive metadata, zero upgrades, zero removals and zero not-upgraded packages. No `.deb` payload was downloaded and no package was installed. See §7 RT-01/RT-02 and the machine-readable evidence linked there.
 
 The previous mandatory audit excluded `Recommends`, including `ca-certificates`. A separate signed-snapshot metadata audit has now resolved the optional CA profile from the same timestamp: 21 packages / 9,511,444 bytes from empty status, versus 18 / 7,740,800 bytes without the CA package. The three-package delta is 1,770,644 bytes: `ca-certificates=20250419+deb13u1` (all, 160,720 bytes), `debconf=1.5.91` (all, 121,088 bytes), and `openssl=3.5.10-1~deb13u1` (arm64, 1,488,836 bytes). Exact SHA-256 values and workflow evidence are recorded in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`. This remains an empty-status closure, not the incremental delta against the Python base.
 
@@ -61,8 +61,9 @@ The final image recipe must be generated from these inputs, not from floating ta
 FROM docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72
 
 # The final recipe must COPY a separately verified Debian 13 archive keyring,
-# configure only snapshot 20261219T084158Z, and install the exact base-aware
-# package delta. The 18-package empty-status closure is not a bulk install list.
+# configure only snapshot 20261219T084158Z, and install the exact 10-package
+# base-aware delta recorded in the RT-02 simulation evidence. The 18-package
+# empty-status closure is a conservative reference, not a bulk install list.
 # Include the owner-approved ca-certificates Variant B profile, subject to the base-aware APT plan.
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -86,7 +87,7 @@ USER 10001:10001
 # Copy application source with non-root ownership; do not copy secrets.
 ```
 
-The skeleton deliberately omits the APT install command and Python installer invocation: both depend on package/base inventory and build-tool metadata that have not yet been verified. It is not a runnable Dockerfile and must not be treated as one.
+The skeleton deliberately omits the APT install command and Python installer invocation. The base-aware OS package delta is verified by RT-02, and RT-03 confirms that the approved CA package is already present in the pinned base (zero incremental CA actions). The exact executable Python dependency-install path remains unresolved: RT-04 closes only owner-accepted metadata/export evidence and does not prove the existing pip-based project dependency-install path. The skeleton is not a runnable Dockerfile and must not be treated as one.
 
 ## 4. CA trust-store comparison — Variant B approved by owner
 
@@ -101,7 +102,7 @@ There are two distinct trust mechanisms and they must not be conflated:
 | Python OpenSearch TLS | Python `certifi` bundle remains available | Same |
 | libpq `sslrootcert=system` | Not a supported assumption; use an explicitly mounted CA file and set `sslrootcert` to that file | Supported once the system bundle is present and configured |
 | Generic OS tools / libraries using system trust | No general system CA bundle can be assumed | Standard Debian system trust bundle available |
-| Image footprint | Smallest; avoids optional package and its transitive dependencies | Adds CA bundle data and any packages required by the snapshot resolver; exact delta currently UNKNOWN |
+| Image footprint | Smallest; avoids optional package and its transitive dependencies | Approved CA bundle is already present in the pinned base; RT-03 verified zero incremental CA package actions |
 | Operational model | Every TLS client must be configured with an explicit CA path or its own trust bundle | Standard system trust path plus optional explicit private CA mounts |
 | Main risk | Hidden dependency on system trust fails at runtime; every client must be audited | Larger image and CA-store update/provenance responsibility |
 
@@ -117,11 +118,11 @@ There are two distinct trust mechanisms and they must not be conflated:
 
 - Add `ca-certificates` as an explicit package, not by silently changing the meaning of `--no-install-recommends`.
 - Use the metadata-verified pins and hashes in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md` for the empty-status reference closure.
-- Resolve against the actual Python base package inventory when that inventory becomes available; do not assume all three packages are incremental additions or add the empty-status closure on top of the existing 18-package list.
+- The actual pinned-base inventory and base-aware APT simulation are now complete: `ca-certificates=20250419+deb13u1:all` is already installed, so RT-03 records zero incremental CA package actions. Do not add the empty-status three-package delta on top of the pinned base.
 - Use the system bundle for libpq only when configured for `sslrootcert=system`; continue to verify server identity with `sslmode=verify-full`.
 - Keep private/internal CA roots separately versioned and mounted read-only; do not bake private trust roots or credentials into the image.
 
-**Current owner-approved disposition:** Variant B is APPROVED for the common ARM64 Python runtime: include `ca-certificates=20250419+deb13u1` from snapshot `20261219T084158Z`. The 21-package / 9,511,444-byte figure and three-package / 1,770,644-byte delta are empty-status metadata reference values only; they are not the incremental package delta against the pinned Python base. That base-aware delta remains UNKNOWN and must be resolved before an executable recipe or build-ready Dockerfile can be produced. Variant A is not selected.
+**Current owner-approved disposition:** Variant B is APPROVED for the common ARM64 Python runtime: include `ca-certificates=20250419+deb13u1` from snapshot `20261219T084158Z`. The 21-package / 9,511,444-byte figure and three-package / 1,770,644-byte delta are empty-status metadata reference values only. RT-01/RT-03 subsequently verified that the approved CA package is already installed in the pinned Python base and that the base-aware incremental CA package delta is zero. Variant A is not selected.
 
 ## 5. Runtime hardening profile
 
@@ -157,13 +158,15 @@ No health check, import test, TLS test, image inspection or container execution 
 
 | ID | Item | State / next evidence |
 |---|---|---|
-| RT-01 | Actual package inventory of the pinned Python base | UNKNOWN; cannot inspect without image-layer access |
-| RT-02 | Base-aware exact incremental APT plan for libpq | OPEN; requires package inventory and simulation |
-| RT-03 | `ca-certificates` exact version/hash/size and empty-status snapshot dependency delta | METADATA VERIFIED; base-aware incremental delta remains UNKNOWN |
-| RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | OPEN |
+| RT-01 | Actual package inventory of the pinned Python base | **CLOSED — INSTALLED INVENTORY VERIFIED**; exact pinned ARM64 dpkg state: 87/87 installed records (74 arm64, 13 all), 60 APT auto-marked, 27 not listed as auto, no holds; all 87 qualified SPDX binary PURLs match exact installed name/version/architecture; 35 unqualified source PURLs map to installed binary packages; see `WS_C_RT01_BASE_IMAGE_PACKAGE_INVENTORY_EVIDENCE_V1.md` §2.7 and `evidence/WS_C_RT01_PINNED_ARM64_DPKG_INVENTORY_V1.json` |
+| RT-02 | Base-aware exact incremental APT plan for libpq | **CLOSED — BASE-AWARE APT SIMULATION VERIFIED**; using the exact pinned ARM64 dpkg status + APT extended_states and signed Debian snapshot `20261219T084158Z`, APT simulated 10 new ARM64 packages (1,070,980 bytes), 0 upgrades, 0 removals; no `.deb` payload downloaded or installed; see `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md` §8 and `evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json` |
+| RT-03 | `ca-certificates` exact version/hash/size and base-aware incremental delta | **CLOSED — BASE-AWARE APT SIMULATION VERIFIED; ZERO INCREMENTAL PACKAGES**; exact pinned base already contains `ca-certificates=20250419+deb13u1:all`; signed snapshot metadata SHA-256/size verified; simulation returned zero upgrades/installs/removals; see §9 and `WS_C_RT03_CA_BASE_AWARE_SIMULATION_V1.md` |
+| RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | **CLOSED — OWNER ACCEPTED METADATA-ONLY EVIDENCE**; export reproducibility, lock membership and hash references verified; see `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md` and Actions run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397). Existing pip-based dependency-install path was not exercised and is outside the accepted RT-04 closure scope. |
 | RT-05 | Final runtime UID/GID and filesystem/security policy ratification | APPROVED — UID/GID `10001:10001` and hardening controls ratified in §§16–17; implementation verification remains pending |
-| RT-06 | CA variant selection | APPROVED — Variant B (`ca-certificates=20250419+deb13u1`) ratified in §15; base-aware incremental package delta remains UNKNOWN |
+| RT-06 | CA variant selection | APPROVED — Variant B (`ca-certificates=20250419+deb13u1`) ratified in §15; RT-03 CLOSED — package already present in pinned base; zero incremental CA package actions |
 | RT-07 | Final derived image digest/SBOM/build receipt | UNKNOWN; no build authorized/performed |
+
+Owner disposition (2026-12-21): RT-04 is CLOSED on the basis of the accepted metadata-only ARM64 evidence. The controlled run verified the uv 0.10.0 tool archive before execution, generated two byte-identical locked exports, recorded exact SHA-256 values for `uv.lock` and the export, and validated all 15 exported package/version pairs plus all 80 exported hashes against matching lock entries. This closure does not claim that the existing pip-based dependency-install workflow was exercised or independently hardened; no project dependencies were installed. The accepted evidence record is `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md`; workflow run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397).
 
 ## 8. Evidence and explicit non-actions
 
@@ -173,16 +176,35 @@ No health check, import test, TLS test, image inspection or container execution 
 - Exact CA package metadata: `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
 - Existing Python dependency lock/import evidence is recorded in `WS_C_ARM64_DEPENDENCY_AUDIT.md` and `WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
 
-This task performs documentation and review of already available metadata only. No image pull, build, package archive download, package installation, provisioning, container/engine start, candidate load, TLS endpoint test or benchmark is authorized or performed. Revision-007 remains FROZEN / UNCHANGED.
+RT-01/RT-02 evidence disposition (supersedes the earlier metadata-only assessment in this section): RT-01 is **CLOSED — INSTALLED INVENTORY VERIFIED** based on the owner-approved read-only inspection of the exact pinned ARM64 child digest. Four OCI layer blobs were downloaded and verified; only selected dpkg/APT database paths were reconstructed, without running the image. The resulting 87 installed package/version/architecture tuples (74 arm64, 13 all) reconcile exactly with the 87 architecture-qualified binary PURLs in the digest-bound SPDX SBOM; the 35 unqualified PURLs are source-package references. See `WS_C_RT01_BASE_IMAGE_PACKAGE_INVENTORY_EVIDENCE_V1.md` §2.7 and inventory JSON SHA-256 `c9a46a7339f0324e2a1108242ef0fce832925fa4b8fd68f675ec17e0dae54d8f`; inspection run [50899714792](https://github.com/shubinlabs/human-life-architecture/actions/runs/50899714792).
 
+RT-02 is **CLOSED — BASE-AWARE APT SIMULATION VERIFIED**. The exact inspected dpkg status and APT extended-state files were used with signed Debian Snapshot metadata to simulate 10 new ARM64 packages (1,070,980 bytes), zero upgrades, zero removals and zero not-upgraded packages. No `.deb` payload was downloaded or installed. See `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md` §8, simulation JSON SHA-256 `6eb8be254dd72b1125a80be41769684054f3a5e1dc79323cccac70bc36320132`, and Actions run [50901007187](https://github.com/shubinlabs/human-life-architecture/actions/runs/50901007187).
+
+RT-01 through RT-04 are **CLOSED** within their bounded evidence scopes. RT-07's derived-image/build receipt remains unresolved. The runtime recipe is NOT BUILD-READY. No image build, package archive download/install, provisioning, container/engine start, candidate load, TLS endpoint test or benchmark was performed. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 9. RT-03 base-aware CA package delta — verified — 2026-12-22
+
+The owner-approved CA trust-store package is already present in the exact pinned ARM64 base at the owner-ratified version. A separate signed-snapshot APT simulation verified that no incremental CA package action is required.
+
+- Workflow: [GitHub Actions run 50923438162](https://github.com/shubinlabs/human-life-architecture/actions/runs/50923438162), SUCCESS.
+- Base-aware job: `Verify CA package is already present in the pinned ARM64 base`, job ID `157197582817`, SUCCESS.
+- Artifact: `p07-rt03-ca-base-aware-arm64-simulation`, ID `17489883794`; ZIP SHA-256 `74f196bfb33e6a2abd287883c75d2e26fea92beeea46ac0f1255e7d535d1ea14`.
+- Normalized JSON SHA-256: `8fe2f3bcaa095749ad5096f40159cbde474cfebba9cce2ae8eb02b240bd613c0`.
+- Target: `ca-certificates=20250419+deb13u1:all`; base dpkg status reports `install ok installed`; APT mark is not-listed-as-auto.
+- Signed snapshot: `20261219T084158Z`, suites `trixie` and `trixie-security`; package metadata filename `pool/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb`, size 160,720 bytes, SHA-256 `c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54`.
+- Exact RT-01 base dpkg status SHA-256 `fe4cce1f787a07f532c4eec2f1d22af33d52b8ed54495e48beb3c1875c3eb870`; APT extended_states SHA-256 `0b4e49a4a831504a83c4fb788151a7dde6d98b472211c3504d6e24e0d0200146`.
+- Simulation: `0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded`. No .deb payload downloaded; no package installed; both copied base-state hashes remained unchanged; no container/image created.
+
+**RT-03: CLOSED — base-aware incremental CA package delta is zero.** The earlier 21-package empty-status CA closure remains a conservative reference profile; it is not an incremental install list for the pinned base. RT-07 remains UNKNOWN and the runtime recipe remains NOT BUILD-READY. No image build, provisioning, container/engine startup, endpoint test, candidate load or benchmark is authorized by this evidence. Revision-007 remains FROZEN / UNCHANGED.
 
 ## 15. Owner decision — system CA trust store — 2026-12-20
 
 **APPROVED BY OWNER: Variant B.** The common ARM64 Python runtime shall include Debian `ca-certificates`, using the metadata-verified package version `20250419+deb13u1` from snapshot `20261219T084158Z`. The corresponding empty-status reference closure is 21 packages / 9,511,444 bytes, with a three-package delta (`ca-certificates`, `debconf`, `openssl`) of 1,770,644 bytes over the no-CA profile. Exact hashes and sizes remain in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
 
-This approval selects the system trust-store design only. It does not claim the three packages are all incremental to the pinned Python base; base-aware package delta remains UNKNOWN. Private/internal CA roots must still be supplied separately where needed, mounted read-only, and must not be replaced by disabling TLS verification.
+This approval selects the system trust-store design only. The three-package / 1,770,644-byte delta is an empty-status reference closure, not the pinned-base incremental plan; RT-03 verifies that the approved CA package is already installed and the incremental CA package delta is zero. Private/internal CA roots must still be supplied separately where needed, mounted read-only, and must not be replaced by disabling TLS verification.
 
-**Authorization boundary:** this decision does NOT authorize image pull, image build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Those actions require separate explicit authorization. The Dockerfile remains a non-executable skeleton until the base-aware APT plan and hash-verified Python installer/export are resolved.
+**Authorization boundary:** this decision does NOT authorize image pull, image build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Those actions require separate explicit authorization. The Dockerfile remains a non-executable skeleton until the exact executable Python dependency-install path is resolved and separately validated.
 
 
 ## 16. Owner decision — runtime UID/GID — 2026-12-20

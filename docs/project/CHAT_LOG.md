@@ -829,3 +829,15 @@ User confirmed that the project must be called **HLA**. Legacy `прежнее �
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
 - No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — PR #78 merge and next P-07.5 work
+
+Пользователь отдельно подтвердил merge HLA PR #78 методом merge commit. Перед вызовом проверены неизменность head `2bc66df65a50b05132870afc7348711d744a4c01`, неизменность pre-merge main `242ef0756a98a40def74f7c59810860a4cbbb618` и 6/6 SUCCESS exact-head checks. Merge commit `ff846b537aa3fdddb6640606ed4bdd41df39b755`; post-merge read-back подтвердил, что main указывает на него.
+
+PR #79 и PCS PR #8 сохранены OPEN/DRAFT/UNMERGED. Следующий этап — проверить PR #72 → #73 → #74 → #75 → #76 по зависимостям и сопоставить evidence с уже обновлённым main. RT-03 и RT-07 остаются UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime/build/provisioning действий не выполнялось. Revision-007 не менялся.
+
+
+## 2026-12-22 — RT-03 base-aware CA package delta closed
+
+Проверка RT-01 inventory показала, что pinned ARM64 base уже содержит `ca-certificates=20250419+deb13u1:all`. Выполнен отдельный APT simulation на подписанном Debian Snapshot `20261219T084158Z` с точными dpkg status и extended_states. Run #50923438162 SUCCESS: `0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded`. Артефакт #17489883794, ZIP SHA-256 `74f196bfb33e6a2abd287883c75d2e26fea92beeea46ac0f1255e7d535d1ea14`; JSON SHA-256 `8fe2f3bcaa095749ad5096f40159cbde474cfebba9cce2ae8eb02b240bd613c0`. .deb не загружались, пакеты не устанавливались, dpkg status/extended_states не изменились. RT-03 закрыт; RT-07 остаётся UNKNOWN; runtime recipe NOT BUILD-READY. Revision-007 не менялся.
