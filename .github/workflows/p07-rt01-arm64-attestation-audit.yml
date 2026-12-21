@@ -1,0 +1,165 @@
+name: P-07 WS-C RT-01 ARM64 registry attestation audit
+
+on:
+  push:
+    branches:
+      - "docs/p07-rt01-base-package-inventory-evidence"
+    paths:
+      - ".github/workflows/p07-rt01-arm64-attestation-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-attestations:
+    name: Inspect only OCI manifests and in-toto attestation blobs
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Resolve pinned index, ARM64 child and its attestation manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p rt01-attestation-evidence
+          expected_index='sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534'
+          expected_child='sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72'
+          token="$(curl -fsSL 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/python:pull' | jq -r '.token')"
+          test -n "$token"
+          accept='application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json'
+          curl -fsSL -D index.headers -H "Authorization: Bearer $token" -H "Accept: $accept" \
+            "https://registry-1.docker.io/v2/library/python/manifests/$expected_index" -o index.json
+          index_header="$(awk 'BEGIN{IGNORECASE=1} /^Docker-Content-Digest:/ {gsub("\\r",""); print $2}' index.headers | tail -1)"
+          index_hash="sha256:$(sha256sum index.json | cut -d' ' -f1)"
+          test "$index_header" = "$expected_index"
+          test "$index_hash" = "$expected_index"
+          child="$(jq -r --arg d "$expected_child" '.manifests[] | select(.digest==$d and .platform.os=="linux" and .platform.architecture=="arm64" and (.platform.variant // "v8")=="v8") | .digest' index.json)"
+          test "$child" = "$expected_child"
+          mapfile -t attestations < <(jq -r --arg d "$expected_child" '.manifests[] | select(.annotations["vnd.docker.reference.type"]=="attestation-manifest" and .annotations["vnd.docker.reference.digest"]==$d and .platform.os=="unknown" and .platform.architecture=="unknown") | .digest' index.json)
+          test "${#attestations[@]}" -eq 1
+          attestation_digest="${attestations[0]}"
+          curl -fsSL -D attestation.headers -H "Authorization: Bearer $token" \
+            -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+            "https://registry-1.docker.io/v2/library/python/manifests/$attestation_digest" -o attestation-manifest.json
+          attestation_header="$(awk 'BEGIN{IGNORECASE=1} /^Docker-Content-Digest:/ {gsub("\\r",""); print $2}' attestation.headers | tail -1)"
+          attestation_hash="sha256:$(sha256sum attestation-manifest.json | cut -d' ' -f1)"
+          test "$attestation_header" = "$attestation_digest"
+          test "$attestation_hash" = "$attestation_digest"
+          jq -e '.schemaVersion==2 and (.layers|length)>0 and all(.layers[]; .mediaType=="application/vnd.in-toto+json")' attestation-manifest.json >/dev/null
+          jq -n --arg index "$expected_index" --arg child "$expected_child" --arg attestation "$attestation_digest" \
+            '{index_digest:$index, arm64_child_digest:$child, attestation_manifest_digest:$attestation, platform:"linux/arm64/v8"}' \
+            > rt01-attestation-evidence/manifest-chain.json
+          printf 'Verified OCI index digest: %s\n' "$index_hash"
+          printf 'Verified ARM64 child manifest digest: %s\n' "$child"
+          printf 'Verified attestation manifest digest: %s\n' "$attestation_hash"
+          printf 'Attestation layer count: %s\n' "$(jq '.layers|length' attestation-manifest.json)"
+          printf 'Attestation descriptor annotations: %s\n' "$(jq -c --arg d "$attestation_digest" '.manifests[] | select(.digest==$d) | .annotations' index.json)"
+          cp index.json attestation-manifest.json rt01-attestation-evidence/
+
+      - name: Fetch and verify in-toto blobs only (never fetch image layers)
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(curl -fsSL 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/python:pull' | jq -r '.token')"
+          while IFS= read -r layer; do
+            digest="$(jq -r '.digest' <<<"$layer")"
+            expected_size="$(jq -r '.size' <<<"$layer")"
+            predicate_type="$(jq -r '.annotations["in-toto.io/predicate-type"] // "UNSPECIFIED"' <<<"$layer")"
+            filename="${digest#sha256:}.intoto.json"
+            curl -fsSL -H "Authorization: Bearer $token" \
+              "https://registry-1.docker.io/v2/library/python/blobs/$digest" \
+              -o "rt01-attestation-evidence/$filename"
+            actual_digest="sha256:$(sha256sum "rt01-attestation-evidence/$filename" | cut -d' ' -f1)"
+            actual_size="$(wc -c < "rt01-attestation-evidence/$filename" | tr -d ' ')"
+            test "$actual_digest" = "$digest"
+            test "$actual_size" = "$expected_size"
+            jq -e '._type and .predicateType and (.subject|type=="array")' "rt01-attestation-evidence/$filename" >/dev/null
+            printf '%s\t%s\t%s\t%s\n' "$digest" "$actual_size" "$predicate_type" "$filename" \
+              >> rt01-attestation-evidence/layers.tsv
+            printf 'Verified in-toto blob: %s size=%s predicate-type=%s\n' "$digest" "$actual_size" "$predicate_type"
+          done < <(jq -c '.layers[] | select(.mediaType=="application/vnd.in-toto+json")' rt01-attestation-evidence/attestation-manifest.json)
+          test -s rt01-attestation-evidence/layers.tsv
+
+      - name: Validate subjects and summarize SBOM/provenance contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+          root = pathlib.Path("rt01-attestation-evidence")
+          expected = "fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72"
+          report = {"expected_subject_sha256": expected, "attestations": [], "debian_packages": []}
+          failed = False
+          for path in sorted(root.glob("*.intoto.json")):
+              statement = json.loads(path.read_text())
+              subjects = statement.get("subject") or []
+              subject_digests = [s.get("digest", {}).get("sha256", "") for s in subjects]
+              subject_ok = expected in subject_digests
+              predicate_type = statement.get("predicateType", "")
+              record = {
+                  "file": path.name,
+                  "predicate_type": predicate_type,
+                  "subject_digests": subject_digests,
+                  "subject_matches_pinned_child": subject_ok,
+              }
+              if not subject_ok:
+                  failed = True
+              predicate = statement.get("predicate") or {}
+              if predicate_type == "https://spdx.dev/Document":
+                  spdx = predicate
+                  packages = spdx.get("packages") or []
+                  deb_count = 0
+                  for package in packages:
+                      name = package.get("name")
+                      version = package.get("versionInfo")
+                      purls = [
+                          ref.get("referenceLocator", "")
+                          for ref in package.get("externalRefs", [])
+                          if ref.get("referenceType", "").lower() == "purl"
+                      ]
+                      deb_purls = [p for p in purls if p.startswith("pkg:deb/")]
+                      if deb_purls:
+                          deb_count += 1
+                          archs = []
+                          for purl in deb_purls:
+                              m = re.search(r"(?:\?|&)arch=([^&]+)", purl)
+                              if m:
+                                  archs.append(m.group(1))
+                          report["debian_packages"].append({
+                              "name": name, "version": version,
+                              "architecture": sorted(set(archs)) or ["NOT_EXPOSED_IN_PURL"],
+                              "purl": deb_purls[0],
+                          })
+                  record.update({
+                      "spdx_version": spdx.get("spdxVersion"),
+                      "package_count_total": len(packages),
+                      "debian_package_count_by_purl": deb_count,
+                      "creator": (spdx.get("creationInfo") or {}).get("creators", []),
+                      "has_package_names_and_versions": all(p.get("name") and p.get("versionInfo") for p in packages),
+                      "all_debian_purls_have_arch": all(
+                          re.search(r"(?:\?|&)arch=([^&]+)", p["purl"])
+                          for p in report["debian_packages"]
+                      ),
+                  })
+              elif "slsa.dev/provenance" in predicate_type:
+                  record.update({
+                      "builder": (predicate.get("builder") or {}).get("id"),
+                      "build_type": predicate.get("buildType"),
+                      "materials_count": len(predicate.get("materials") or predicate.get("buildDefinition", {}).get("resolvedDependencies", [])),
+                  })
+              report["attestations"].append(record)
+          report["debian_packages"].sort(key=lambda p: (p.get("name") or "", p.get("version") or ""))
+          report["has_spdx_sbom"] = any(a["predicate_type"] == "https://spdx.dev/Document" for a in report["attestations"])
+          report["all_attestation_subjects_match"] = all(a["subject_matches_pinned_child"] for a in report["attestations"])
+          (root / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
+          print(json.dumps(report, indent=2))
+          if not report["has_spdx_sbom"] or not report["all_attestation_subjects_match"]:
+              sys.exit("FAIL: missing SPDX SBOM or attestation subject mismatch")
+          PY
+
+      - name: Upload metadata-only attestation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: p07-rt01-arm64-registry-attestation-evidence
+          path: rt01-attestation-evidence/
+          if-no-files-found: error
+          retention-days: 30
