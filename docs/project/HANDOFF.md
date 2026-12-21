@@ -1,9 +1,9 @@
 # HLA — передача контекста
 
-**Версия:** 1.3.68  
+**Версия:** 1.3.69  
 **Актуально на:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture · branch main
-**Активная рабочая ветка:** `integration/stage-03-p07-wsc-into-main-2026-12-22`
+**Активная рабочая ветка:** `fix/p07-wsc-metadata-only-no-deb-download-2026-12-22`
 
 ## Обязательный протокол
 
@@ -1024,3 +1024,16 @@ Next action: complete the migrated GitHub Actions P-07.5 evidence workflow, insp
 - The WS-C ARM64 runtime manifest audit ran twice on PR #78 exact heads: run 50907101495 (`0a7ff8b`) and run 50907365911 (`1cbb98c`), both SUCCESS. Each run downloaded `libpq5_17.12-0+deb13u1_arm64.deb` to verify SHA-256 and package metadata; neither installed it. This was an unintended repeat of the earlier CI boundary deviation and is explicitly disclosed.
 - Corrective safeguard: `.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml` is now manual-dispatch only. Automatic `push` and `pull_request` triggers were removed so a future PR synchronization cannot download the package payload implicitly. No manual dispatch was performed.
 - The separate Debian snapshot closure audit remains metadata-only (`apt-get -s`, no binary payload download, no package installation). No target-runtime installation, image build, provisioning, container/database startup, endpoint test, candidate load or benchmark occurred.
+
+
+
+## 2026-12-22 — PR #79 metadata-only audit completed
+
+- PR #79 now includes PR-triggered metadata-only workflow `.github/workflows/p07-wsc-pr-metadata-only-audit.yml`, commit `7ba08c99ac6b15c21bf3d7a8de30bddf3230609d`; read-back blob SHA `179da73d18cbaf7e980a3a4b6a96f823e1b5ff48`.
+- Exact-head PR event produced metadata-only audit run #50916662203 SUCCESS and no-deb guard run #50916662143 SUCCESS. Audit job and all substantive steps succeeded.
+- Artifact #17486484230 was downloaded and inspected: JSON schema 1.0.0; target libpq5 17.12-0+deb13u1 arm64; 18-package closure; signed metadata SHA-256 matches approved value; `binary_payloads_downloaded=false`, `packages_installed=false`, `containers_or_images_created=false`. ZIP SHA-256 `0bffec69a64aecd592efefac1a570a09c6a31e04f3af6d21663069bc507b5a79`. Published SHA is metadata evidence, not an independently hashed package payload.
+- PR #78 workflow boundary review completed. The only explicit Debian `.deb` payload download found was in the old runtime manifest workflow, now corrected on PR #79. Other reviewed workflows either resolve signed metadata, run synthetic checks, or install Python-level dependencies. The Package 5 search benchmark workflow is capable of starting PostgreSQL/OpenSearch service containers when manually dispatched; it was not invoked. The dependency-lock workflow has `contents: write` and a branch-push behavior on its designated source branch; it was not invoked. Neither workflow was used for provisioning or benchmarking.
+- Historical runs #50907101495 and #50907365911 did download the package payload; no installation occurred. This remains a disclosed historical deviation. The new audit does not retroactively erase those events.
+- No provisioning, package installation, image build, container/database startup, endpoint test, candidate load or benchmark occurred. No changes to `main`; no merge; Revision-007 unchanged.
+- Current HLA status: Stage 3/16 In Progress; Track P-07.5; RT-01/02/04 CLOSED; RT-03/RT-07 UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. PR #78 and #79 remain Draft/Open/Unmerged.
+- Next: review PR #78 with this audit evidence, retain explicit owner approval as a separate prerequisite for any merge; continue P-07.5 only within existing constraints.
