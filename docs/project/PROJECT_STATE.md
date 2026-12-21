@@ -1,6 +1,6 @@
 # HLA — текущее состояние проекта
 
-**Версия документа:** 1.1.87  
+**Версия документа:** 1.1.88  
 **Дата актуализации:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture  
 **Ветка:** main
@@ -1234,3 +1234,10 @@ Stage 3 remains In Progress; physical model remains Draft; physical audit 1.11.1
 - The separate Debian snapshot closure run used signed repository metadata and `apt-get -s`; it records `binary_payloads_downloaded=false` and `packages_installed=false`. The CA closure audit and synthetic readiness/growth tests completed successfully.
 - Mermaid validation installed its pinned CLI as an ephemeral CI tool. No target-runtime package installation, image build/provisioning, container/engine or database startup, endpoint test, candidate load or performance benchmark occurred.
 - PR #78 remains Draft/Open/Unmerged; `main` remains at `242ef0756a98a40def74f7c59810860a4cbbb618`. Do not merge pending owner review of the CI download deviation.
+
+
+## 2026-12-22 — WS-C package-payload CI safeguard
+
+- The WS-C ARM64 runtime manifest audit ran twice on PR #78 exact heads: run 50907101495 (`0a7ff8b`) and run 50907365911 (`1cbb98c`), both SUCCESS. Each run downloaded `libpq5_17.12-0+deb13u1_arm64.deb` to verify SHA-256 and package metadata; neither installed it. This was an unintended repeat of the earlier CI boundary deviation and is explicitly disclosed.
+- Corrective safeguard: `.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml` is now manual-dispatch only. Automatic `push` and `pull_request` triggers were removed so a future PR synchronization cannot download the package payload implicitly. No manual dispatch was performed.
+- The separate Debian snapshot closure audit remains metadata-only (`apt-get -s`, no binary payload download, no package installation). No target-runtime installation, image build, provisioning, container/database startup, endpoint test, candidate load or benchmark occurred.

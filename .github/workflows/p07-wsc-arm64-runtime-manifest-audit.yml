@@ -1,14 +1,8 @@
 name: P-07 WS-C ARM64 runtime manifest audit
 
+# Manual-only: this audit downloads the pinned libpq5 .deb payload for byte-level
+# verification. Do not run it automatically on pushes or pull requests.
 on:
-  push:
-    branches:
-      - "stage-03/p07-wsc-wse-contracts-v1"
-    paths:
-      - ".github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml"
-  pull_request:
-    paths:
-      - ".github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml"
   workflow_dispatch:
 
 permissions:
