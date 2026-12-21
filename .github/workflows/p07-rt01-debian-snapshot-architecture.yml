@@ -73,67 +73,72 @@ jobs:
                       return response.status, response.read(), None
               except urllib.error.HTTPError as exc:
                   return exc.code, exc.read(), str(exc)
+          def enc(value):
+              return urllib.parse.quote(value, safe="")
           for line in (root / "queries.tsv").read_text().splitlines():
               package, version = line.split("\\t", 1)
-              encoded_package = urllib.parse.quote(package, safe="")
-              encoded_version = urllib.parse.quote(version, safe="")
-              versions_url = "https://snapshot.debian.org/mr/binary/{}/".format(encoded_package)
-              versions_status, versions_raw, versions_error = get_json(versions_url)
+              versions_url = "https://snapshot.debian.org/mr/binary/{}/".format(enc(package))
+              versions_status, versions_raw, _ = get_json(versions_url)
               versions_payload = json.loads(versions_raw) if versions_status == 200 else {}
-              available_versions = sorted({
-                  item.get("binary_version") or item.get("version")
-                  for item in versions_payload.get("result", [])
-                  if item.get("binary_version") or item.get("version")
-              })
-              exact_url = "https://snapshot.debian.org/mr/binary/{}/{}/binfiles".format(encoded_package, encoded_version)
+              available_versions = sorted({item.get("binary_version") or item.get("version") for item in versions_payload.get("result", []) if item.get("binary_version") or item.get("version")})
+              exact_url = "https://snapshot.debian.org/mr/binary/{}/{}/binfiles".format(enc(package), enc(version))
               exact_status, exact_raw, exact_error = get_json(exact_url)
               exact_payload = json.loads(exact_raw) if exact_status == 200 else {}
-              result = exact_payload.get("result", [])
-              raw_path = root / "raw" / (package + ".json")
-              raw_path.write_bytes(exact_raw)
-              versions_path = root / "raw" / (package + "-versions.json")
-              versions_path.write_bytes(versions_raw)
-              architectures = sorted({item.get("architecture") for item in result if item.get("architecture")})
+              exact_result = exact_payload.get("result", [])
+              exact_arches = sorted({item.get("architecture") for item in exact_result if item.get("architecture")})
+              source_url = "https://snapshot.debian.org/mr/package/{}/{}/binpackages".format(enc(package), enc(version))
+              source_status, source_raw, source_error = get_json(source_url)
+              source_payload = json.loads(source_raw) if source_status == 200 else {}
+              source_result = source_payload.get("result", [])
+              binary_candidates = []
+              for item in source_result:
+                  binary_name, binary_version = item.get("name"), item.get("version")
+                  if not binary_name or not binary_version:
+                      continue
+                  binary_url = "https://snapshot.debian.org/mr/binary/{}/{}/binfiles".format(enc(binary_name), enc(binary_version))
+                  binary_status, binary_raw, _ = get_json(binary_url)
+                  binary_payload = json.loads(binary_raw) if binary_status == 200 else {}
+                  binary_result = binary_payload.get("result", [])
+                  binary_candidates.append({
+                      "name": binary_name, "version": binary_version,
+                      "http_status": binary_status,
+                      "architectures": sorted({x.get("architecture") for x in binary_result if x.get("architecture")}),
+                      "records": len(binary_result),
+                      "raw_sha256": hashlib.sha256(binary_raw).hexdigest(),
+                  })
+                  time.sleep(0.08)
+              raw_dir = root / "raw"
+              (raw_dir / (package + "-binary-versions.json")).write_bytes(versions_raw)
+              (raw_dir / (package + "-binary-binfiles.json")).write_bytes(exact_raw)
+              (raw_dir / (package + "-source-binpackages.json")).write_bytes(source_raw)
               rows.append({
-                  "package": package,
-                  "version": version,
-                  "versions_endpoint": versions_url,
-                  "versions_http_status": versions_status,
-                  "exact_version_listed": version in available_versions,
-                  "available_versions": available_versions,
-                  "exact_binfiles_endpoint": exact_url,
-                  "exact_http_status": exact_status,
-                  "exact_error": exact_error,
-                  "architecture_values": architectures,
-                  "binary_file_records": len(result),
-                  "raw_binfiles": str(raw_path),
-                  "raw_binfiles_sha256": hashlib.sha256(exact_raw).hexdigest(),
-                  "raw_versions": str(versions_path),
-                  "raw_versions_sha256": hashlib.sha256(versions_raw).hexdigest(),
-                  "records": result,
+                  "package": package, "version": version,
+                  "binary_versions_http_status": versions_status,
+                  "binary_version_listed": version in available_versions,
+                  "binary_versions_available": available_versions,
+                  "binary_binfiles_http_status": exact_status,
+                  "binary_binfiles_error": exact_error,
+                  "binary_architectures": exact_arches,
+                  "source_binpackages_http_status": source_status,
+                  "source_binpackages_error": source_error,
+                  "source_binary_candidates": binary_candidates,
+                  "raw_binary_versions_sha256": hashlib.sha256(versions_raw).hexdigest(),
+                  "raw_binary_binfiles_sha256": hashlib.sha256(exact_raw).hexdigest(),
+                  "raw_source_binpackages_sha256": hashlib.sha256(source_raw).hexdigest(),
               })
-              time.sleep(0.15)
-          summary = {
-              "source": "Debian Snapshot machine-readable binary package metadata API",
-              "endpoint_template": "https://snapshot.debian.org/mr/binary/{package}/{version}/binfiles",
-              "scope": "metadata only; no .deb downloads",
-              "queried": len(rows),
-              "results": rows,
-          }
-          encoded = json.dumps(summary, indent=2, sort_keys=True).encode()
-          (root / "architecture-resolution.json").write_bytes(encoded)
-          (root / "architecture-resolution.sha256").write_text(hashlib.sha256(encoded).hexdigest() + "  architecture-resolution.json\\n")
+              time.sleep(0.08)
+          summary = {"source":"Debian Snapshot machine-readable metadata API","scope":"metadata only; no .deb downloads","queried":len(rows),"results":rows}
+          encoded_summary = json.dumps(summary, indent=2, sort_keys=True).encode()
+          (root / "architecture-resolution.json").write_bytes(encoded_summary)
+          (root / "architecture-resolution.sha256").write_text(hashlib.sha256(encoded_summary).hexdigest() + "  architecture-resolution.json\\n")
           print(json.dumps({
-              "queried": len(rows),
-              "version_list_200": sum(x["versions_http_status"] == 200 for x in rows),
-              "exact_binfiles_200": sum(x["exact_http_status"] == 200 for x in rows),
-              "exact_version_listed": sum(x["exact_version_listed"] for x in rows),
-              "single_architecture": sum(len(x["architecture_values"]) == 1 for x in rows),
-              "multiple_architectures": sum(len(x["architecture_values"]) > 1 for x in rows),
-              "no_architecture": sum(len(x["architecture_values"]) == 0 for x in rows),
-              "summary_sha256": hashlib.sha256(encoded).hexdigest(),
-              "packages": [{"package": x["package"], "version": x["version"], "versions_status": x["versions_http_status"], "exact_status": x["exact_http_status"], "listed": x["exact_version_listed"], "architectures": x["architecture_values"]} for x in rows],
-          }, indent=2))
+              "queried":len(rows),
+              "direct_binary_200":sum(x["binary_binfiles_http_status"]==200 for x in rows),
+              "source_binpackages_200":sum(x["source_binpackages_http_status"]==200 for x in rows),
+              "source_binary_candidates":sum(len(x["source_binary_candidates"]) for x in rows),
+              "summary_sha256":hashlib.sha256(encoded_summary).hexdigest(),
+              "packages":[{"package":x["package"],"version":x["version"],"direct_status":x["binary_binfiles_http_status"],"direct_architectures":x["binary_architectures"],"source_status":x["source_binpackages_http_status"],"source_binaries":[{"name":b["name"],"version":b["version"],"status":b["http_status"],"architectures":b["architectures"]} for b in x["source_binary_candidates"]]} for x in rows]
+          },indent=2))
           PY
       - name: Upload raw API responses and normalized evidence
         uses: actions/upload-artifact@v4
