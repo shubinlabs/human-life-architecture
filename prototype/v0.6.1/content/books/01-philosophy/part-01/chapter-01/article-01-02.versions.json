@@ -21,15 +21,24 @@
     },
     {
       "version": "0.4.0",
+      "date": "2026-12-19",
+      "status": "archived-editorial-draft",
+      "path": "versions/0.4.0.md",
+      "permalink": "?article=01-02&version=0.4.0",
+      "change_summary": "Предыдущая связная редакция, сохранённая без изменений перед подготовкой расширенной версии 0.5.0.",
+      "preview_url": "?article=01-02&version=0.4.0"
+    },
+    {
+      "version": "0.5.0",
       "date": null,
       "status": "editorial-draft",
       "path": "01-02-scientific-and-philosophical-knowledge.md",
       "permalink": null,
-      "change_summary": "Полностью переписана композиция и изложение: вместо каталога дисциплин — связное исследование того, как разные области знания объясняют одну человеческую историю.",
-      "preview_url": "?article=01-02&version=0.4.0"
+      "change_summary": "Расширен обзор научных и философских традиций; подробнее раскрыты отечественная психология, индийская, китайская, исламская и африканская философия; добавлены восемь классифицированных утверждений и расширенная библиография.",
+      "preview_url": "?article=01-02&version=0.5.0"
     }
   ],
-  "latest_version": "0.4.0",
+  "latest_version": "0.5.0",
   "published_version": null,
   "reader_default_version": "0.2.0",
   "preview_mode": true
