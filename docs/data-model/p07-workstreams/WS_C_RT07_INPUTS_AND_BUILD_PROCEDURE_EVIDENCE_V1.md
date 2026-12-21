@@ -1,0 +1,212 @@
+# WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
+
+**Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
+**Version:** 0.1.0  
+**Status:** PRE-BUILD DOCUMENTATION PACKAGE — TECHNICAL REVIEW REQUIRED — NOT BUILD-READY  
+**Date:** 2026-12-22  
+**Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
+
+## 1. Decision boundary
+
+This package covers only:
+
+- **RT07-A — Build Inputs:** consolidate the approved and evidence-backed source, base, OS, Python and hardening inputs, including explicit unknowns.
+- **RT07-B — Build Procedure:** specify the deterministic build sequence and identify the exact installer/install-command evidence still needed before the recipe can be declared build-ready.
+
+It does not close RT-07. It does not create a Dockerfile, execute a build, pull or inspect image layers, install packages, or claim that the final runtime image exists. RT07-C (build receipt) and RT07-D (runtime verification) remain future separately authorized work.
+
+## 2. Baseline and authoritative references
+
+The canonical recipe remains `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md` v0.1.1. This package supplements its unresolved build-input/procedure boundary; it does not silently replace or approve the recipe skeleton.
+
+| Input | Current value | Evidence / disposition |
+|---|---|---|
+| Target platform | `linux/arm64/v8` | Owner-ratified disposable synthetic-validation target |
+| Base image | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` | Owner-ratified immutable ARM64 child manifest |
+| OCI index | `sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534` | Previously metadata-verified; child digest is the build input |
+| OS | Debian 13 Trixie | Bound to the pinned base |
+| Debian snapshot | `20261219T084158Z`, suites `trixie` and `trixie-security`, component `main` | Signed metadata audit; historical Valid-Until handling must not disable signature verification |
+| libpq | `libpq5=17.12-0+deb13u1`, `arm64` | Owner-ratified; package SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` |
+| Base-aware libpq plan | 10 new packages; 0 upgrades; 0 removals; 0 not-upgraded | RT-02 exact-base simulation; metadata only, no package payload download/install |
+| System CA | `ca-certificates=20250419+deb13u1:all` | Owner-approved Variant B; RT-03 confirmed already installed in pinned base; zero incremental CA actions |
+| Python | `3.13.18` | Owner-ratified |
+| Direct Python dependencies | `psycopg==3.3.10`, `psycopg_pool==3.3.4`, `opensearch-py==3.2.0` | Owner-approved exact pins in `pyproject.toml` |
+| Python lock | `uv.lock` | Repository source of truth; RT-04 recorded SHA-256 `78d6aba1753e0c98ed73c2b697579ae85571776adbb9ffdc5763f13951e713e4` |
+| Python installer candidate | `uv==0.10.0` | RT-04 ARM64 tool archive was checked against official release sidecar before execution; archive URL and exact archive SHA-256 are not transcribed in the accepted RT-04 evidence record and must be recovered/recorded before build approval |
+| Runtime identity | UID/GID `10001:10001` | Owner-approved |
+| Runtime hardening | Read-only root filesystem; drop all capabilities; `no-new-privileges`; read-only secret mounts; private network; no public DB/search ports; no general egress during measurement | Owner-approved configuration baseline; implementation not yet verified |
+
+Authoritative evidence records:
+
+- `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md`
+- `WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`
+- `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`
+- `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`
+- `WS_C_RT01_BASE_IMAGE_PACKAGE_INVENTORY_V1.md`
+- `WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json`
+- `WS_C_RT03_CA_BASE_AWARE_SIMULATION_V1.md`
+- `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md`
+- `WS_C_ARM64_DEPENDENCY_AUDIT.md`
+- `pyproject.toml` and `uv.lock`
+
+## 3. RT07-A — Input manifest and closure rules
+
+### 3.1 Source identity
+
+The future build receipt must bind the exact HLA source commit and the hashes of at least:
+
+- runtime recipe and any eventual Dockerfile;
+- `pyproject.toml`;
+- `uv.lock`;
+- Debian package manifest and snapshot key metadata;
+- installer binary and installer verification metadata;
+- build scripts and build configuration.
+
+No branch name, mutable tag or floating package version may substitute for a commit or content digest in the receipt.
+
+### 3.2 Debian input rules
+
+1. Use only the pinned Debian snapshot timestamp and suites listed above.
+2. Preserve APT Release signature verification and validate the approved archive-key fingerprints and SHA-256 values before trusting repository metadata.
+3. Use the exact base-aware RT-02 package delta, not the 18-package empty-status reference closure as an install list.
+4. Do not request installation of the CA package again: RT-03 established that the approved exact package is already present in the pinned base.
+5. Do not run upgrades, use live mirrors, resolve unpinned versions, or include recommendations implicitly.
+6. Before build approval, the RT-02 evidence must be linked to the exact package manifest consumed by the proposed recipe; the recipe must assert the simulation's zero-upgrade/zero-remove/zero-not-upgraded constraints.
+
+### 3.3 Python input rules
+
+1. `uv.lock` is the sole resolution source; no resolver update is permitted during the eventual build.
+2. The direct dependency set is limited to the three owner-approved pins in §2.
+3. The accepted RT-04 export is metadata evidence: two exports were byte-identical; 15 package/version pairs and 80 hash references matched `uv.lock`; the export SHA-256 was `d7ae962551c4391e2627c8bda7c2e4e4900d3ac7104cf15bdbf6e00743c62078`.
+4. RT-04 did not install project dependencies and did not exercise the existing pip-based installation path. It must not be described as proof of a working final-image installation.
+5. The separate ARM64 dependency audit did successfully execute `uv sync --locked --no-install-project --no-build` on a hosted ARM64 runner and verified all three direct distribution versions. This is useful command-level evidence, but it is not an installation test inside the pinned Python base image.
+6. No additional direct dependency, source build, compiler toolchain or runtime package may be introduced without a separately documented owner decision.
+
+### 3.4 Installer provenance gap
+
+RT-04 states that the pinned ARM64 `uv` archive was checked against the official release sidecar, but its accepted evidence record does not preserve the archive's exact download URL, archive filename, platform target, sidecar contents and archive SHA-256 as explicit fields. Those values must be recovered from the original successful run/artifact or re-established through a separately approved metadata-only evidence action. Do not invent or infer the missing checksum.
+
+The future installer record must include:
+
+- official release URL and immutable version/platform-specific asset name;
+- expected checksum source and checksum value;
+- downloaded asset SHA-256;
+- signature/sidecar verification result and verification tool identity;
+- installer version output;
+- evidence artifact hash and source commit.
+
+## 4. RT07-B — Deterministic build procedure specification
+
+The following is a procedure contract, not an executable script or Dockerfile. Every step must be implemented and statically reviewed before a build is authorized.
+
+### B1 — Establish immutable build context
+
+- Check out the exact source commit.
+- Verify all input hashes against the RT07-A manifest.
+- Reject dirty/untracked inputs and mutable base references.
+- Set and assert target platform `linux/arm64/v8`.
+
+**Acceptance:** build context identity is machine-readable and reproducible.
+
+### B2 — Establish pinned OS package sources
+
+- Configure only the two fixed Debian snapshot suites.
+- Verify archive-key fingerprints and hashes.
+- Require signed Release metadata.
+- Apply the exact RT-02 incremental package list against the pinned base.
+- Assert no upgrades, removals or not-upgraded packages.
+- Avoid downloading or installing any package during this documentation phase.
+
+**Acceptance:** the proposed recipe's package inputs exactly match the base-aware evidence and cannot silently drift.
+
+### B3 — Establish the Python installer
+
+- Use only the recovered and hash-verified ARM64 `uv==0.10.0` artifact.
+- Do not install the resolver from an unpinned live package index in the final image build.
+- Keep `uv` in the build stage only; it must not become an application runtime dependency.
+- Record the installer artifact digest and provenance in the build manifest.
+
+**Acceptance:** exact installer bytes and provenance are known before a Dockerfile is build-ready.
+
+### B4 — Install the locked Python environment
+
+The candidate command supported by the existing ARM64 dependency audit is:
+
+```sh
+uv sync --locked --no-install-project --no-build
+```
+
+The future recipe must explicitly decide and document:
+
+- whether this command runs in a dedicated build stage or directly in the final stage;
+- the exact `UV_PROJECT_ENVIRONMENT` / virtual-environment path and how the runtime process resolves it;
+- how the lock and project metadata are copied into the build context;
+- how the environment is transferred to the final stage without copying build tools/caches;
+- how the final runtime `PATH` and entrypoint select the intended interpreter;
+- how hashes and binary-only policy are enforced for every installed distribution.
+
+No source distribution fallback is allowed. If a locked dependency lacks a compatible ARM64 wheel, the build must fail rather than silently compile from source.
+
+**Acceptance:** a static trace from lockfile to installed environment and final runtime interpreter exists. The command's prior runner success alone does not satisfy this criterion.
+
+### B5 — Final-stage hardening
+
+The eventual final stage must implement the owner-approved controls without adding unapproved runtime assumptions:
+
+- UID/GID `10001:10001`;
+- read-only root filesystem at runtime;
+- no Linux capabilities;
+- `no-new-privileges`;
+- private network and no public database/search ports;
+- read-only secret mounts;
+- no general internet egress during measurement windows;
+- no credentials, package caches, installer, compiler toolchain or temporary audit data in the final image.
+
+The recipe must distinguish image-build-time permissions from runtime container security settings; a Dockerfile alone cannot enforce every runtime control.
+
+**Acceptance:** each control has an explicit implementation location and a future verification method. Resource ceilings must remain UNKNOWN until separately approved.
+
+### B6 — Build receipt interface (future RT07-C)
+
+The build process, when separately authorized, must emit a single receipt linking:
+
+- source commit and all input hashes;
+- base index and ARM64 child digests;
+- Debian snapshot, signing-key identity and exact installed package inventory;
+- installer digest and Python lock/export hashes;
+- builder identity, build command and target platform;
+- final OCI index and ARM64 image digest;
+- SBOM and provenance attestations;
+- hashes of logs and evidence artifacts.
+
+This section defines required fields only. No build receipt is claimed to exist.
+
+## 5. Pre-build blockers and disposition
+
+| ID | Blocker | Required resolution | Current state |
+|---|---|---|---|
+| A-01 | Exact `uv` ARM64 asset URL/name/SHA-256 absent from accepted RT-04 record | Recover and verify exact asset metadata; record checksum and provenance | OPEN |
+| A-02 | RT-02 machine-readable package list must be bound to the final recipe input file | Define deterministic generated/checked package manifest and hash | OPEN |
+| B-01 | Final environment path and stage-transfer semantics are not specified | Define venv path, runtime PATH/entrypoint and multi-stage copy contract | OPEN |
+| B-02 | Binary-only enforcement must be proven for the exact final build invocation | Specify fail-closed flags and verify no source build fallback | OPEN |
+| B-03 | Final image package cleanup and build-stage separation are not implemented | Specify same-layer cleanup and final-stage exclusion rules | OPEN |
+| B-04 | Build command/Dockerfile remains a non-executable skeleton | Produce and statically review an executable recipe only after A/B blockers are closed | OPEN |
+| B-05 | No exact build-context manifest/receipt schema is implemented | Define schema and deterministic hash coverage | OPEN |
+
+**Readiness decision:** RT07-A is PARTIAL (approved inputs consolidated, but installer asset metadata and package-manifest binding remain open). RT07-B is SPECIFIED AT CONTRACT LEVEL / NOT IMPLEMENTED (the Python install path, environment transfer and fail-closed binary-only behavior still need exact implementation detail). **The runtime recipe is NOT BUILD-READY.**
+
+## 6. Explicit non-actions and authorization gates
+
+During preparation of this document:
+
+- no base image was pulled;
+- no image layers were downloaded or inspected;
+- no Debian package archive was downloaded;
+- no package was installed;
+- no Docker/OCI image was built;
+- no container or engine was created or started;
+- no provisioning, endpoint test, candidate load or benchmark was performed.
+
+RT07-C image build and RT07-D runtime verification each require separate explicit owner authorization. This document is not such authorization. No future action may infer permission from this evidence package or from the prior approval of base/dependency pins.
+
+Revision-007 remains **FROZEN / UNCHANGED**. Global Stage 3 remains In Progress. R-10 remains OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN and P07-G10 NOT PASSED unless a later canonical evidence update explicitly changes those statuses.
