@@ -163,11 +163,33 @@ A second metadata-only audit queried the Debian Snapshot machine-readable API fo
 
 The upstream Dockerfile and Docker Hub layer-history page provide useful corroboration of the image's build lineage, but neither proves the final installed package inventory. No image layer was pulled or downloaded, no package archive was downloaded or installed, and no container or engine was started.
 
+## 2.7 Read-only inspection of the exact pinned ARM64 package database
+
+The owner explicitly authorized read-only inspection of the package database for the exact pinned ARM64 child digest, including download of the necessary OCI layers, without running the image, installing packages or provisioning. The inspection completed successfully.
+
+- Workflow: [GitHub Actions run 50899714792](https://github.com/shubinlabs/human-life-architecture/actions/runs/50899714792), SUCCESS; workflow commit `f630625dc5172fb06058f4961cde647b5a3ab46d`; workflow blob `fd6941ffde60014d99157e96ecc0b87e3ca1be47`.
+- Artifact: `17481295994`; ZIP SHA-256 `ab75a4a30cf55fa9c3356256fe7c64b1b4b9b022e503d82051d9d7221905c985`.
+- Pinned OCI index digest verified: `sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534`.
+- Pinned child manifest digest verified: `sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`; config reports `linux/arm64`. Four layer blobs were downloaded and each digest and size verified. Only selected package-database paths were reconstructed; no arbitrary root filesystem extraction or image execution occurred.
+- Dpkg status contains 87 records, all `install ok installed`: 74 `arm64` and 13 `all`. `status` and `status-old` are byte-identical (SHA-256 `fe4cce1f787a07f532c4eec2f1d22af33d52b8ed54495e48beb3c1875c3eb870`).
+- APT `extended_states` is present (SHA-256 `0b4e49a4a831504a83c4fb788151a7dde6d98b472211c3504d6e24e0d0200146`): 60 installed records carry `Auto-Installed: 1`; 27 installed records are not listed as auto. The latter are reported as not-auto-marked, without asserting a separate explicit manual flag. No hold selections were found in dpkg status.
+- Durable normalized inventory: `evidence/WS_C_RT01_PINNED_ARM64_DPKG_INVENTORY_V1.json`; SHA-256 `c9a46a7339f0324e2a1108242ef0fce832925fa4b8fd68f675ec17e0dae54d8f`. It records all 87 installed package/version/architecture rows and APT mark state. The original artifact also preserves the selected raw package-database files and per-layer digests.
+
+### Reconciliation with the digest-bound SPDX SBOM
+
+- SPDX contains 169 package records, 148 Debian PURL rows and 122 unique Debian PURLs (26 duplicate rows).
+- The 122 unique Debian PURLs divide into 87 architecture-qualified binary-package PURLs and 35 architecture-unqualified source-package PURLs.
+- All 87 installed dpkg package/version/architecture tuples match the 87 qualified binary PURLs exactly: no installed binary package is missing from that set, and no extra qualified binary PURL remains unmatched.
+- All 35 unqualified source-package PURLs map through the previously captured Debian Snapshot source-to-binary crosswalk to at least one exact-version binary package present in the installed dpkg inventory. These 35 entries are source-package references, not 35 installed binary packages with missing architecture qualifiers.
+- Therefore, the earlier “35 missing architecture qualifiers” interpretation is corrected: the installed binary inventory is complete and architecture-consistent with the SBOM. Source-package PURLs retain no architecture qualifier by design.
+
+**RT-01 assessment:** the pinned child digest, installed dpkg package/version/architecture inventory, APT auto-mark state and hold state are now evidenced and reconciled against the SBOM. RT-01 is eligible for closure; RT-02 remains OPEN and must be handled as a separate base-aware APT simulation workstream.
+
 ## 7. Explicit non-actions and relationship to RT-02
 
-- No image pull, image build, runnable image-layer download or filesystem extraction. Only the OCI index/manifest metadata and the two in-toto attestation blobs described in §2.5 were retrieved.
+- No image build, provisioning, container/engine startup or image command execution. For the owner-approved RT-01 inspection in §2.7, the four exact pinned OCI layer blobs were downloaded and only selected dpkg/APT database files were reconstructed in a disposable runner.
 - No package archive download, package installation, removal or upgrade.
 - No provisioning, container creation/startup, PostgreSQL/OpenSearch startup, endpoint test, candidate load or benchmark.
 - No changes to Revision-007.
 
-RT-02 remains **OPEN**. It depends on a sufficiently complete RT-01 inventory plus the package-manager state and signed Debian snapshot metadata needed for a base-aware APT simulation. The Debian Snapshot metadata-only source-to-binary crosswalk is complete but insufficient for installed-inventory acceptance (§2.6). RT-01 remains OPEN pending separate owner authorization for read-only inspection of the exact pinned image's package database. The existing empty-status 18/21-package closures remain reference baselines only.
+RT-01 is **CLOSED — INSTALLED INVENTORY VERIFIED** on the basis of §2.7. RT-02 remains **OPEN** and is the next workstream: perform a base-aware APT simulation using the verified 87-package installed state and the approved Debian Snapshot metadata. No package archive download or installation is part of the simulation scope. The existing empty-status 18/21-package closures remain reference baselines only.
