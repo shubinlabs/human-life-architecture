@@ -1,9 +1,9 @@
 # WS-C — Debian ARM64 libpq5 Dependency Closure
 
 **Document ID:** P07-WS-C-DEBIAN-ARM64-LIBPQ5-CLOSURE  
-**Version:** 1.0.0  
-**Status:** METADATA VERIFIED — OWNER-RATIFIED TARGET PIN — NO PACKAGE INSTALLATION  
-**Date:** 2026-12-20  
+**Version:** 1.1.0  
+**Status:** BASE-AWARE APT SIMULATION VERIFIED — OWNER-RATIFIED TARGET PIN — NO PACKAGE INSTALLATION  
+**Date:** 2026-12-22  
 **Scope:** Complete binary dependency closure for the owner-ratified `libpq5=17.12-0+deb13u1` target on ARM64, for disposable synthetic validation only.
 
 ## 1. Result
