@@ -6,6 +6,11 @@ on:
       - audit/p07-rt01-readonly-dpkg-inspection
     paths:
       - .github/workflows/p07-rt01-readonly-dpkg-inspection.yml
+  pull_request:
+    branches:
+      - audit/p07-rt01-debian-snapshot-architecture
+    paths:
+      - .github/workflows/p07-rt01-readonly-dpkg-inspection.yml
 
 permissions:
   contents: read
