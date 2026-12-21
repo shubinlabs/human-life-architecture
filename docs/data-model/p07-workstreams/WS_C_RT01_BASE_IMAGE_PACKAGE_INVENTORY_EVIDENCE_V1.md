@@ -141,6 +141,22 @@ The following are explicitly insufficient on their own:
 
 A future read-only inventory inspection, if separately authorized, should capture `dpkg-query -W` output with full package/version/architecture fields, `/var/lib/dpkg/status`, and `apt-mark showmanual` / automatic-state information, all from the exact pinned child digest, with the command transcript and artifact hashes. It must not run `apt-get update`, install, remove, upgrade or otherwise mutate packages. This is a future fallback, not an action performed here.
 
+## 2.6 Debian Snapshot source-to-binary architecture crosswalk — metadata-only
+
+A second metadata-only audit queried the Debian Snapshot machine-readable API for all 35 unique Debian package/version PURLs without an architecture qualifier.
+
+- Workflow: [GitHub Actions run 50898966959](https://github.com/shubinlabs/human-life-architecture/actions/runs/50898966959), SUCCESS.
+- Workflow commit: `056779223121c63349490638de907c01f1df60c3`; workflow file Git blob SHA: `cbce3226cbcdea72fb46574bd883338e2fc74a22`.
+- Artifact: `17479563145`; ZIP SHA-256: `4e699a9dbb059754295d5ef928d3ebb1700b61c2c87b1ad2bf7ab56dfe35b437`.
+- Normalized `architecture-resolution.json` SHA-256: `d8395d877a6b87bf24708a7321ad8f6bb6bf9488119e7d9427f2159612879d6d`.
+- All 35 source-package `/mr/package/{name}/{version}/binpackages` endpoints returned HTTP 200 and yielded 1,149 source-to-binary candidate records.
+- The corresponding `/mr/binary/{name}/` lookup returned HTTP 200 for 13 names and HTTP 404 for 22 names; 11 exact binary-version matches were identified.
+- For 11 of the 35 SBOM names, the source package also publishes a binary package with the same name. The exact same-name binary-version records expose multiple architectures (8–20 architectures per exact version), including `arm64`; this does not uniquely identify the architecture installed in the pinned image.
+- For the other 24 names, the source package maps to differently named binary packages. The mapping does not establish which of those binary packages, if any, is installed in the image.
+- The audit preserved 70 raw JSON API responses and hashes. It did not download `.deb` files or image layers. No Debian Release/InRelease signature verification was performed as part of this API crosswalk.
+
+**Assessment:** the crosswalk clarifies source-to-binary naming and confirms that ARM64 builds exist for some exact same-name binary versions, but it cannot determine the installed binary package set or installed architecture for the pinned image. It therefore does not close the 35 missing qualifiers or supply dpkg status, manual/automatic marks, or held state. No SBOM architecture qualifiers have been rewritten or inferred.
+
 ## 6. RT-01 disposition
 
 **RT-01 remains OPEN.** A digest-bound SPDX 2.3 SBOM and SLSA v0.2 provenance have now been retrieved and verified for child digest `sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`. The provenance identifies the Docker Library builder and immutable source commit, and both in-toto subjects match the child digest. However, 35 of 122 unique Debian package/version PURLs omit architecture, and the SBOM does not expose the installed dpkg status database or package-manager marks. The evidence is therefore strong but incomplete against the RT-01 acceptance fields. No separate cryptographic publisher signature was verified.
@@ -154,4 +170,4 @@ The upstream Dockerfile and Docker Hub layer-history page provide useful corrobo
 - No provisioning, container creation/startup, PostgreSQL/OpenSearch startup, endpoint test, candidate load or benchmark.
 - No changes to Revision-007.
 
-RT-02 remains **OPEN**. It depends on a sufficiently complete RT-01 inventory plus the package-manager state and signed Debian snapshot metadata needed for a base-aware APT simulation. The next metadata-only refinement is to resolve the 35 missing architecture qualifiers against authoritative Debian Snapshot binary-package metadata where possible; that mapping must not be represented as proof of installed dpkg status. The existing empty-status 18/21-package closures remain reference baselines only.
+RT-02 remains **OPEN**. It depends on a sufficiently complete RT-01 inventory plus the package-manager state and signed Debian snapshot metadata needed for a base-aware APT simulation. The Debian Snapshot metadata-only source-to-binary crosswalk is complete but insufficient for installed-inventory acceptance (§2.6). RT-01 remains OPEN pending separate owner authorization for read-only inspection of the exact pinned image's package database. The existing empty-status 18/21-package closures remain reference baselines only.
