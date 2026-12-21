@@ -144,7 +144,7 @@ def main() -> None:
         last_error = None
         resolved = None
         for candidate in candidates:
-            timestamp = candidate["last_seen"]
+            timestamp = candidate["snapshot_timestamp"]
             sources = root / "sources.list"
             sources.write_text(
                 f"deb [arch=arm64 signed-by={keyring}] https://snapshot.debian.org/archive/debian/{timestamp}/ {SUITE_MAIN} main\n"
