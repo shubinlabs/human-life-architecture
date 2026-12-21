@@ -187,8 +187,18 @@ def main() -> None:
                     "apt-get", *common, "-s", "--no-install-recommends",
                     "install", f"{PACKAGE}:{ARCH}={VERSION}",
                 ])
-                if re.search(r"^Remv\s", simulation, re.MULTILINE):
-                    raise RuntimeError("APT simulation unexpectedly proposes package removals")
+                summary = re.search(
+                    r"(\d+) upgraded, (\d+) newly installed, (\d+) to remove and (\d+) not upgraded",
+                    simulation,
+                )
+                if not summary:
+                    raise RuntimeError("APT simulation did not emit the expected package-action summary")
+                upgraded, newly_installed, removed, not_upgraded = map(int, summary.groups())
+                if upgraded != 0 or removed != 0 or not_upgraded != 0:
+                    raise RuntimeError(
+                        "APT simulation must not upgrade, remove or leave packages not upgraded; "
+                        f"summary={summary.group(0)}"
+                    )
                 selected = {}
                 for line in simulation.splitlines():
                     match = re.match(r"^Inst\s+(\S+)(?:\s+\[[^]]*\])?\s+\((\S+)", line)
@@ -199,6 +209,10 @@ def main() -> None:
                     raise RuntimeError(f"APT did not resolve the exact target pin; selected={selected.get(PACKAGE)!r}")
                 if not selected:
                     raise RuntimeError("APT simulation returned no install actions")
+                if newly_installed != len(selected):
+                    raise RuntimeError(
+                        f"APT summary reports {newly_installed} new packages but parsed {len(selected)} Inst actions"
+                    )
                 packages = []
                 for name, version in sorted(selected.items()):
                     show = run(["apt-cache", *common, "show", f"{name}={version}"])
@@ -257,6 +271,13 @@ def main() -> None:
                     },
                     "package_count": len(packages),
                     "total_package_archive_bytes": sum(p["size_bytes"] for p in packages),
+                    "simulation_summary": summary.group(0),
+                    "simulation_counts": {
+                        "upgraded": upgraded,
+                        "newly_installed": newly_installed,
+                        "removed": removed,
+                        "not_upgraded": not_upgraded,
+                    },
                     "packages": packages,
                     "apt_update_log": update_output,
                     "apt_simulation_log": simulation,
