@@ -69,11 +69,12 @@ jobs:
           set -euo pipefail
           uv --version | grep -Fx 'uv 0.10.0'
           uv export --locked --format requirements.txt --no-emit-project \
-            --output-file "$RUNNER_TEMP/requirements-a.txt"
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          cp "$RUNNER_TEMP/requirements.txt" "$RUNNER_TEMP/requirements-first.txt"
           uv export --locked --format requirements.txt --no-emit-project \
-            --output-file "$RUNNER_TEMP/requirements-b.txt"
-          cmp --silent "$RUNNER_TEMP/requirements-a.txt" "$RUNNER_TEMP/requirements-b.txt"
-          cp "$RUNNER_TEMP/requirements-a.txt" "$RUNNER_TEMP/wsc-runtime-requirements.txt"
+            --output-file "$RUNNER_TEMP/requirements.txt"
+          cmp --silent "$RUNNER_TEMP/requirements-first.txt" "$RUNNER_TEMP/requirements.txt"
+          cp "$RUNNER_TEMP/requirements.txt" "$RUNNER_TEMP/wsc-runtime-requirements.txt"
           printf 'REPRODUCIBILITY=PASS (two exports byte-identical)\n'
 
           python - "$RUNNER_TEMP/wsc-runtime-requirements.txt" <<'PY'
@@ -87,8 +88,6 @@ jobs:
 
           def parse_pinned_requirement(raw):
               requirement = raw.split(";", 1)[0].strip()
-              if requirement.endswith("\\\\"):
-                  requirement = requirement[:-1].strip()
               name, separator, version = requirement.partition("==")
               if (
                   not separator
