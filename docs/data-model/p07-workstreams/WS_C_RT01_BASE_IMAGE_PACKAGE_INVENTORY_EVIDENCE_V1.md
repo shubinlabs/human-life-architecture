@@ -157,12 +157,15 @@ A second metadata-only audit queried the Debian Snapshot machine-readable API fo
 
 **Assessment:** the crosswalk clarifies source-to-binary naming and confirms that ARM64 builds exist for some exact same-name binary versions, but it cannot determine the installed binary package set or installed architecture for the pinned image. It therefore does not close the 35 missing qualifiers or supply dpkg status, manual/automatic marks, or held state. No SBOM architecture qualifiers have been rewritten or inferred.
 
-## 6. RT-01 disposition
+## 6. RT-01 disposition — historical metadata-only assessment, superseded by §2.7
 
-**RT-01 remains OPEN.** A digest-bound SPDX 2.3 SBOM and SLSA v0.2 provenance have now been retrieved and verified for child digest `sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72`. The provenance identifies the Docker Library builder and immutable source commit, and both in-toto subjects match the child digest. However, 35 of 122 unique Debian package/version PURLs omit architecture, and the SBOM does not expose the installed dpkg status database or package-manager marks. The evidence is therefore strong but incomplete against the RT-01 acceptance fields. No separate cryptographic publisher signature was verified.
+At the metadata-only checkpoint documented in this section, RT-01 remained OPEN because the registry SBOM did not expose installed dpkg state and the 35 unqualified PURLs had not yet been resolved. That was the correct disposition at that time; it is **not the current RT-01 status**.
 
-The upstream Dockerfile and Docker Hub layer-history page provide useful corroboration of the image's build lineage, but neither proves the final installed package inventory. No image layer was pulled or downloaded, no package archive was downloaded or installed, and no container or engine was started.
+The owner subsequently authorized a narrowly scoped read-only inspection of the exact pinned ARM64 child digest, including the necessary OCI layer downloads. The inspection and SBOM reconciliation are recorded in §2.7 below. On that later evidence, RT-01 is **CLOSED — INSTALLED INVENTORY VERIFIED**. The 35 unqualified PURLs are source-package references, not installed binary packages missing architecture qualifiers.
 
+The earlier trust limitation remains: the in-toto statements were digest-bound and their subject digests verified, but no separate DSSE/cosign publisher signature or transparency-log verification is claimed. This provenance limitation does not negate the independently verified installed dpkg inventory.
+
+RT-02 is separately **CLOSED — BASE-AWARE APT SIMULATION VERIFIED**; see §7 and the base-aware simulation record in `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md` §8. Runtime recipe readiness remains NOT BUILD-READY pending the other WS-C gates.
 ## 2.7 Read-only inspection of the exact pinned ARM64 package database
 
 The owner explicitly authorized read-only inspection of the package database for the exact pinned ARM64 child digest, including download of the necessary OCI layers, without running the image, installing packages or provisioning. The inspection completed successfully.
