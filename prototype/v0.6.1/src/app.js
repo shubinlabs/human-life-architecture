@@ -1,6 +1,6 @@
 import { authors, books, chapterArticles, chapterGroups, pageTitles } from './data/content.js';
 import { AuthorPopover } from './ui/author-popover.js';
-import { renderPage, getBookTitle } from './ui/renderers.js?v=20261220-01';
+import { renderPage, getBookTitle, setArticle02HtmlV050 } from './ui/renderers.js?v=20261220-01';
 import { ThemeController } from './ui/theme-controller.js';
 import { Toast } from './ui/toast.js';
 import { SidebarController } from './ui/sidebar-controller.js';
@@ -10,8 +10,8 @@ import { ArticleEditor } from './ui/article-editor.js';
 import { downloadArticlePdf } from './ui/article-pdf.js';
 
 const PAGE_IDS = new Set(Object.keys(pageTitles));
-const ARTICLE_02_VERSIONS = new Set(['0.2.0', '0.3.0', '0.4.0']);
-const DEFAULT_ARTICLE_02_VERSION = '0.4.0';
+const ARTICLE_02_VERSIONS = new Set(['0.2.0', '0.3.0', '0.4.0', '0.5.0']);
+const DEFAULT_ARTICLE_02_VERSION = '0.5.0';
 const INTERACTIVE_SELECTOR = '[data-page], [data-book], [data-chapter], [data-article], [data-author], [data-author-view], [data-toast], [data-download-pdf]';
 
 /**
@@ -418,4 +418,20 @@ class ArchitectureApp {
   }
 }
 
-new ArchitectureApp();
+async function loadArticle02V050() {
+  const response = await fetch(new URL('../content/books/01-philosophy/part-01/chapter-01/01-02-scientific-and-philosophical-knowledge.md', import.meta.url));
+  if (!response.ok) throw new Error(`Не удалось загрузить редакцию 0.5.0: HTTP ${response.status}`);
+  let markdown = await response.text();
+  markdown = markdown.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\s*/, '');
+  markdown = markdown.replace(/^# .+\\r?\\n(?:\\r?\\n\\*.*\\*\\s*)?/, '');
+  const authorButton = (_match, id, label) => `<button class="text-button" data-author="${id}" type="button">${label}</button>`;
+  markdown = markdown.replace(/\\[@author:([a-z0-9_-]+)\\|([^\\]]+)\\]/gi, authorButton);
+  if (!window.marked?.parse) throw new Error('Не загружен Markdown-рендерер.');
+  setArticle02HtmlV050(window.marked.parse(markdown));
+}
+
+loadArticle02V050().then(() => new ArchitectureApp()).catch((error) => {
+  console.error('Не удалось загрузить статью 1.2, редакцию 0.5.0:', error);
+  const content = document.getElementById('content');
+  if (content) content.innerHTML = '<section class="startup-error" role="alert"><h1>Не удалось загрузить статью</h1><p>Обновите страницу. Если ошибка повторится, сообщите разработчику.</p></section>';
+});
