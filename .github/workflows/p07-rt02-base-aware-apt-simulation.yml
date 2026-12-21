@@ -1,0 +1,54 @@
+name: P-07 RT-02 Base-aware ARM64 APT Simulation
+# Snapshot is pinned to 20261219T084158Z; simulation consumes the RT-01 package-db artifact.
+# The artifact records the exact snapshot timestamp, not a newly queried metasnap range.
+# Use the explicit snapshot_timestamp field throughout the resolver.
+
+on:
+  push:
+    branches:
+      - audit/p07-rt02-base-aware-apt-simulation
+    paths:
+      - .github/workflows/p07-rt02-base-aware-apt-simulation.yml
+      - scripts/p07_wsc_debian_snapshot_base_aware_simulation.py
+  pull_request:
+    paths:
+      - .github/workflows/p07-rt02-base-aware-apt-simulation.yml
+      - scripts/p07_wsc_debian_snapshot_base_aware_simulation.py
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  simulate:
+    name: Simulate libpq5 dependency delta against pinned ARM64 dpkg state
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Retrieve owner-approved read-only dpkg inventory artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: p07-rt01-readonly-dpkg-inspection
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50899714792
+          path: p07-rt01-readonly-dpkg-inspection
+
+      - name: Verify base package database and run signed snapshot APT simulation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s p07-rt01-readonly-dpkg-inspection/package-db/var/lib/dpkg/status
+          test -s p07-rt01-readonly-dpkg-inspection/package-db/var/lib/apt/extended_states
+          sudo /usr/bin/python3 scripts/p07_wsc_debian_snapshot_base_aware_simulation.py
+
+      - name: Upload base-aware APT simulation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: p07-rt02-base-aware-arm64-apt-simulation
+          path: p07-wsc-debian-arm64-libpq5-closure.json
+          if-no-files-found: error
+          retention-days: 90
