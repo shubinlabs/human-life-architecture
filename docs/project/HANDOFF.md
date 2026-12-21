@@ -1,6 +1,6 @@
 # HLA — передача контекста
 
-**Версия:** 1.3.66  
+**Версия:** 1.3.67  
 **Актуально на:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture · branch main
 **Активная рабочая ветка:** `integration/stage-03-p07-wsc-into-main-2026-12-22`
@@ -1008,3 +1008,12 @@ Next action: complete the migrated GitHub Actions P-07.5 evidence workflow, insp
 - PR #72–#76 remain separate, Draft/Open/Unmerged downstream PRs; their exact bases, heads, conflicts and exact-head CI must be rechecked after this base integration. No claim that those PR changes are included in the integration commit.
 - No merge to `main`; no image build, provisioning, package installation, container/engine startup, PostgreSQL/OpenSearch startup, endpoint test, candidate load or benchmark.
 - Next: inspect the full integrated diff and applicable static/safe checks; then open a separate Draft PR targeting `main` only after confirming that no workflow will violate the runtime/package-installation boundary. Do not merge without explicit owner approval.
+
+
+## 2026-12-22 — PR #78 exact-head validation and CI boundary note
+
+- PR #78 exact head `0a7ff8bba99aa2c4eb19fd1f08882862fe49caed` passed: Mermaid validation run 50907101642; P07-E readiness self-test 50907101630; Debian CA metadata closure audit 50907101639; Debian libpq5 snapshot closure audit 50907101667; Package 5 approved synthetic growth profile 50907101515; WS-C ARM64 runtime manifest audit 50907101495.
+- The WS-C ARM64 runtime manifest audit succeeded but its workflow explicitly downloaded `libpq5_17.12-0+deb13u1_arm64.deb` to verify SHA-256 and package metadata. It did **not** install the package, build an image, create/start a container, or start PostgreSQL/OpenSearch. This download is a deviation from the earlier recorded non-action state (“no .deb payload downloaded or installed”) and is disclosed rather than treated as metadata-only evidence. The run is CI evidence for the manifest workflow only; it does not alter RT-01/RT-02 closure claims.
+- The separate Debian snapshot closure run used signed repository metadata and `apt-get -s`; it records `binary_payloads_downloaded=false` and `packages_installed=false`. The CA closure audit and synthetic readiness/growth tests completed successfully.
+- Mermaid validation installed its pinned CLI as an ephemeral CI tool. No target-runtime package installation, image build/provisioning, container/engine or database startup, endpoint test, candidate load or performance benchmark occurred.
+- PR #78 remains Draft/Open/Unmerged; `main` remains at `242ef0756a98a40def74f7c59810860a4cbbb618`. Do not merge pending owner review of the CI download deviation.

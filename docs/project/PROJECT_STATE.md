@@ -1,6 +1,6 @@
 # HLA — текущее состояние проекта
 
-**Версия документа:** 1.1.86  
+**Версия документа:** 1.1.87  
 **Дата актуализации:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture  
 **Ветка:** main
@@ -1225,3 +1225,12 @@ Stage 3 remains In Progress; physical model remains Draft; physical audit 1.11.1
 - The Stage 03 delta contains 59 changed paths. The only overlapping changed path identified against the current `main` tree is `docs/project/PROJECT_STATE.md`; its history is reconciled by retaining all current `main` prototype/editorial entries and appending the Stage 03 Package 2/5/6 checkpoint records. `docs/project/HANDOFF.md` is retained from current `main` and receives a current P-07.5 continuation entry.
 - PR #72–#76 are not included in this source merge; they remain separate downstream changes and must be rechecked after this base integration.
 - No merge to `main`, runtime image build, provisioning, package installation, container/database startup, endpoint test, candidate loading or benchmark is authorized or performed.
+
+
+## 2026-12-22 — PR #78 exact-head validation and CI boundary note
+
+- PR #78 exact head `0a7ff8bba99aa2c4eb19fd1f08882862fe49caed` passed: Mermaid validation run 50907101642; P07-E readiness self-test 50907101630; Debian CA metadata closure audit 50907101639; Debian libpq5 snapshot closure audit 50907101667; Package 5 approved synthetic growth profile 50907101515; WS-C ARM64 runtime manifest audit 50907101495.
+- The WS-C ARM64 runtime manifest audit succeeded but its workflow explicitly downloaded `libpq5_17.12-0+deb13u1_arm64.deb` to verify SHA-256 and package metadata. It did **not** install the package, build an image, create/start a container, or start PostgreSQL/OpenSearch. This download is a deviation from the earlier recorded non-action state (“no .deb payload downloaded or installed”) and is disclosed rather than treated as metadata-only evidence. The run is CI evidence for the manifest workflow only; it does not alter RT-01/RT-02 closure claims.
+- The separate Debian snapshot closure run used signed repository metadata and `apt-get -s`; it records `binary_payloads_downloaded=false` and `packages_installed=false`. The CA closure audit and synthetic readiness/growth tests completed successfully.
+- Mermaid validation installed its pinned CLI as an ephemeral CI tool. No target-runtime package installation, image build/provisioning, container/engine or database startup, endpoint test, candidate load or performance benchmark occurred.
+- PR #78 remains Draft/Open/Unmerged; `main` remains at `242ef0756a98a40def74f7c59810860a4cbbb618`. Do not merge pending owner review of the CI download deviation.
