@@ -11,6 +11,9 @@ import {
   learningRoutes,
 } from '../data/content.js';
 
+let article02HtmlV050 = '';
+export function setArticle02HtmlV050(html) { article02HtmlV050 = String(html || ''); }
+
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
   '<': '&lt;',
@@ -398,19 +401,22 @@ function renderChapterPage(state) {
 }
 
 function renderArticle02Page(state) {
-  const version = ['0.2.0', '0.3.0', '0.4.0'].includes(state.currentArticleVersion) ? state.currentArticleVersion : '0.2.0';
-  const isArchived = version !== '0.4.0';
+  const version = ['0.2.0', '0.3.0', '0.4.0', '0.5.0'].includes(state.currentArticleVersion) ? state.currentArticleVersion : '0.5.0';
+  const isArchived = version !== '0.5.0';
   const isVersion020 = version === '0.2.0';
   const isVersion030 = version === '0.3.0';
-  const articleHtml = isVersion020 ? article02HtmlV020 : isVersion030 ? article02HtmlV030 : article02Html;
+  const isVersion050 = version === '0.5.0';
+  const articleHtml = isVersion050 ? article02HtmlV050 : isVersion020 ? article02HtmlV020 : isVersion030 ? article02HtmlV030 : article02Html;
   const progressKey = `01-02@${version}`;
   const progressRecord = state.readingProgress?.articles?.[progressKey];
-  const versionSummary = isVersion020
+  const versionSummary = isVersion050
+    ? 'Опубликованная редакция 0.5.0. Это текущая основная версия статьи.'
+    : isVersion020
     ? 'Архивная экспериментальная редакция 0.2.0. Текст сохранён в прежнем виде.'
     : isVersion030
       ? 'Архивный редакционный черновик 0.3.0. Эта редакция сохранена для истории и больше не развивается.'
       : 'Новая редакция 0.4.0: текст полностью переписан и открыт для редакционной и фактологической проверки. Это не экспертная рецензия.';
-  const toc = isVersion020 ? [
+  const toc = isVersion050 ? [] : isVersion020 ? [
     ['почему-одного-способа-познания-недостаточно','Почему одного способа познания недостаточно'],
     ['естественные-науки-человек-как-часть-живой-природы','Естественные науки'],
     ['психология-психика-поведение-и-развитие','Психология'],
@@ -448,14 +454,14 @@ function renderArticle02Page(state) {
     ['заключение-знать-о-человеке-значит-быть-внимательным-к-границам-знания','Заключение'],
     ['источники-и-литература','Источники и литература']
   ];
-  const options = `<option value="0.4.0" ${version === '0.4.0' ? 'selected' : ''}>0.4.0 · новая редакция</option><option value="0.3.0" ${isVersion030 ? 'selected' : ''}>0.3.0 · архивный черновик</option><option value="0.2.0" ${isVersion020 ? 'selected' : ''}>0.2.0 · архивная редакция</option>`;
+  const options = `<option value="0.5.0" ${isVersion050 ? 'selected' : ''}>0.5.0 · актуальная опубликованная</option><option value="0.4.0" ${version === '0.4.0' ? 'selected' : ''}>0.4.0 · архивный черновик</option><option value="0.3.0" ${isVersion030 ? 'selected' : ''}>0.3.0 · архивный черновик</option><option value="0.2.0" ${isVersion020 ? 'selected' : ''}>0.2.0 · архивная редакция</option>`;
   return `
     ${renderArticleTopNavigation('01-02')}
     ${pageHeader('КНИГА 01 · ЧАСТЬ I · ГЛАВА 01 · СТАТЬЯ 1.2','Человек в системе научного и философского знания','Как мы получаем знание о человеке — и почему ни один взгляд не исчерпывает человеческую жизнь.')}
     <section class="article-version-panel" aria-label="Версия статьи"><div class="article-version-select-wrap"><label for="articleVersionSelect">Редакция статьи</label><select id="articleVersionSelect" data-article-version-select aria-label="Выбрать редакцию статьи">${options}</select></div><p class="article-version-summary">${versionSummary}</p></section>
     ${renderProgressMeter(progressRecord,'article',progressKey,'article-reading-progress')}
     <div class="reading-layout article-reading-layout"><article class="reading-main article-main">
-      <div class="article-meta"><span>Междисциплинарное исследование</span><span>Редакция ${version}${isArchived?' · архив':' · редакционный черновик'}</span><span>Время чтения: около ${isVersion020?'18':isVersion030?'28':'24'} минут</span></div>
+      <div class="article-meta"><span>Междисциплинарное исследование</span><span>Редакция ${version}${isArchived?' · архив':' · опубликована'}</span><span>Время чтения: около ${isVersion050?'32':isVersion020?'18':isVersion030?'28':'24'} минут</span></div>
       <div class="article-tools" aria-label="Инструменты чтения"><div class="article-tools-main">
         <button class="utility-button" id="readerSettingsToggle" type="button" aria-expanded="false" aria-controls="readerSettingsPanel"><span aria-hidden="true">Аа</span> Настройки чтения</button>
         <button class="utility-button" id="readerFocusToggle" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> Сосредоточиться</button>
@@ -467,7 +473,7 @@ function renderArticle02Page(state) {
         <label class="reader-setting" for="readerWarmth"><span><strong>Теплота всего фона</strong><output id="readerWarmthValue">0%</output></span><input id="readerWarmth" type="range" min="0" max="100" step="5" value="0"><small class="reader-setting-hint">Меняется оттенок всей страницы.</small></label>
         <div class="settings-panel-footer"><span>Можно вернуть исходное оформление в любой момент.</span><button class="text-button" id="readerReset" type="button">Сбросить настройки</button></div>
       </section></div>
-      <div class="draft-status ${isArchived?'is-archived':''}"><strong>${isVersion020?'Архивная редакция 0.2.0':isVersion030?'Архивный редакционный черновик 0.3.0':'Редакционный черновик 0.4.0'}</strong><p>${versionSummary}</p></div>
+      <div class="draft-status ${isArchived?'is-archived':''}"><strong>${isVersion050?'Опубликованная редакция 0.5.0':isVersion020?'Архивная редакция 0.2.0':isVersion030?'Архивный редакционный черновик 0.3.0':'Архивный редакционный черновик 0.4.0'}</strong><p>${versionSummary}</p></div>
       <div class="article-body">${articleHtml}</div>
       <div class="article-callout"><span class="callout-label">СВЯЗАННЫЕ МАТЕРИАЛЫ</span><p><button class="text-button" data-article="01-01" type="button">01.1 · Понятие человека</button> <span class="toolbar-separator">·</span> <span>01.3 · Основные подходы к пониманию человека — готовится</span></p></div>
       ${renderArticlePagination('01-02')}
