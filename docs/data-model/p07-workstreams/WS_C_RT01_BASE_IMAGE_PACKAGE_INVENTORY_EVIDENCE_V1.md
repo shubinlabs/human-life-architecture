@@ -146,7 +146,7 @@ A future read-only inventory inspection, if separately authorized, should captur
 A second metadata-only audit queried the Debian Snapshot machine-readable API for all 35 unique Debian package/version PURLs without an architecture qualifier.
 
 - Workflow: [GitHub Actions run 50898966959](https://github.com/shubinlabs/human-life-architecture/actions/runs/50898966959), SUCCESS.
-- Workflow commit: `056779223121c63349490638de907c01f1df60c3`; workflow file blob SHA-256: `cbce3226cbcdea72fb46574bd883338e2fc74a22`.
+- Workflow commit: `056779223121c63349490638de907c01f1df60c3`; workflow file Git blob SHA: `cbce3226cbcdea72fb46574bd883338e2fc74a22`.
 - Artifact: `17479563145`; ZIP SHA-256: `4e699a9dbb059754295d5ef928d3ebb1700b61c2c87b1ad2bf7ab56dfe35b437`.
 - Normalized `architecture-resolution.json` SHA-256: `d8395d877a6b87bf24708a7321ad8f6bb6bf9488119e7d9427f2159612879d6d`.
 - All 35 source-package `/mr/package/{name}/{version}/binpackages` endpoints returned HTTP 200 and yielded 1,149 source-to-binary candidate records.
