@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "source_workflow_run": 50923438162,
+  "source_artifact": {
+    "id": 17489883794,
+    "name": "p07-rt03-ca-base-aware-arm64-simulation",
+    "zip_sha256": "74f196bfb33e6a2abd287883c75d2e26fea92beeea46ac0f1255e7d535d1ea14"
+  },
+  "target": {
+    "package": "ca-certificates",
+    "version": "20250419+deb13u1",
+    "architecture": "all"
+  },
+  "base_installed_version": "20250419+deb13u1",
+  "base_installed_status": "install ok installed",
+  "base_installed_apt_mark": "not-listed-as-auto",
+  "snapshot": {
+    "timestamp": "20261219T084158Z",
+    "suites": [
+      "trixie",
+      "trixie-security"
+    ],
+    "component": "main",
+    "apt_signature_verification": "required; apt-get update succeeded against pinned Debian archive keys"
+  },
+  "base_status_sha256": "fe4cce1f787a07f532c4eec2f1d22af33d52b8ed54495e48beb3c1875c3eb870",
+  "base_extended_states_sha256": "0b4e49a4a831504a83c4fb788151a7dde6d98b472211c3504d6e24e0d0200146",
+  "target_package_metadata": {
+    "filename": "pool/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb",
+    "size_bytes": 160720,
+    "sha256": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54"
+  },
+  "package_count": 0,
+  "packages": [],
+  "simulation_summary": "0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded",
+  "binary_payloads_downloaded": false,
+  "packages_installed": false,
+  "containers_or_images_created": false,
+  "base_status_unchanged_after_simulation": true,
+  "base_extended_states_unchanged_after_simulation": true,
+  "normalized_source_json_sha256": "8fe2f3bcaa095749ad5096f40159cbde474cfebba9cce2ae8eb02b240bd613c0"
+}

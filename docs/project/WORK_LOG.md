@@ -1140,3 +1140,21 @@ Implemented on `fix/home-article-discovery-and-cover-link`: replaced the single 
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
 - No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — PR #78 merge and P-07.5 continuation baseline
+
+- Merged HLA PR #78 into main using merge commit after explicit owner approval. Pre-merge head `2bc66df65a50b05132870afc7348711d744a4c01`; pre-merge main `242ef0756a98a40def74f7c59810860a4cbbb618`; merge commit and verified main head `ff846b537aa3fdddb6640606ed4bdd41df39b755`.
+- Immediately before merge, six exact-head checks were completed SUCCESS; GitHub merge call included expected head SHA. Post-merge PR metadata and main branch ref were read back.
+- PR #79 remains OPEN/DRAFT/UNMERGED, base integration branch, 8 ahead / 3 behind main; exact-head metadata-only audit and no-deb guard checks passed. It is not retargeted or merged.
+- PCS PR #8 remains OPEN/DRAFT/UNMERGED, base main, 19 ahead / 0 behind. It is not merged.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark. Revision-007 unchanged. RT-03/RT-07 UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED.
+- Next bounded work: audit PRs #72–#76 in dependency order against newly merged main; identify duplicated/obsolete evidence and retain separate PRs until independently dispositioned.
+
+
+## 2026-12-22 — RT-03 base-aware CA delta simulation
+
+- Added a read-only base-aware simulation for the owner-approved CA package using the exact RT-01 dpkg status and APT extended_states from the pinned ARM64 child, plus signed Debian Snapshot metadata at 20261219T084158Z.
+- GitHub Actions run #50923438162 completed SUCCESS. The base already contains ca-certificates=20250419+deb13u1:all; signed metadata confirms 160,720 bytes and SHA-256 c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54.
+- APT simulation: 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded. Artifact #17489883794 ZIP SHA-256 74f196bfb33e6a2abd287883c75d2e26fea92beeea46ac0f1255e7d535d1ea14; normalized JSON SHA-256 8fe2f3bcaa095749ad5096f40159cbde474cfebba9cce2ae8eb02b240bd613c0.
+- No .deb payload download, package installation, image build, provisioning, container/engine startup, endpoint test, candidate load or benchmark. Base package-state files remained unchanged. RT-03 closed; RT-07 remains unknown; Revision-007 unchanged.
