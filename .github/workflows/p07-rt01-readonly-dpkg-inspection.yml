@@ -1,4 +1,5 @@
 name: P-07 RT-01 Read-only dpkg Database Inspection
+# This workflow is also committed to the PR base branch so GitHub can load it for pull_request events.
 
 on:
   push:
