@@ -1,8 +1,8 @@
 # WS-C RT-04 — Python Installer and Lock Export Evidence Record
 
 **Document ID:** P07-WS-C-RT04-INSTALLER-EXPORT-EVIDENCE  
-**Version:** 0.2.0  
-**Status:** METADATA-ONLY EXPORT GENERATED AND VERIFIED — RT-04 DISPOSITION PENDING OWNER ACCEPTANCE  
+**Version:** 0.3.0  
+**Status:** RT-04 CLOSED — OWNER ACCEPTED METADATA-ONLY EVIDENCE  
 **Date:** 2026-12-21  
 **Target:** Common ARM64 Python runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
 
@@ -120,12 +120,12 @@ The successful run records the exact uv release asset digest and sidecar digest,
 | Direct dependency coverage | VERIFIED | All 3 exact direct pins present |
 | Dependency graph coverage | VERIFIED BY READ-BACK | 15/15 reachable package names; marker expressions not evaluated |
 
-**RT-04 evidence is complete for the metadata-only installer/export deliverable.** The existing dependency-install workflow still uses an un-hash-pinned pip invocation; the successful run verified the standalone uv tool used to produce the export, not the package-install step. Keep the global RT-04 gate OPEN until the owner accepts this evidence and decides whether the existing CI installer path must be changed before marking the gate closed.
+**Owner disposition (2026-12-21): RT-04 CLOSED.** The owner explicitly accepted the metadata-only ARM64 installer/export evidence as sufficient for the RT-04 closure criterion. The existing dependency-install workflow still uses an un-hash-pinned pip invocation; the successful run verified the standalone uv tool used to produce the export, not the package-install step. This limitation is retained transparently but does not reopen the owner-accepted RT-04 gate.
 ## 6. Next documentary actions
 
-1. Owner reviews this evidence and decides whether the metadata-only export deliverable satisfies RT-04's closure criteria.
-2. If the final build-time installer command must be represented in CI, define and approve that exact invocation separately; do not execute package installation as part of this evidence run.
-3. Keep RT-01, RT-02 and RT-07 unchanged; they require separately authorized image-layer/package-inventory/build evidence.
+1. Synchronize the owner-accepted RT-04 CLOSED state into the WS-C runtime recipe and continuity record.
+2. Keep RT-01, RT-02 and RT-07 unchanged; they require separately authorized image-layer/package-inventory/build evidence.
+3. Any future change to the project dependency-install invocation requires its own scoped proposal and approval; it is not a prerequisite to this accepted RT-04 closure.
 
 RT-01 remains UNKNOWN pending separately authorized image-layer inspection. RT-02 remains OPEN because the base-aware Debian package delta cannot be derived without the base image package inventory. RT-07 remains UNKNOWN pending an independently authorized image build and immutable build receipt.
 
