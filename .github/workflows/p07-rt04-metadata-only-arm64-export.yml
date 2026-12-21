@@ -173,7 +173,9 @@ jobs:
                   f"FAIL: direct dependencies absent from uv.lock: {missing_direct_from_lock}"
               )
 
+          total_hashes = sum(len(hashes) for hashes in exported_hashes.values())
           print(f"LOCK_MEMBERSHIP_CHECK=PASS ({len(exported)} exported package/version pairs found in uv.lock)")
+          print(f"HASH_REFERENCE_CHECK=PASS ({total_hashes} exported SHA-256 hashes referenced by matching lock entries)")
           print(f"DIRECT_DEPENDENCIES=PASS ({len(direct)} exact direct pins present in export and lock)")
           print(f"EXPORTED_PACKAGE_COUNT={len(exported)}")
           PY
