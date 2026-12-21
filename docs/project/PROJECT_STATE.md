@@ -1,6 +1,6 @@
 # HLA — текущее состояние проекта
 
-**Версия документа:** 1.1.88  
+**Версия документа:** 1.1.89  
 **Дата актуализации:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture  
 **Ветка:** main
@@ -1241,3 +1241,16 @@ Stage 3 remains In Progress; physical model remains Draft; physical audit 1.11.1
 - The WS-C ARM64 runtime manifest audit ran twice on PR #78 exact heads: run 50907101495 (`0a7ff8b`) and run 50907365911 (`1cbb98c`), both SUCCESS. Each run downloaded `libpq5_17.12-0+deb13u1_arm64.deb` to verify SHA-256 and package metadata; neither installed it. This was an unintended repeat of the earlier CI boundary deviation and is explicitly disclosed.
 - Corrective safeguard: `.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml` is now manual-dispatch only. Automatic `push` and `pull_request` triggers were removed so a future PR synchronization cannot download the package payload implicitly. No manual dispatch was performed.
 - The separate Debian snapshot closure audit remains metadata-only (`apt-get -s`, no binary payload download, no package installation). No target-runtime installation, image build, provisioning, container/database startup, endpoint test, candidate load or benchmark occurred.
+
+
+
+## 2026-12-22 — PR #79 metadata-only audit and PR #78 workflow boundary review
+
+- PR #79 head `7ba08c99ac6b15c21bf3d7a8de30bddf3230609d`; PR-triggered metadata-only workflow run #50916662203 SUCCESS on synthetic merge ref `9d948ac389317a733191aa9c5a5056693aeaca05`; no-deb guard run #50916662143 SUCCESS.
+- Audit ran on `ubuntu-24.04-arm`; verified Debian archive signing-key SHA-256 and primary fingerprints, fetched signed Debian snapshot repository metadata, ran `apt-get -s --no-install-recommends` with empty installed-package status, and resolved an 18-package ARM64 binary dependency closure.
+- Target `libpq5=17.12-0+deb13u1:arm64`; signed metadata published SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`. Artifact `p07-wsc-pr-metadata-only-closure`, ID 17486484230, ZIP SHA-256 `0bffec69a64aecd592efefac1a570a09c6a31e04f3af6d21663069bc507b5a79`; JSON read-back confirms `binary_payloads_downloaded=false`, `packages_installed=false`, `containers_or_images_created=false`. The digest is the publisher's signed-metadata SHA-256, not a locally computed hash of downloaded package bytes.
+- Logs show only signed repository metadata and signing-key retrieval; no Debian `.deb` payload was downloaded. APT metadata transfer was 16.8 MB. The simulation selected 18 packages with 7,740,800 aggregate published archive bytes (metadata only).
+- PR #78 workflow review: runtime manifest workflow was the explicit package-payload violation; PR #79 replaces its download/inspection logic with signed-metadata resolution and the guard passes. Other changed workflows reviewed: CA and snapshot closure audits are metadata-only; P07-E and Package 5 growth workflows are synthetic; Python import smoke and dependency-lock workflows install Python-level dependencies but contain no explicit Debian package-payload download; dependency-lock workflow has `contents: write` and can push generated lock/evidence when run on its designated source branch, so it remains a separately controlled workflow. Package 5 search benchmark workflow can start PostgreSQL/OpenSearch service containers and run a benchmark when manually dispatched; it was not run and remains outside this authorization. No manual dispatch of those workflows occurred.
+- Historical PR #78 runtime runs #50907101495 and #50907365911 did download the pinned `.deb`; neither installed it. The deviation remains disclosed and is not erased by the corrective metadata-only audit. Other historical PR #78 applicable runs #50907552516, #50907552521, #50907552536, #50907552537 and #50907552587 were SUCCESS on head `a2ac65e`.
+- No target package installation, image build, provisioning, container/engine startup, PostgreSQL/OpenSearch startup, endpoint test, candidate load or benchmark was performed during this corrective work. PR #78 and #79 remain Draft/Open/Unmerged; `main` remains `242ef0756a98a40def74f7c59810860a4cbbb618`.
+- RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED; Revision-007 FROZEN / UNCHANGED. Runtime recipe remains NOT BUILD-READY.

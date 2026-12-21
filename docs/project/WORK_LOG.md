@@ -1128,3 +1128,11 @@ Implemented on `fix/home-article-discovery-and-cover-link`: replaced the single 
 - Ограничение: данные находятся в localStorage конкретного браузера/устройства; межустройственная синхронизация не реализована. Отдельная ручная браузерная визуальная проверка не проводилась.
 - PR #60 squash-merged: `c1950cccdfdec47182df918840d7ef360fcbb29f`.
 - GitHub Actions на merge commit: Mermaid validation #50519554392 SUCCESS; HLA evidence checks #50519554402 SUCCESS; Pages deployment #50519554413 SUCCESS.
+
+
+## 2026-12-22 — PR #79 metadata-only audit and PR #78 workflow review
+
+- Verified PR #79 audit run #50916662203 and no-deb guard #50916662143 — SUCCESS. Inspected artifact #17486484230; JSON reports 18 ARM64 packages, target libpq5 17.12-0+deb13u1, signed metadata SHA-256 bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb, and false flags for payload download, installation, and container/image creation. ZIP SHA-256 0bffec69a64aecd592efefac1a570a09c6a31e04f3af6d21663069bc507b5a79.
+- Reviewed PR #78 changed workflows: old runtime audit was the explicit .deb payload download; PR #79 replaces it. CA/snapshot workflows are metadata-only; readiness/growth workflows synthetic; Python import/dependency lock workflows do not explicitly download Debian package payloads. Dependency-lock workflow is write-capable and branch-pushing; Package 5 benchmark can start PostgreSQL/OpenSearch service containers when manually dispatched. Neither was invoked.
+- Historical runs #50907101495 and #50907365911 downloaded the .deb; neither installed it. Retain as historical deviation.
+- No provisioning, package installation, image build, container/database startup, endpoint test, candidate load or benchmark. main unchanged; no merge; Revision-007 unchanged.
