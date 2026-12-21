@@ -99,20 +99,39 @@ jobs:
               return normalize(name), version
 
           lock = tomllib.loads(Path("uv.lock").read_text())
-          locked = {
-              (normalize(package["name"]), package["version"])
-              for package in lock["package"]
-              if (package.get("source") or {}).get("virtual") is None
-          }
+          lock_hashes = {}
+          for package in lock["package"]:
+              if (package.get("source") or {}).get("virtual") is not None:
+                  continue
+              key = (normalize(package["name"]), package["version"])
+              hashes = set()
+              artifacts = [package.get("sdist"), *package.get("wheels", [])]
+              for artifact in artifacts:
+                  if artifact and artifact.get("hash", "").startswith("sha256:"):
+                      hashes.add(artifact["hash"].split(":", 1)[1])
+              lock_hashes.setdefault(key, set()).update(hashes)
+          locked = set(lock_hashes)
 
           exported = set()
+          exported_hashes = {}
+          current_package = None
           for raw_line in Path(sys.argv[1]).read_text().splitlines():
               line = raw_line.strip()
-              if not line or line.startswith("#") or line.startswith("--"):
+              if not line or line.startswith("#"):
                   continue
-              if line.endswith("\\"):
+              if line.startswith("--hash=sha256:"):
+                  if current_package is None:
+                      raise SystemExit(f"FAIL: hash without preceding requirement: {raw_line!r}")
+                  digest = line.split(":", 1)[1].rstrip("\\\\").strip()
+                  exported_hashes[current_package].add(digest)
+                  continue
+              if line.startswith("--"):
+                  continue
+              if line.endswith("\\\\"):
                   line = line[:-1].rstrip()
-              exported.add(parse_pinned_requirement(line))
+              current_package = parse_pinned_requirement(line)
+              exported.add(current_package)
+              exported_hashes.setdefault(current_package, set())
 
           if not exported:
               raise SystemExit("FAIL: no pinned requirements were parsed from export")
@@ -121,6 +140,20 @@ jobs:
           if absent_from_lock:
               raise SystemExit(
                   f"FAIL: exported package/version pairs absent from uv.lock: {absent_from_lock}"
+              )
+
+          missing_hashes = sorted(key for key, hashes in exported_hashes.items() if not hashes)
+          if missing_hashes:
+              raise SystemExit(f"FAIL: exported requirements without SHA-256 hashes: {missing_hashes}")
+
+          unreferenced_hashes = []
+          for key, hashes in exported_hashes.items():
+              unexpected = sorted(hashes - lock_hashes.get(key, set()))
+              if unexpected:
+                  unreferenced_hashes.append((key, unexpected))
+          if unreferenced_hashes:
+              raise SystemExit(
+                  f"FAIL: exported SHA-256 hashes absent from matching uv.lock package: {unreferenced_hashes}"
               )
 
           project = tomllib.loads(Path("pyproject.toml").read_text())
