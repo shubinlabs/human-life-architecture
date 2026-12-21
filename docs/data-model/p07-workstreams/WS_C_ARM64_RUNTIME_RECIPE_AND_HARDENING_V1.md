@@ -157,7 +157,7 @@ No health check, import test, TLS test, image inspection or container execution 
 
 | ID | Item | State / next evidence |
 |---|---|---|
-| RT-01 | Actual package inventory of the pinned Python base | UNKNOWN; cannot inspect without image-layer access |
+| RT-01 | Actual package inventory of the pinned Python base | OPEN — digest-bound SPDX SBOM + SLSA provenance verified; 35/122 unique Debian PURLs omit architecture and dpkg status/marks are absent; see `WS_C_RT01_BASE_IMAGE_PACKAGE_INVENTORY_EVIDENCE_V1.md` |
 | RT-02 | Base-aware exact incremental APT plan for libpq | OPEN; requires package inventory and simulation |
 | RT-03 | `ca-certificates` exact version/hash/size and empty-status snapshot dependency delta | METADATA VERIFIED; base-aware incremental delta remains UNKNOWN |
 | RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | **CLOSED — OWNER ACCEPTED METADATA-ONLY EVIDENCE**; export reproducibility, lock membership and hash references verified; see `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md` and Actions run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397). Existing pip-based dependency-install path was not exercised and is outside the accepted RT-04 closure scope. |
@@ -175,7 +175,7 @@ Owner disposition (2026-12-21): RT-04 is CLOSED on the basis of the accepted met
 - Exact CA package metadata: `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
 - Existing Python dependency lock/import evidence is recorded in `WS_C_ARM64_DEPENDENCY_AUDIT.md` and `WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
 
-This task performs documentation and review of already available metadata only. No image pull, build, package archive download, package installation, provisioning, container/engine start, candidate load, TLS endpoint test or benchmark is authorized or performed. Revision-007 remains FROZEN / UNCHANGED.
+RT-01 evidence assessment: a registry-published SPDX 2.3 SBOM and SLSA v0.2 provenance are now verified against the exact ARM64 child digest. The SBOM contains 148 Debian PURL records / 122 unique Debian package-version PURLs; 35 unique PURLs omit architecture, and the artifact does not expose installed dpkg status or manual/automatic marks. Provenance identifies `https://github.com/docker-library`, BuildKit and immutable source commit `152874b138f0b1c4699fbdcb52b174608cfbfff5`; both in-toto subjects match the pinned child. The metadata digest chain is verified, but no separate publisher signature was verified. RT-01 remains OPEN pending architecture/completeness resolution or a separately authorized read-only package-database inspection. See `WS_C_RT01_BASE_IMAGE_PACKAGE_INVENTORY_EVIDENCE_V1.md` and Actions run [50896678619](https://github.com/shubinlabs/human-life-architecture/actions/runs/50896678619). RT-02 remains OPEN. This task performs documentation and review of already available metadata only. No image pull, build, layer download, package archive download, package installation, provisioning, container/engine start, candidate load, TLS endpoint test or benchmark is authorized or performed. Revision-007 remains FROZEN / UNCHANGED.
 
 
 ## 15. Owner decision — system CA trust store — 2026-12-20
