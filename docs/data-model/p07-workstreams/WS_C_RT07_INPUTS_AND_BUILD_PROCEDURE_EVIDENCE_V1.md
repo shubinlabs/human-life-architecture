@@ -1,8 +1,8 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.1.0  
-**Status:** PRE-BUILD DOCUMENTATION PACKAGE — TECHNICAL REVIEW REQUIRED — NOT BUILD-READY  
+**Version:** 0.1.1  
+**Status:** PRE-BUILD DOCUMENTATION PACKAGE — TECHNICAL REVIEW COMPLETED — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
 
@@ -32,7 +32,7 @@ The canonical recipe remains `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md` v0.
 | Python | `3.13.18` | Owner-ratified |
 | Direct Python dependencies | `psycopg==3.3.10`, `psycopg_pool==3.3.4`, `opensearch-py==3.2.0` | Owner-approved exact pins in `pyproject.toml` |
 | Python lock | `uv.lock` | Repository source of truth; RT-04 recorded SHA-256 `78d6aba1753e0c98ed73c2b697579ae85571776adbb9ffdc5763f13951e713e4` |
-| Python installer candidate | `uv==0.10.0` | RT-04 ARM64 tool archive was checked against official release sidecar before execution; archive URL and exact archive SHA-256 are not transcribed in the accepted RT-04 evidence record and must be recovered/recorded before build approval |
+| Python installer | `uv==0.10.0`, asset `uv-aarch64-unknown-linux-gnu.tar.gz` (`aarch64-unknown-linux-gnu`) | Recovered from the exact successful RT-04 workflow source at commit `fa7fec2dfd536ef2258c1ffbf823beac5dec7397` and run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397). Asset URL: `https://github.com/astral-sh/uv/releases/download/0.10.0/uv-aarch64-unknown-linux-gnu.tar.gz`; archive SHA-256: `c300afd5f2d31df039fe6a26a2d68a76b62832098c272a43e1e74ab9efd4fbd7`. Sidecar URL: same path plus `.sha256`; sidecar SHA-256: `e3aa959ca48bcc3da3ee44646f73dc10cb30558d266e55e302f88f742ac43072`. Workflow verifies the sidecar digest and then checks the archive against the sidecar's digest before execution. This closes the documentary asset-identity gap; it does not mean the installer is part of the final image. |
 | Runtime identity | UID/GID `10001:10001` | Owner-approved |
 | Runtime hardening | Read-only root filesystem; drop all capabilities; `no-new-privileges`; read-only secret mounts; private network; no public DB/search ports; no general egress during measurement | Owner-approved configuration baseline; implementation not yet verified |
 
@@ -82,18 +82,18 @@ No branch name, mutable tag or floating package version may substitute for a com
 5. The separate ARM64 dependency audit did successfully execute `uv sync --locked --no-install-project --no-build` on a hosted ARM64 runner and verified all three direct distribution versions. This is useful command-level evidence, but it is not an installation test inside the pinned Python base image.
 6. No additional direct dependency, source build, compiler toolchain or runtime package may be introduced without a separately documented owner decision.
 
-### 3.4 Installer provenance gap
+### 3.4 Installer provenance — documentary gap closed
 
-RT-04 states that the pinned ARM64 `uv` archive was checked against the official release sidecar, but its accepted evidence record does not preserve the archive's exact download URL, archive filename, platform target, sidecar contents and archive SHA-256 as explicit fields. Those values must be recovered from the original successful run/artifact or re-established through a separately approved metadata-only evidence action. Do not invent or infer the missing checksum.
+The accepted RT-04 narrative omitted the exact installer asset fields, but the immutable source of its successful workflow supplies them. The workflow at commit [`fa7fec2dfd536ef2258c1ffbf823beac5dec7397`](https://github.com/shubinlabs/human-life-architecture/blob/fa7fec2dfd536ef2258c1ffbf823beac5dec7397/.github/workflows/p07-rt04-metadata-only-arm64-export.yml) and successful run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397) records and enforces:
 
-The future installer record must include:
+- Release asset: `https://github.com/astral-sh/uv/releases/download/0.10.0/uv-aarch64-unknown-linux-gnu.tar.gz`;
+- platform target: `aarch64-unknown-linux-gnu`;
+- archive SHA-256: `c300afd5f2d31df039fe6a26a2d68a76b62832098c272a43e1e74ab9efd4fbd7`;
+- checksum sidecar: the same release URL with `.sha256` appended;
+- sidecar SHA-256: `e3aa959ca48bcc3da3ee44646f73dc10cb30558d266e55e302f88f742ac43072`;
+- verification order: verify the downloaded sidecar against its pinned SHA-256, then verify the archive against the digest declared by that sidecar, then execute and assert `uv 0.10.0`.
 
-- official release URL and immutable version/platform-specific asset name;
-- expected checksum source and checksum value;
-- downloaded asset SHA-256;
-- signature/sidecar verification result and verification tool identity;
-- installer version output;
-- evidence artifact hash and source commit.
+**A-01 is CLOSED as a documentary/provenance-input gap.** The successful workflow source provides immutable URL, asset name, target and both checksum values. This does not claim that the archive is embedded in the RT-04 artifact or final image, nor does it authorize a new download or build. The eventual build must repeat the pinned verification against the exact bytes it consumes and record the observed digest in its receipt.
 
 ## 4. RT07-B — Deterministic build procedure specification
 
@@ -185,7 +185,7 @@ This section defines required fields only. No build receipt is claimed to exist.
 
 | ID | Blocker | Required resolution | Current state |
 |---|---|---|---|
-| A-01 | Exact `uv` ARM64 asset URL/name/SHA-256 absent from accepted RT-04 record | Recover and verify exact asset metadata; record checksum and provenance | OPEN |
+| A-01 | Exact `uv` ARM64 asset URL/name/SHA-256 absent from accepted RT-04 narrative | Immutable successful RT-04 workflow source and run now provide asset URL/name/platform, archive SHA-256, sidecar URL/SHA-256 and verification sequence | CLOSED — documentary provenance recovered |
 | A-02 | RT-02 machine-readable package list must be bound to the final recipe input file | Define deterministic generated/checked package manifest and hash | OPEN |
 | B-01 | Final environment path and stage-transfer semantics are not specified | Define venv path, runtime PATH/entrypoint and multi-stage copy contract | OPEN |
 | B-02 | Binary-only enforcement must be proven for the exact final build invocation | Specify fail-closed flags and verify no source build fallback | OPEN |
@@ -193,7 +193,7 @@ This section defines required fields only. No build receipt is claimed to exist.
 | B-04 | Build command/Dockerfile remains a non-executable skeleton | Produce and statically review an executable recipe only after A/B blockers are closed | OPEN |
 | B-05 | No exact build-context manifest/receipt schema is implemented | Define schema and deterministic hash coverage | OPEN |
 
-**Readiness decision:** RT07-A is PARTIAL (approved inputs consolidated, but installer asset metadata and package-manifest binding remain open). RT07-B is SPECIFIED AT CONTRACT LEVEL / NOT IMPLEMENTED (the Python install path, environment transfer and fail-closed binary-only behavior still need exact implementation detail). **The runtime recipe is NOT BUILD-READY.**
+**Readiness decision (technical review 2026-12-22):** RT07-A is PARTIAL. A-01 is CLOSED from immutable RT-04 workflow evidence; A-02 remains OPEN because the exact RT-02 package delta is not yet bound to a deterministic, hashed manifest consumed by the recipe. RT07-B is SPECIFIED AT CONTRACT LEVEL / NOT IMPLEMENTED: environment path and stage transfer, exact fail-closed binary-only install invocation, same-layer cleanup/final-stage exclusion, executable Dockerfile and build-context manifest/receipt schema remain unresolved (B-01 through B-05). RT-01 also remains OPEN because the base-image package inventory evidence is not complete. **Conclusion: the runtime recipe is NOT BUILD-READY.**
 
 ## 6. Explicit non-actions and authorization gates
 
