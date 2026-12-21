@@ -33,7 +33,7 @@ jobs:
           test "$index_digest" = "$expected_index"
           child_digest="$(jq -r '.manifests[] | select(.platform.os=="linux" and .platform.architecture=="arm64" and (.platform.variant // "v8")=="v8") | .digest' index.json)"
           test -n "$child_digest"
-          test "$(printf '%s\\n' "$child_digest" | wc -l)" -eq 1
+          test "$(printf '%s\n' "$child_digest" | wc -l)" -eq 1
           curl -fsSL -D child.headers -H "Authorization: Bearer $token" \
             -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
             "https://registry-1.docker.io/v2/library/python/manifests/$child_digest" -o child.json
@@ -49,12 +49,12 @@ jobs:
           test "$(jq -r '.os' config.json)" = "linux"
           test "$(jq -r '.architecture' config.json)" = "arm64"
           jq -e '.config.Env | any(. == "PYTHON_VERSION=3.13.18")' config.json >/dev/null
-          printf 'Python base tag: python:3.13.18-slim-trixie\\n'
-          printf 'OCI index digest: %s\\n' "$index_digest"
-          printf 'linux/arm64/v8 child manifest digest: %s\\n' "$child_digest"
-          printf 'Config OS/architecture: %s/%s\\n' "$(jq -r '.os' config.json)" "$(jq -r '.architecture' config.json)"
+          printf 'Python base tag: python:3.13.18-slim-trixie\n'
+          printf 'OCI index digest: %s\n' "$index_digest"
+          printf 'linux/arm64/v8 child manifest digest: %s\n' "$child_digest"
+          printf 'Config OS/architecture: %s/%s\n' "$(jq -r '.os' config.json)" "$(jq -r '.architecture' config.json)"
           python_version="$(jq -r '.config.Env[] | select(startswith("PYTHON_VERSION="))' config.json | cut -d= -f2)"
-          printf 'Python version: %s\\n' "$python_version"
+          printf 'Python version: %s\n' "$python_version"
 
       - name: Resolve libpq5 identity and SHA-256 from signed Debian metadata only
         shell: bash
