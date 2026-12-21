@@ -192,4 +192,4 @@ The owner explicitly authorized read-only inspection of the package database for
 - No provisioning, container creation/startup, PostgreSQL/OpenSearch startup, endpoint test, candidate load or benchmark.
 - No changes to Revision-007.
 
-RT-01 is **CLOSED — INSTALLED INVENTORY VERIFIED** on the basis of §2.7. RT-02 remains **OPEN** and is the next workstream: perform a base-aware APT simulation using the verified 87-package installed state and the approved Debian Snapshot metadata. No package archive download or installation is part of the simulation scope. The existing empty-status 18/21-package closures remain reference baselines only.
+RT-01 is **CLOSED — INSTALLED INVENTORY VERIFIED** on the basis of §2.7. RT-02 is now **CLOSED — BASE-AWARE APT SIMULATION VERIFIED**: the exact installed package state was used to resolve a 10-package incremental ARM64 plan from the signed Debian Snapshot metadata; see `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md` §8. No package archive was downloaded or installed. The original empty-status 18/21-package closures remain conservative reference baselines only.
