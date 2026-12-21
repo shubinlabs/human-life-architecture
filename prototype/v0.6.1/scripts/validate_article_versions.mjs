@@ -11,7 +11,7 @@ assert(manifest.versions.some(v=>v.version==='0.3.0'&&v.status==='archived-edito
 assert(manifest.versions.some(v=>v.version==='0.4.0'&&v.status==='archived-editorial-draft'&&v.path==='versions/0.4.0.md'),'Version 0.4.0 archive missing');
 assert(manifest.versions.some(v=>v.version==='0.5.0'&&v.status==='published'&&v.date==='2026-12-22'&&v.permalink),'Published version manifest invalid');
 assert(current.includes('version: 0.5.0')&&current.includes('status: published')&&archive.includes('version: 0.2.0')&&archive040.includes('version: 0.4.0'),'Markdown version metadata missing');
-assert(current.includes('[@author:vygotsky|'),'Stable author refs missing');
+assert(current.includes('  - vygotsky')&&current.includes('  - darwin'),'Stable author references missing from article metadata');
 function extract(s,n){const marker='export const '+n+' = ',a=s.indexOf(marker)+marker.length,b=s.lastIndexOf(';');assert(a>0&&b>a,'Cannot parse '+n);const raw=s.slice(a,b).trim();if(raw.startsWith('String.raw`'))return raw.slice(10,raw.lastIndexOf('`'));return JSON.parse(raw)}
 function slug(h){return h.replace(/^\d+\.\s*/,'').toLocaleLowerCase('ru').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-')}
 function markdownH2(s){return [...s.matchAll(/^##\s+(.+)$/gm)].map(m=>slug(m[1]))}
