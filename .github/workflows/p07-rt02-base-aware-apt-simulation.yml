@@ -1,5 +1,6 @@
 name: P-07 RT-02 Base-aware ARM64 APT Simulation
 # Snapshot is pinned to 20261219T084158Z; simulation consumes the RT-01 package-db artifact.
+# The artifact records the exact snapshot timestamp, not a newly queried metasnap range.
 
 on:
   push:
