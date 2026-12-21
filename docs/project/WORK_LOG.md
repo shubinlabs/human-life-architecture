@@ -1140,3 +1140,13 @@ Implemented on `fix/home-article-discovery-and-cover-link`: replaced the single 
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
 - No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — PR #78 merge and P-07.5 continuation baseline
+
+- Merged HLA PR #78 into main using merge commit after explicit owner approval. Pre-merge head `2bc66df65a50b05132870afc7348711d744a4c01`; pre-merge main `242ef0756a98a40def74f7c59810860a4cbbb618`; merge commit and verified main head `ff846b537aa3fdddb6640606ed4bdd41df39b755`.
+- Immediately before merge, six exact-head checks were completed SUCCESS; GitHub merge call included expected head SHA. Post-merge PR metadata and main branch ref were read back.
+- PR #79 remains OPEN/DRAFT/UNMERGED, base integration branch, 8 ahead / 3 behind main; exact-head metadata-only audit and no-deb guard checks passed. It is not retargeted or merged.
+- PCS PR #8 remains OPEN/DRAFT/UNMERGED, base main, 19 ahead / 0 behind. It is not merged.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark. Revision-007 unchanged. RT-03/RT-07 UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED.
+- Next bounded work: audit PRs #72–#76 in dependency order against newly merged main; identify duplicated/obsolete evidence and retain separate PRs until independently dispositioned.

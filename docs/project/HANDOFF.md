@@ -1,9 +1,9 @@
 # HLA — передача контекста
 
-**Версия:** 1.3.69  
+**Версия:** 1.3.70  
 **Актуально на:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture · branch main
-**Активная рабочая ветка:** `integration/stage-03-p07-wsc-into-main-2026-12-22`
+**Активная рабочая ветка:** `docs/p07-5-post-pr78-main-reconciliation-2026-12-22`
 
 ## Обязательный протокол
 
@@ -1036,3 +1036,18 @@ Next action: complete the migrated GitHub Actions P-07.5 evidence workflow, insp
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
 - No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — P-07.5 post-merge continuation baseline
+
+- HLA PR #78 is merged into `main` using a merge commit. Current main: `ff846b537aa3fdddb6640606ed4bdd41df39b755`; PR #78 head: `2bc66df65a50b05132870afc7348711d744a4c01`. Exact-head CI was 6/6 SUCCESS immediately before merge; post-merge read-back confirmed main at the merge commit.
+- PR #79 remains separate, OPEN/DRAFT/UNMERGED; head `005691811ac912a7551a7d6bd64dab16c6e72bdb`, base `integration/stage-03-p07-wsc-into-main-2026-12-22`, compare to main 8 ahead / 3 behind. Its exact-head metadata-only audit and no-deb guard passed. Do not retarget, merge or close without separate authorization; first reconcile overlapping workflow changes.
+- PCS PR #8 remains separate, OPEN/DRAFT/UNMERGED; head `eafa074a5f8e6884b5803280f48948d5cd4c1a15`, base main, 19 ahead / 0 behind at checkpoint. Do not merge without separate authorization.
+- P-07.5 gates remain unchanged: RT-01/RT-02/RT-04 CLOSED; RT-03 UNKNOWN; RT-07 UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe NOT BUILD-READY. Revision-007 FROZEN / UNCHANGED.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark was performed or authorized.
+
+### Next actions
+1. Review downstream evidence PRs #72 → #73 → #74 → #75 → #76 against merged main, including branch bases, diffs, exact-head CI and whether their evidence is already represented in main.
+2. Review PR #79 for overlap with safeguards already integrated by PR #78; preserve it as a separate unmerged PR until separately dispositioned.
+3. Continue documentary/static closure only where it materially reduces open gates. RT-03 base-aware delta and RT-07 image digest/build receipt require image-layer/build evidence; no image pull/build or provisioning without separate authorization.
+4. Keep PR #79 and PCS PR #8 unmerged unless separately authorized.

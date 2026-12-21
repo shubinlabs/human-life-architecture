@@ -1,6 +1,6 @@
 # HLA — текущее состояние проекта
 
-**Версия документа:** 1.1.89  
+**Версия документа:** 1.1.90  
 **Дата актуализации:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture  
 **Ветка:** main
@@ -1253,3 +1253,14 @@ Stage 3 remains In Progress; physical model remains Draft; physical audit 1.11.1
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
 - No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — PR #78 merged into main; P-07.5 continuation baseline
+
+- HLA PR #78 was merged using GitHub merge method `merge` after explicit owner authorization and final exact-head checks. PR head: `2bc66df65a50b05132870afc7348711d744a4c01`; pre-merge main: `242ef0756a98a40def74f7c59810860a4cbbb618`; merge commit: `ff846b537aa3fdddb6640606ed4bdd41df39b755`.
+- All six exact-head checks completed SUCCESS immediately before merge: Mermaid validation, no-Debian-payload guard, Debian CA metadata closure, Debian libpq5 signed snapshot closure, P07-E readiness self-test, and Package 5 synthetic growth profile. GitHub accepted the merge with expected head SHA supplied.
+- Post-merge read-back confirmed PR #78 CLOSED/MERGED and `main` at the merge commit.
+- PR #79 remains OPEN/DRAFT/UNMERGED (head `005691811ac912a7551a7d6bd64dab16c6e72bdb`; base remains integration branch; compare to main 8 ahead / 3 behind). Exact-head metadata-only audit and no-deb guard passed. Do not retarget, merge or close without separate decision; review workflow overlap against safeguards already integrated.
+- PCS PR #8 remains OPEN/DRAFT/UNMERGED (head `eafa074a5f8e6884b5803280f48948d5cd4c1a15`; base main; 19 ahead / 0 behind at checkpoint). No merge authorization is implied.
+- P-07.5 statuses remain: RT-01/RT-02/RT-04 CLOSED; RT-03 base-aware CA incremental delta UNKNOWN; RT-07 derived-image digest/build receipt UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe NOT BUILD-READY. Revision-007 FROZEN / UNCHANGED.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark was performed or authorized.

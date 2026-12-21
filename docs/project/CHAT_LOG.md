@@ -829,3 +829,10 @@ User confirmed that the project must be called **HLA**. Legacy `прежнее �
 - Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
 - No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
 - No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.
+
+
+## 2026-12-22 — PR #78 merge and next P-07.5 work
+
+Пользователь отдельно подтвердил merge HLA PR #78 методом merge commit. Перед вызовом проверены неизменность head `2bc66df65a50b05132870afc7348711d744a4c01`, неизменность pre-merge main `242ef0756a98a40def74f7c59810860a4cbbb618` и 6/6 SUCCESS exact-head checks. Merge commit `ff846b537aa3fdddb6640606ed4bdd41df39b755`; post-merge read-back подтвердил, что main указывает на него.
+
+PR #79 и PCS PR #8 сохранены OPEN/DRAFT/UNMERGED. Следующий этап — проверить PR #72 → #73 → #74 → #75 → #76 по зависимостям и сопоставить evidence с уже обновлённым main. RT-03 и RT-07 остаются UNKNOWN; R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime/build/provisioning действий не выполнялось. Revision-007 не менялся.
