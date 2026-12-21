@@ -1,7 +1,7 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.2.0  
+**Version:** 0.2.1  
 **Status:** PRE-BUILD DOCUMENTATION PACKAGE — TECHNICAL REVIEW COMPLETED — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
@@ -197,6 +197,20 @@ This section defines required fields only. No build receipt is claimed to exist.
 | B-03 | Final image package cleanup and build-stage separation are not implemented | Specify same-layer cleanup and final-stage exclusion rules | OPEN |
 | B-04 | Build command/Dockerfile remains a non-executable skeleton | Produce and statically review an executable recipe only after A/B blockers are closed | OPEN |
 | B-05 | No exact build-context manifest/receipt schema is implemented | Define schema and deterministic hash coverage | OPEN |
+
+### 5.1 B-01 through B-05 re-audit after A-02 closure — 2026-12-22
+
+A-02 closes only the identity and deterministic derivation of the OS package input list. It does not implement the Python environment or image recipe. The remaining B-items were rechecked against the canonical runtime recipe v0.1.1, this package's procedure contract, the RT-04 export evidence and the ARM64 dependency-audit record:
+
+| ID | Re-audit finding | Evidence observed | Disposition |
+|---|---|---|---|
+| B-01 | No explicit final virtual-environment location, stage ownership/transfer contract, runtime interpreter path or entrypoint exists. `WORKDIR /app` alone does not define these. | Canonical recipe remains a non-executable skeleton; RT-04 is export metadata, not an installed environment. | **OPEN** — specify exact environment path, build/final-stage transfer and runtime PATH/entrypoint. |
+| B-02 | `uv sync --locked --no-install-project --no-build` is a tested ARM64 candidate command, and `--no-build` is the intended fail-closed guard against source builds. However, the exact final invocation, locked wheel/hash behavior and final-stage interpreter path have not been validated together. | ARM64 dependency audit command-level evidence; RT-04 did not install project dependencies or test the final image path. | **OPEN** — define exact command and prove wheel-only/hash enforcement; missing compatible wheel must fail, never fall back to source compilation. |
+| B-03 | Cleanup and build/runtime separation are policy requirements only; no Dockerfile layer exists to prove same-layer APT cleanup or exclusion of installer, caches and build tools from the final stage. | Canonical recipe cleanup rule and RT07-B B5 contract; no executable image recipe. | **OPEN** — implement and statically inspect same-layer cleanup and final-stage exclusions. |
+| B-04 | There is still no executable Dockerfile/build script to review. | Canonical recipe explicitly labels its Dockerfile block as a non-executable skeleton. | **OPEN** — only after A/B input and procedure contracts are stable, create and statically review the executable recipe. |
+| B-05 | The new A-02 manifest covers only the 10-package RT-02 OS delta. It is not a complete build-context manifest or build-receipt schema. | RT07-B B1/B6 are contract descriptions; no full schema or deterministic build-context hash set exists. | **OPEN** — define versioned schema covering source, base, OS, lock, installer, scripts, builder and future output/attestation references. |
+
+**No B-item is closed by A-02.** This re-audit is documentary/static only; no image, package, container or provisioning operation was performed.
 
 **Readiness decision (technical review 2026-12-22, A-02 closure update):** RT07-A is **CLOSED within its bounded input-consolidation scope**: A-01 is CLOSED from immutable RT-04 workflow evidence; A-02 is CLOSED by the deterministic RT-02 package manifest, source/manifest SHA-256 binding and offline regeneration/hash workflow. RT07-B remains SPECIFIED AT CONTRACT LEVEL / NOT IMPLEMENTED: environment path and stage transfer, exact fail-closed binary-only install invocation, same-layer cleanup/final-stage exclusion, executable Dockerfile and build-context manifest/receipt schema remain unresolved (B-01 through B-05). RT-01 is CLOSED within its accepted bounded scope by the digest-bound 87-record inventory JSON (87 installed records: 74 arm64, 13 all; artifact #17481295994). **Conclusion: the runtime recipe is NOT BUILD-READY.**
 
