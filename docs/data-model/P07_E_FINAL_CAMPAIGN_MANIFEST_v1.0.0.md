@@ -273,3 +273,199 @@ Implementation:
 - `validate_contract.py` and `test_contract.py` now check operation shares, lifecycle transition totals/terminal state, phase order, approved concurrency/repeat values, open durations and Revision-007 freeze.
 
 R-08 is now PASS for its defined workload-mix/lifecycle/phase-semantics scope. R-09 remains PARTIAL because duration, ramp/arrival and cache procedure are not frozen. Current readiness: **6 PASS / 6 PARTIAL / 5 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. This approval does not authorize candidate loading, an engine-backed benchmark, campaign start, production changes or PR #42 merge. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## P-07.5 WS-C / WS-E documentary closure delta — 2026-12-20
+
+The WS-C and WS-E audit has been converted into three concrete, versioned artifacts without creating duplicate top-level specifications:
+
+- [WS-C Candidate Configuration & Environment Manifests v1.0.0](./p07-workstreams/P07_WS_C_CANDIDATE_ENVIRONMENT_MANIFESTS_V1.md)
+- [WS-E Recovery, Replay, Rebuild & Retention Contract v1.0.0](./p07-workstreams/P07_WS_E_RECOVERY_RETENTION_CONTRACT_V1.md)
+- [WS-E Evidence Custody & Integrity Policy v1.0.0](./p07-workstreams/P07_WS_E_EVIDENCE_CUSTODY_POLICY_V1.md)
+
+### WS-C disposition
+The three candidate manifests preserve PG-FTS, OS-AUTH and HYBRID and the authority boundaries. PostgreSQL 17 and OpenSearch 2.19.1 are owner-approved disposable synthetic-validation baselines, not immutable image pins. The owner has approved sequential isolated candidate runs and the Balanced client-side caps: PG-FTS PostgreSQL 50; OS-AUTH PostgreSQL 50 + OpenSearch HTTP 50; HYBRID PostgreSQL 50 + OpenSearch HTTP 50 + 10 projection workers. These caps are aggregate per candidate run, not server-side limits or request-concurrency targets. Image digests, extensions/plugins, client/runtime versions, physical node/cluster topology and actual runtime configuration remain unresolved. The environment manifest preserves unknown runner hardware, storage, network, region and co-tenancy rather than inferring values. The metric-specific comparability matrix and owner resource/stop fields remain in force.
+
+- R-10: OPEN.
+- R-16: PARTIAL.
+- R-17: OPEN.
+
+### WS-E disposition
+The recovery contract separates authoritative-source durability from derived-index rebuildability and specifies event identity/order/idempotency, replay, poison-event quarantine, gap handling, incremental/full rebuild, reconciliation, backup/restore evidence and cutover gates. The evidence policy defines immutable/content-addressed identity, provenance, redaction, access roles, expiry handling, export and an evidence-index schema.
+
+- R-14: PARTIAL — candidate-neutral contract exists; owner retention/replay/backup details and validation remain open.
+- R-15: NOT EVALUABLE (owner-approved under OD-06), not PASS.
+- R-18: OPEN — canonical evidence location, access, retention periods, backup/export and independent restore approval remain owner decisions.
+
+### Superseding readiness snapshot
+**6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE.** This supersedes earlier readiness snapshots in this versioned record. The change is limited to R-14 OPEN → PARTIAL because a concrete candidate-neutral recovery contract now exists. No other readiness status is promoted.
+
+No candidate was provisioned or loaded. No engine-backed run, production backup/restore, broker, index rebuild, production DDL/migration/IAM/RLS, engine selection or campaign start occurred. Revision-007 remains FROZEN / UNCHANGED. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. PR #42 remains unmerged; this work is proposed separately in Draft PR.
+
+## WS-C owner decision — engine-version baseline — 2026-12-20
+
+The owner approved **PostgreSQL 17** and **OpenSearch 2.19.1** as the engine-version baseline for **disposable synthetic validation only**. These values supersede the earlier PROPOSED status in the WS-C manifests, but they are not immutable image pins and do not select a final architecture.
+
+Still OWNER REQUIRED before any provisioning:
+- Exact immutable image references and digests for each engine/container.
+- PostgreSQL extensions and versions; OpenSearch plugins and versions.
+- Runtime, driver and client versions for each candidate.
+
+R-10 remains OPEN because complete candidate image/source/runtime/configuration/topology pins are absent. The approval does not authorize provisioning, candidate loading, engine-backed tests or campaign start. Candidate set PG-FTS / OS-AUTH / HYBRID remains an evaluation set, not an architecture selection. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**; P07-G04 remains OPEN and P07-G10 remains NOT PASSED.
+
+
+## 15. WS-C owner decision — sequential isolation and Balanced connection profile — 2026-12-20
+
+The owner approved the following manifest-level configuration for the three evaluation candidates:
+
+- **Execution mode:** sequential, isolated candidate runs. PG-FTS, OS-AUTH and HYBRID must not execute concurrently against shared candidate infrastructure.
+- **PG-FTS:** PostgreSQL client pool cap 50; no OpenSearch pool or projection workers.
+- **OS-AUTH:** PostgreSQL client pool cap 50; OpenSearch HTTP client pool cap 50; no projection workers.
+- **HYBRID:** PostgreSQL client pool cap 50; OpenSearch HTTP client pool cap 50; projection worker concurrency cap 10.
+
+The caps apply in aggregate across the adapter/client processes for a candidate run. They are client-side ceilings, not PostgreSQL server max_connections, OpenSearch search-execution concurrency or the 100 sustained / 500 burst request-concurrency targets. They are not performance-optimized values; actual occupancy, waits and engine-side connections must be observed before comparison.
+
+This decision does not select a final architecture and does not authorize provisioning, candidate loading, engine-backed tests or campaign start. No candidate environment may be created or run under this decision alone.
+
+Still unresolved: immutable image digests; extensions/plugins and runtime/driver/client versions; physical runner/node/cluster topology; CPU, memory, storage, network, wall-clock and spend ceilings; HYBRID event transport and WS-E implementation details. R-10 remains OPEN, R-16 PARTIAL and R-17 OPEN. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C owner decision — common runner architecture — 2026-12-20
+
+The owner approved `linux/arm64` as the mandatory runner architecture for all three candidate runs: PG-FTS, OS-AUTH and HYBRID. This is a shared architecture constraint for future disposable synthetic validation; it does not select physical runner hardware, node/cluster topology, CPU/RAM/storage/network allocations, region/co-tenancy, or a final candidate architecture.
+
+The approval does not authorize provisioning, candidate loading, engine-backed tests, benchmark execution or campaign start. Immutable platform-specific image manifest digests must still be verified for `linux/arm64`; PostgreSQL extensions, OpenSearch plugins, runtime/driver/client versions, and numerical resource/time/spend ceilings remain OWNER REQUIRED. No other previously unknown parameter is approved by this decision.
+
+Readiness remains R-10 OPEN, R-16 PARTIAL and R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C owner decision — immutable platform image digests — 2026-12-20
+
+The owner explicitly approved both exact platform-specific image manifest digests for **disposable synthetic validation only**. These are child-manifest digests for the mandatory `linux/arm64/v8` platform, not multi-platform index digests:
+
+| Component | Immutable image reference | Platform | Approved digest |
+|---|---|---|---|
+| PostgreSQL 17 | `docker.io/library/postgres:17@sha256:25d7ddff033c235c4b4e88271cbb401ad75d2fc90a9cc5f8a1d65c6421bc7ab7` | `linux/arm64/v8` | `sha256:25d7ddff033c235c4b4e88271cbb401ad75d2fc90a9cc5f8a1d65c6421bc7ab7` |
+| OpenSearch 2.19.1 | `docker.io/opensearchproject/opensearch:2.19.1@sha256:a270ae3fadaed7b93ecbc4d1ae6538b51d77ff4528bc3517115583849430fdf4` | `linux/arm64` | `sha256:a270ae3fadaed7b93ecbc4d1ae6538b51d77ff4528bc3517115583849430fdf4` |
+
+PostgreSQL's platform was verified from the owner's Docker Buildx manifest inspection output, which reported `architecture=arm64`, `os=linux`, `variant=v8`. The OpenSearch digest is the previously verified official image's `linux/arm64` child manifest. The approved references are immutable for the selected platform and must be used instead of floating tags in any future disposable synthetic-validation manifest.
+
+**Scope:** these pins apply only to disposable synthetic validation. They do not authorize image pulling as part of provisioning, container creation, candidate loading, engine-backed tests, benchmark execution, or campaign start. No engine has been provisioned or run by this decision.
+
+Still OWNER REQUIRED: PostgreSQL extensions and versions; OpenSearch plugins and versions; runtime, driver and client versions; remaining physical topology and runner details; numeric CPU, memory, storage, network, duration and spend ceilings; and unresolved WS-E retention/evidence decisions. R-10 remains OPEN because complete source/runtime/configuration/topology pins are not yet present. R-16 remains PARTIAL; R-17 remains OPEN. Readiness remains **6 PASS / 7 PARTIAL / 4 OPEN / 3 NOT EVALUABLE**. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED.
+
+No final candidate architecture is selected. No provisioning, candidate loading, engine-backed validation or campaign start is authorized.
+
+
+## WS-C owner decision — runtime, drivers and extension/plugin scope — 2026-12-20
+
+The owner explicitly approved the following exact profile for **disposable synthetic validation only**:
+
+| Layer | Approved pin / policy | Scope |
+|---|---|---|
+| Runtime | Python `3.13.18` | Shared application/adapter runtime for PG-FTS, OS-AUTH and HYBRID |
+| PostgreSQL driver | `psycopg==3.3.10` | PostgreSQL client adapter |
+| PostgreSQL pool | `psycopg_pool==3.3.4` | PostgreSQL client-side pooling |
+| OpenSearch client | `opensearch-py==3.2.0` | OpenSearch client adapter |
+| PostgreSQL extensions | No additional extensions | Use PostgreSQL 17 built-in capabilities only; no `pg_trgm` or other extension is approved |
+| OpenSearch plugins | No additional plugins | Use the selected OpenSearch 2.19.1 distribution as pinned; no separately added plugin is approved |
+
+These are owner-approved direct version pins/policies. The reproducible transitive lock and native ARM64 binary-only installation check have since completed successfully; see the WS-C ARM64 dependency verification record below. Application-level module initialization, libpq availability, connectivity and engine-backed validation remain untested. The lock does not approve additional direct dependencies beyond the listed pins.
+
+This profile applies only to the disposable synthetic-validation candidate environments. It does not authorize pulling images, provisioning or creating containers, installing/running engines, loading candidates, running engine-backed tests, benchmark execution or campaign start. No production runtime, dependency, extension or plugin choice is made by this decision.
+
+The previously approved image pins remain unchanged. Still OWNER REQUIRED: physical runner/topology details; numeric CPU, memory, storage, network, wall-clock and spend ceilings; any additional direct dependencies beyond the exact pins above; and unresolved WS-E retention/replay/backup and evidence-custody decisions. R-10 remains OPEN pending complete source/runtime/configuration/topology evidence; R-16 remains PARTIAL; R-17 remains OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No final candidate architecture is selected.
+
+
+## WS-C ARM64 dependency lock and binary-wheel verification — 2026-12-20
+
+The owner-approved Python profile now has a reproducible universal dependency lock and a successful native ARM64 binary-install check.
+
+| Item | Verified result |
+|---|---|
+| Python pin | `3.13.18` in `.python-version` and `pyproject.toml` |
+| Direct dependencies | `psycopg==3.3.10`, `psycopg_pool==3.3.4`, `opensearch-py==3.2.0` |
+| Resolver | `uv==0.10.0` |
+| Lock | `uv.lock`, lock format v1 / revision 3; SHA-256 hashes recorded for resolved distributions |
+| Runner used for dependency verification | GitHub-hosted `ubuntu-24.04-arm`; Linux / ARM64 |
+| Install verification | `uv sync --locked --no-install-project --no-build` — SUCCESS |
+| Direct-version verification | All three installed distribution metadata versions matched the owner-approved pins |
+| Source builds | Disabled; the resolved dependency set installed from binary distributions |
+| Extensions / plugins | No additional PostgreSQL extensions; no separately installed OpenSearch plugins |
+
+**Evidence:** workflow [50538794527](https://github.com/shubinlabs/human-life-architecture/actions/runs/50538794527), conclusion SUCCESS, run number 1, executed from source commit `51c97d9becdf06fe0c9953ef86edc607a4e159bb`. The generated lock and audit evidence were committed at `8804a1046aa015d162e28f5bdb15b6c27f1a54c4`.
+
+**Files:** `.python-version`, `pyproject.toml`, `uv.lock`, `.github/workflows/p07-wsc-arm64-dependency-lock.yml`, and `docs/data-model/p07-workstreams/WS_C_ARM64_DEPENDENCY_AUDIT.md`.
+
+**Verification boundary:** this proves dependency resolution and successful binary-only installation on the target Python/ARM64 combination. It does not prove application-level module initialization, libpq system-library availability, database/search connectivity, engine behavior, or benchmark performance. No PostgreSQL/OpenSearch images were pulled, no containers or engines were started, and no candidate data was loaded.
+
+Physical topology and numeric CPU/memory/storage/network/time/spend ceilings remain unresolved. R-10 remains OPEN; R-16 PARTIAL; R-17 OPEN. P07-G04 remains OPEN; P07-G10 remains NOT PASSED. Revision-007 remains FROZEN / UNCHANGED. No candidate architecture is selected.
+
+
+## WS-C ARM64 Python import and libpq smoke check — 2026-12-20
+
+**Result: SUCCESS.** GitHub Actions run [50539148955](https://github.com/shubinlabs/human-life-architecture/actions/runs/50539148955), source commit `f69bb4f610b3e26c37b41d258c10d5e2e56cfaa7`, native `ubuntu-24.04-arm` runner.
+
+Observed on the runner:
+- Python `3.13.18`, architecture `aarch64`.
+- System `libpq.so.5` resolved at `/lib/aarch64-linux-gnu/libpq.so.5`; `pkg-config --modversion libpq` reported `19.0`; `psycopg.pq.version()` reported `190000`.
+- Successful imports: `psycopg`, `psycopg.pq`, `psycopg_pool`, and `opensearchpy.OpenSearch`.
+- Installed distributions matched `psycopg==3.3.10`, `psycopg_pool==3.3.4`, and `opensearch-py==3.2.0`.
+- No database or search endpoint was contacted; no network/database/search connection was attempted.
+
+**Interpretation and boundary:** the ARM64 GitHub-hosted runner provides a discoverable and loadable system libpq, and all approved Python client modules initialize successfully in this disposable runner context. The observed libpq 19.0 is a runner-provided system-library fact, not an owner-approved libpq pin, not a PostgreSQL server version, and not yet a guarantee that a future candidate image will contain the same library. Candidate runtime image/system-library parity remains to be specified. No image was pulled; no container or engine was started; no candidate data or benchmark was run.
+
+
+## WS-C common ARM64 adapter runtime base — technical audit — 2026-12-20
+
+The owner approved the principle of one common pinned ARM64 runtime base for PG-FTS, OS-AUTH and HYBRID. The technical audit selected the following base and system-library inputs, pending owner ratification:
+
+| Layer | Candidate pin | Verification |
+|---|---|---|
+| Python base | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` | `linux/arm64/v8` child manifest; OCI index and child digest verified |
+| OCI index | `sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534` | Raw index SHA-256 verified |
+| OS / Python | Debian 13 Trixie / Python `3.13.18` | OCI config reports `linux/arm64`; Python config pin checked |
+| PostgreSQL client library | `libpq5=17.12-0+deb13u1`, `arm64` | Debian package metadata and bytes verified |
+| Package SHA-256 | `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` | Download checksum matched; package not installed |
+
+**Evidence:** metadata-only GitHub Actions run [50540014455](https://github.com/shubinlabs/human-life-architecture/actions/runs/50540014455), source commit `989334aca37c3ecc731e96627faa441f4cce982a`, native `ubuntu-24.04-arm` runner. The workflow verifies the raw OCI index digest, resolves and verifies the ARM64 child manifest, checks OCI config architecture and Python version, and downloads/checksums/inspects the Debian ARM64 package without installing it.
+
+Detailed evidence: `docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
+
+The prior runner observation of libpq 19.0 is not part of the selected candidate runtime; the candidate system library is libpq 17.12 from Debian Trixie.
+
+**Current disposition (supersedes the earlier pending items):** Debian snapshot `20261219T084158Z` and the complete mandatory ARM64 `libpq5` dependency closure are metadata-verified; the owner has ratified the exact base child digest and `libpq5` package pin for disposable synthetic validation only. The derived runtime image recipe/hardening remains open, and its final digest remains UNKNOWN because it has not been built.
+
+This audit did not pull image layers, build/publish a runtime image, install the package, create containers, start PostgreSQL/OpenSearch, load candidate data or run a benchmark. It does not authorize provisioning or campaign start. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C runner/container topology proposal — 2026-12-20
+
+A concrete topology proposal is recorded in `docs/data-model/p07-workstreams/P07_WS_C_CANDIDATE_ENVIRONMENT_MANIFESTS_V1.md` §11 for owner review:
+
+- One ephemeral `ubuntu-24.04-arm` runner job for the full sequential candidate sequence, to reduce between-host variance.
+- Candidate-local adapter/engine containers, dedicated private network and volumes for each candidate.
+- No public database/search ports, no production credentials/endpoints, no general service-container egress during measurement.
+- Full candidate teardown and empty-namespace verification before advancing to the next candidate.
+- Capture actual runner image, kernel, Docker Engine, CPU, memory, storage, region and network metadata.
+
+This is **PROPOSED / OWNER REQUIRED**, not an approved physical topology. Runner class acceptance, Docker runtime pin policy, egress allowlist, cache protocol, numeric resource/time/spend ceilings and physical engine topology remain unresolved. No provisioning or candidate run is authorized.
+
+
+## WS-C owner ratification — common ARM64 runtime pins — 2026-12-20
+
+The owner explicitly ratified the exact Python base child-manifest digest and Debian `libpq5` package pin for **disposable synthetic validation only**:
+
+- `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` (`linux/arm64/v8`).
+- `libpq5=17.12-0+deb13u1`, ARM64; SHA-256 `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb`.
+
+This supersedes the pending-ratification wording in the preceding technical audit. The Debian snapshot and mandatory ARM64 `libpq5` dependency closure are now metadata-verified at snapshot `20261219T084158Z`; the derived runtime recipe/digest, runner/container/network topology and numeric resource/operational ceilings remain open owner decisions.
+
+This decision does not authorize image pulls/builds, package installation, provisioning, container or engine startup, candidate loading, benchmark execution or campaign start. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## WS-C Debian ARM64 system dependency closure — verification evidence — 2026-12-20
+
+The owner-ratified `libpq5=17.12-0+deb13u1` ARM64 package has a complete mandatory dependency closure resolved from signed Debian snapshot `20261219T084158Z` (Trixie and Trixie Security, main). APT resolved 18 packages including the target, with aggregate .deb size 7,740,800 bytes from metadata. Exact versions, filenames, sizes, dependencies and SHA-256 values are recorded in `docs/data-model/p07-workstreams/WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`.
+
+Verification: workflow run [50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857), source commit `5963846a94c2582c0d029123b5b4863cf60d3989`, job `156054968531`. The resolver used an empty installed-package status and `--no-install-recommends`; signed repository metadata was verified. No package payload was downloaded or installed. The derived runtime image remains unbuilt and its digest UNKNOWN; no build or provisioning is authorized.
