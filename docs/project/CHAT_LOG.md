@@ -817,3 +817,8 @@ User confirmed that the project must be called **HLA**. Legacy `прежнее �
 ## 2026-12-19 — Запрос и реализация истории чтения
 
 Пользователь поручил одним запросом добавить сохранение истории чтения, возврат к последнему месту после повторного визита и прогресс начатых статей, глав и книг; дал разрешение сразу выполнить проверки и merge. Реализация PR #60 включает локальное хранилище, восстановление позиции, панель «Продолжить чтение», список недавних статей и индикаторы прогресса на уровнях статьи/главы/книги. Ограничение localStorage (только текущий браузер/устройство) явно сохранено; синхронизация между устройствами не реализована. PR squash-merged в main: `c1950cccdfdec47182df918840d7ef360fcbb29f`. Mermaid validation #50519554392, HLA evidence checks #50519554402 и Pages deployment #50519554413 завершились SUCCESS. Отдельная ручная браузерная визуальная проверка не проводилась.
+
+
+## 2026-12-22 — Metadata-only audit follow-up
+
+PR #79's PR-triggered metadata-only audit and no-deb guard passed (#50916662203 and #50916662143). Artifact #17486484230 was downloaded and read: 18-package ARM64 closure, libpq5 17.12-0+deb13u1, signed-metadata SHA-256 bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb; payload download, package installation and container/image creation flags are false. PR #78 workflow review found the old runtime audit as the explicit .deb payload download; the corrective PR #79 replaces it. The manual Package 5 search benchmark and write-capable dependency-lock workflow were not invoked. Historical .deb downloads remain disclosed. HLA/PCS handoff and project state were updated and read back. No merge, provisioning or main change; Revision-007 unchanged.
