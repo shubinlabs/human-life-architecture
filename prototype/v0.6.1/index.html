@@ -95,11 +95,11 @@
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.umd.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.20/pdfmake.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.20/vfs_fonts.js"></script>
   <script type="module">
-    import('./src/app.js?v=20261220-01').catch((error) => {
+    import('./src/app.js?v=20261222-01').catch((error) => {
       console.error('Не удалось запустить приложение библиотеки:', error);
       const content = document.getElementById('content');
       if (content) {
