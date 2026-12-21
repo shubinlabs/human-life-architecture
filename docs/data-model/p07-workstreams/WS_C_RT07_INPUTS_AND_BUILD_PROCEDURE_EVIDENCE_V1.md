@@ -1,7 +1,7 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.1.1  
+**Version:** 0.2.0  
 **Status:** PRE-BUILD DOCUMENTATION PACKAGE — TECHNICAL REVIEW COMPLETED — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
@@ -44,7 +44,10 @@ Authoritative evidence records:
 - `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`
 - `WS_C_RT01_BASE_IMAGE_PACKAGE_INVENTORY_EVIDENCE_V1.md` (historical SBOM assessment)
 - `evidence/WS_C_RT01_PINNED_ARM64_DPKG_INVENTORY_V1.json` (accepted digest-bound 87-record installed inventory; RT-01 CLOSED)
-- `evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json`
+- `evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json` (source SHA-256 `6eb8be254dd72b1125a80be41769684054f3a5e1dc79323cccac70bc36320132`)
+- `evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json` (deterministic 10-package recipe input; exact-byte SHA-256 `968bd95d00cde88285f387574d24f83fddf6b9424413160397467e3ca74d1c09`; checksum sidecar `.json.sha256`)
+- `scripts/p07/generate_rt02_package_manifest.py` (standard-library-only deterministic generator and `--check` verifier)
+- `.github/workflows/p07-rt02-package-manifest.yml` (offline deterministic regeneration/hash CI)
 - `WS_C_RT03_CA_BASE_AWARE_SIMULATION_V1.md`
 - `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md`
 - `WS_C_ARM64_DEPENDENCY_AUDIT.md`
@@ -72,7 +75,7 @@ No branch name, mutable tag or floating package version may substitute for a com
 3. Use the exact base-aware RT-02 package delta, not the 18-package empty-status reference closure as an install list.
 4. Do not request installation of the CA package again: RT-03 established that the approved exact package is already present in the pinned base.
 5. Do not run upgrades, use live mirrors, resolve unpinned versions, or include recommendations implicitly.
-6. Before build approval, the RT-02 evidence must be linked to the exact package manifest consumed by the proposed recipe; the recipe must assert the simulation's zero-upgrade/zero-remove/zero-not-upgraded constraints.
+6. **A-02 CLOSED:** the RT-02 evidence is now bound to the exact deterministic package manifest consumed as the recipe input. The manifest is generated from the immutable RT-02 JSON and pins its SHA-256; the manifest's own exact-byte SHA-256 is `968bd95d00cde88285f387574d24f83fddf6b9424413160397467e3ca74d1c09`. The recipe must continue to assert the simulation's zero-upgrade/zero-remove/zero-not-upgraded constraints. The manifest is evidence/input metadata only; it does not download or install packages.
 
 ### 3.3 Python input rules
 
@@ -114,7 +117,8 @@ The following is a procedure contract, not an executable script or Dockerfile. E
 - Configure only the two fixed Debian snapshot suites.
 - Verify archive-key fingerprints and hashes.
 - Require signed Release metadata.
-- Apply the exact RT-02 incremental package list against the pinned base.
+- Verify `evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256` and the source-evidence SHA-256 recorded inside the manifest.
+- Consume the exact 10-package list from `evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json`; do not reconstruct it from the 18-package empty-status closure.
 - Assert no upgrades, removals or not-upgraded packages.
 - Avoid downloading or installing any package during this documentation phase.
 
@@ -187,14 +191,14 @@ This section defines required fields only. No build receipt is claimed to exist.
 | ID | Blocker | Required resolution | Current state |
 |---|---|---|---|
 | A-01 | Exact `uv` ARM64 asset URL/name/SHA-256 absent from accepted RT-04 narrative | Immutable successful RT-04 workflow source and run now provide asset URL/name/platform, archive SHA-256, sidecar URL/SHA-256 and verification sequence | CLOSED — documentary provenance recovered |
-| A-02 | RT-02 machine-readable package list must be bound to the final recipe input file | Define deterministic generated/checked package manifest and hash | OPEN |
+| A-02 | RT-02 machine-readable package list must be bound to the final recipe input file | Deterministic manifest generated from RT-02 source; source and manifest SHA-256 pinned; generator `--check` plus checksum and regeneration CI | CLOSED — MANIFEST BOUND AND HASHED |
 | B-01 | Final environment path and stage-transfer semantics are not specified | Define venv path, runtime PATH/entrypoint and multi-stage copy contract | OPEN |
 | B-02 | Binary-only enforcement must be proven for the exact final build invocation | Specify fail-closed flags and verify no source build fallback | OPEN |
 | B-03 | Final image package cleanup and build-stage separation are not implemented | Specify same-layer cleanup and final-stage exclusion rules | OPEN |
 | B-04 | Build command/Dockerfile remains a non-executable skeleton | Produce and statically review an executable recipe only after A/B blockers are closed | OPEN |
 | B-05 | No exact build-context manifest/receipt schema is implemented | Define schema and deterministic hash coverage | OPEN |
 
-**Readiness decision (technical review 2026-12-22):** RT07-A is PARTIAL. A-01 is CLOSED from immutable RT-04 workflow evidence; A-02 remains OPEN because the exact RT-02 package delta is not yet bound to a deterministic, hashed manifest consumed by the recipe. RT07-B is SPECIFIED AT CONTRACT LEVEL / NOT IMPLEMENTED: environment path and stage transfer, exact fail-closed binary-only install invocation, same-layer cleanup/final-stage exclusion, executable Dockerfile and build-context manifest/receipt schema remain unresolved (B-01 through B-05). RT-01 is CLOSED within its accepted bounded scope by the digest-bound 87-record inventory JSON (87 installed records: 74 arm64, 13 all; artifact #17481295994). That closure does not satisfy A-02: the 10-package RT-02 delta still needs a deterministic, hashed manifest bound to the recipe input. **Conclusion: the runtime recipe is NOT BUILD-READY.**
+**Readiness decision (technical review 2026-12-22, A-02 closure update):** RT07-A is **CLOSED within its bounded input-consolidation scope**: A-01 is CLOSED from immutable RT-04 workflow evidence; A-02 is CLOSED by the deterministic RT-02 package manifest, source/manifest SHA-256 binding and offline regeneration/hash workflow. RT07-B remains SPECIFIED AT CONTRACT LEVEL / NOT IMPLEMENTED: environment path and stage transfer, exact fail-closed binary-only install invocation, same-layer cleanup/final-stage exclusion, executable Dockerfile and build-context manifest/receipt schema remain unresolved (B-01 through B-05). RT-01 is CLOSED within its accepted bounded scope by the digest-bound 87-record inventory JSON (87 installed records: 74 arm64, 13 all; artifact #17481295994). **Conclusion: the runtime recipe is NOT BUILD-READY.**
 
 ## 6. Explicit non-actions and authorization gates
 
