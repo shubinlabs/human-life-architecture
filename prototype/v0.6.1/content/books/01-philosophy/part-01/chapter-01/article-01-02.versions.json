@@ -21,20 +21,12 @@
     },
     {
       "version": "0.4.0",
-      "date": null,
-      "status": "editorial-draft",
-      "path": "01-02-scientific-and-philosophical-knowledge.md",
-      "permalink": null,
-      "change_summary": "Полностью переписана композиция и изложение: вместо каталога дисциплин — связное исследование того, как разные области знания объясняют одну человеческую историю.",
-      "preview_url": "?article=01-02&version=0.4.0"
-    },
-    {
-      "version": "0.4.0",
       "date": "2026-12-19",
       "status": "archived-editorial-draft",
       "path": "versions/0.4.0.md",
       "permalink": "?article=01-02&version=0.4.0",
-      "change_summary": "Предыдущая связная редакция, сохранённая без изменений перед подготовкой расширенной версии 0.5.0."
+      "change_summary": "Предыдущая связная редакция, сохранённая без изменений перед подготовкой расширенной версии 0.5.0.",
+      "preview_url": "?article=01-02&version=0.4.0"
     },
     {
       "version": "0.5.0",
