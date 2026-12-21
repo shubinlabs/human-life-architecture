@@ -6,6 +6,11 @@ on:
       - audit/p07-rt01-debian-snapshot-architecture
     paths:
       - .github/workflows/p07-rt01-debian-snapshot-architecture.yml
+  pull_request:
+    branches:
+      - docs/p07-rt01-base-package-inventory-evidence
+    paths:
+      - .github/workflows/p07-rt01-debian-snapshot-architecture.yml
 
 permissions:
   contents: read
@@ -100,7 +105,7 @@ jobs:
           }
           encoded = json.dumps(summary, indent=2, sort_keys=True).encode()
           (root / "architecture-resolution.json").write_bytes(encoded)
-          (root / "architecture-resolution.sha256").write_text(hashlib.sha256(encoded).hexdigest() + "  architecture-resolution.json\\n")
+          (root / "architecture-resolution.sha256").write_text(hashlib.sha256(encoded).hexdigest() + "  architecture-resolution.json\n")
           print(json.dumps({
               "queried": len(rows),
               "single_architecture": sum(len(x["architecture_values"]) == 1 for x in rows),
