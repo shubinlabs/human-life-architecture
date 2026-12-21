@@ -2,7 +2,7 @@
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
 **Version:** 0.1.0  
-**Status:** DOCUMENTED DESIGN — CA TRUST-STORE DECISION OPEN — FINAL IMAGE RECIPE NOT YET BUILD-READY  
+**Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
 **Date:** 2026-12-20  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
 
@@ -63,7 +63,7 @@ FROM docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b8
 # The final recipe must COPY a separately verified Debian 13 archive keyring,
 # configure only snapshot 20261219T084158Z, and install the exact base-aware
 # package delta. The 18-package empty-status closure is not a bulk install list.
-# ca-certificates is conditional on the owner decision in §4.
+# Include the owner-approved ca-certificates Variant B profile, subject to the base-aware APT plan.
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -88,7 +88,7 @@ USER 10001:10001
 
 The skeleton deliberately omits the APT install command and Python installer invocation: both depend on package/base inventory and build-tool metadata that have not yet been verified. It is not a runnable Dockerfile and must not be treated as one.
 
-## 4. CA trust-store comparison — owner decision required
+## 4. CA trust-store comparison — Variant B approved by owner
 
 There are two distinct trust mechanisms and they must not be conflated:
 
@@ -121,29 +121,23 @@ There are two distinct trust mechanisms and they must not be conflated:
 - Use the system bundle for libpq only when configured for `sslrootcert=system`; continue to verify server identity with `sslmode=verify-full`.
 - Keep private/internal CA roots separately versioned and mounted read-only; do not bake private trust roots or credentials into the image.
 
-**Current technical disposition:** Variant B is the more operationally forgiving default for a shared runtime that will use TLS to multiple services; Variant A is smaller and viable with explicit per-client CA configuration. This is a recommendation, not an owner decision. Neither variant is selected until the owner approves one and the selected package path has a complete metadata closure.
+**Current owner-approved disposition:** Variant B is APPROVED for the common ARM64 Python runtime: include `ca-certificates=20250419+deb13u1` from snapshot `20261219T084158Z`. The 21-package / 9,511,444-byte figure and three-package / 1,770,644-byte delta are empty-status metadata reference values only; they are not the incremental package delta against the pinned Python base. That base-aware delta remains UNKNOWN and must be resolved before an executable recipe or build-ready Dockerfile can be produced. Variant A is not selected.
 
 ## 5. Runtime hardening profile
 
-The following is the proposed baseline for the disposable runtime. Values explicitly marked PROPOSED are not owner-approved merely by appearing here.
+The following controls are OWNER-APPROVED for the common ARM64 Python runtime and disposable synthetic-validation candidates (PG-FTS, OS-AUTH, HYBRID). The approval is limited to the listed settings and does not authorize implementation, provisioning or execution.
 
-| Control | Proposed setting | Verification requirement |
+| Control | Approved setting | Verification requirement |
 |---|---|---|
-| User | Non-root UID/GID `10001:10001` (PROPOSED) | Process UID is non-zero; application files are not writable |
-| Filesystem | Read-only root filesystem at runtime | Only declared temp/data paths writable |
-| Linux capabilities | Drop all; add none by default | Runtime config inspection |
-| Privilege escalation | `no-new-privileges:true` | Runtime config inspection |
-| Network | Candidate-private network only; no public DB/search ports | Network/port inspection |
-| Egress | No general internet egress during measurement | Network policy and observed egress evidence |
+| User | Non-root UID/GID `10001:10001` | Process UID/GID inspection; application files are not writable by the runtime identity except declared paths |
+| Filesystem | Read-only root filesystem at runtime | Runtime configuration inspection; only explicitly declared temp/data paths writable |
+| Linux capabilities | Drop all capabilities; add none | Runtime configuration inspection |
+| Privilege escalation | `no-new-privileges:true` | Runtime configuration inspection |
+| Network | Private candidate network only; no public DB/search ports | Network/port inspection |
+| Egress | No general internet egress during measurement windows | Network policy and observed egress evidence |
 | Secrets | Read-only secret mounts; never image layers, source, args or logs | Secret scan and mount inspection |
-| Python | `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1` | Environment inspection |
-| Locale/time | `C.UTF-8`, `Etc/UTC` | Runtime environment and clock check |
-| TLS | Verification mandatory; no insecure fallback | Configuration assertions and negative tests |
-| Package manager | No APT cache/lists or package archives in final image | Image filesystem/SBOM inspection after separately authorized build |
-| Process | One foreground application process; no root supervisor | PID/UID inspection |
-| Resource limits | Use only separately owner-approved limits | Not yet approved; do not infer from runner class |
 
-The UID/GID value, filesystem policy, capability policy, secret-mount contract and egress rules are proposed technical defaults. They do not alter the already owner-approved client-side pool caps and do not define CPU, memory, storage, network throughput, wall-clock or spend ceilings.
+The following are runtime design requirements already present in the recipe, but are not newly ratified by the container-hardening decision: Python environment (`PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1`), locale/time (`C.UTF-8`, `Etc/UTC`), mandatory TLS verification, package-cache cleanup and one foreground non-root process. Resource limits remain unapproved and must not be inferred from runner class. The approved controls do not define CPU, memory, storage, network throughput, wall-clock or spend ceilings. Verification evidence is still required after a separately authorized implementation; approval of a control is not evidence that it has been implemented or tested.
 
 ## 6. Health and smoke-check contract
 
@@ -167,8 +161,8 @@ No health check, import test, TLS test, image inspection or container execution 
 | RT-02 | Base-aware exact incremental APT plan for libpq | OPEN; requires package inventory and simulation |
 | RT-03 | `ca-certificates` exact version/hash/size and empty-status snapshot dependency delta | METADATA VERIFIED; base-aware incremental delta remains UNKNOWN |
 | RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | OPEN |
-| RT-05 | Final runtime UID/GID and filesystem/security policy ratification | OWNER DECISION REQUIRED |
-| RT-06 | CA variant selection | OWNER DECISION REQUIRED |
+| RT-05 | Final runtime UID/GID and filesystem/security policy ratification | APPROVED — UID/GID `10001:10001` and hardening controls ratified in §§16–17; implementation verification remains pending |
+| RT-06 | CA variant selection | APPROVED — Variant B (`ca-certificates=20250419+deb13u1`) ratified in §15; base-aware incremental package delta remains UNKNOWN |
 | RT-07 | Final derived image digest/SBOM/build receipt | UNKNOWN; no build authorized/performed |
 
 ## 8. Evidence and explicit non-actions
