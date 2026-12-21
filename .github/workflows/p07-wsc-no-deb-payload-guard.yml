@@ -1,0 +1,46 @@
+name: P-07 WS-C no Debian package payload guard
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml"
+      - ".github/workflows/p07-wsc-no-deb-payload-guard.yml"
+  push:
+    branches:
+      - "fix/p07-wsc-metadata-only-no-deb-download-2026-12-22"
+    paths:
+      - ".github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml"
+      - ".github/workflows/p07-wsc-no-deb-payload-guard.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Reject package-payload download or installation logic
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Assert runtime audit is metadata-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path(".github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml")
+          text = path.read_text(encoding="utf-8").lower()
+          forbidden = {
+              "debian pool URL": "deb.debian.org/debian/pool/",
+              "package archive extension": ".deb",
+              "dpkg package inspection": "dpkg-deb",
+              "package download utility": "wget ",
+          }
+          found = [label for label, token in forbidden.items() if token in text]
+          assert not found, f"Forbidden package-payload logic found: {found}"
+          assert "workflow_dispatch:" in text, "Manual-only trigger must remain"
+          assert "p07_wsc_debian_snapshot_closure_audit.py" in text, "Signed metadata resolver must be used"
+          assert "apt-get -s" not in text, "Simulation belongs in the audited resolver, not this workflow"
+          print("PASS: runtime manifest workflow contains no Debian package payload download or inspection.")
+          PY
