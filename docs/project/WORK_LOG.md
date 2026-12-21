@@ -1128,3 +1128,15 @@ Implemented on `fix/home-article-discovery-and-cover-link`: replaced the single 
 - Ограничение: данные находятся в localStorage конкретного браузера/устройства; межустройственная синхронизация не реализована. Отдельная ручная браузерная визуальная проверка не проводилась.
 - PR #60 squash-merged: `c1950cccdfdec47182df918840d7ef360fcbb29f`.
 - GitHub Actions на merge commit: Mermaid validation #50519554392 SUCCESS; HLA evidence checks #50519554402 SUCCESS; Pages deployment #50519554413 SUCCESS.
+
+
+## 2026-12-22 — PR #78 metadata-only WS-C safeguard and exact-head CI closure
+
+- Integration head: `4affe8bc9d70ab6afdd8e2ed9b923eac50e83277` (`ci(p07): port metadata-only WS-C package audit safeguard`). This is a narrow workflow transplant from PR #79; PR #79 itself was not merged. PR #78 remains Draft/Open/Unmerged.
+- Exact-head CI is fully SUCCESS: no-deb payload guard #50917448717; Debian libpq5 snapshot closure #50917448694; Debian CA metadata closure #50917448708; P07-E readiness self-test #50917448714; Package 5 synthetic growth profile #50917448713; Mermaid validation #50917448700. Mermaid job completed all eight steps, including ER-view coverage, rendering every fenced Mermaid block, and SVG artifact upload.
+- The payload guard passed with: `runtime manifest workflow contains no Debian package payload download or inspection`. The runtime-manifest workflow remains manual-only and uses the signed-metadata resolver; automatic PR/push execution cannot download Debian package payloads. Snapshot/CA closure checks remain metadata-only.
+- Current PR #78 comparison: 286 commits ahead / 0 behind `main`; 62 changed files; GitHub reports mergeable=true. PR #78 head is `4affe8bc9d70ab6afdd8e2ed9b923eac50e83277`; base/main remains `242ef0756a98a40def74f7c59810860a4cbbb618`. Main is unchanged.
+- Review caveats remain: dependency-lock workflow has `contents: write` and can commit/push generated lock/audit output to its designated source branch; it was not run. Package 5 benchmark workflow can start PostgreSQL 17 and OpenSearch 2.19.1 service containers when manually dispatched; it was not run. Neither workflow is authorized by this checkpoint.
+- Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
+- No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.

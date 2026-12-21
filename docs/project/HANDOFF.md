@@ -1,9 +1,9 @@
 # HLA — передача контекста
 
-**Версия:** 1.3.65  
-**Актуально на:** 2026-12-19  
+**Версия:** 1.3.69  
+**Актуально на:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture · branch main
-**Активная рабочая ветка:** `stage-03/p07-next-evidence-gates`
+**Активная рабочая ветка:** `integration/stage-03-p07-wsc-into-main-2026-12-22`
 
 ## Обязательный протокол
 
@@ -13,7 +13,7 @@
 
 - Этап 1 «Аудит проекта» — **Accepted 2026-12-17** с сохранёнными ограничениями и findings.
 - Этап 2 «Архитектурная спецификация» — **Accepted 2026-12-17**; явная приёмка владельца получена.
-- Этап 3 «Модель данных» — **In Progress**; logical model Accepted; P-01..P-06 owner decisions приняты и синхронизированы на design level; P-07 active. Physical model Draft; physical audit 1.11.7 NOT PASSED.
+- Этап 3 «Модель данных» — **In Progress**; logical model Accepted; P-01..P-06 owner decisions приняты и синхронизированы на design level; P-07 active. Physical model Draft; physical audit 1.11.11 NOT PASSED; review report 1.2.35 NOT PASSED; P-07.5 package 0.1.9 / evidence register 0.6.13.
 - Все решения владельца DEC-01..DEC-12 — **Accepted**.
 - ADR-016, ADR-017 и ADR-018 — **Accepted**; ADR-017 фиксирует versioned role/permission catalogs, ADR-018 — IAM-02-OPEN-01..06, включая Superseded/Retired semantics.
 - Программирование production-системы не начиналось. Этап 2 принят; этап 3 активен.
@@ -999,3 +999,40 @@ Next action: complete the migrated GitHub Actions P-07.5 evidence workflow, insp
 - Прогресс статьи/главы/книги выводится в соответствующих карточках и строках оглавления. Данные хранятся локально в браузере; cloud/account sync не реализованы.
 - Mermaid validation #50519554392, HLA evidence checks #50519554402 и Pages deployment #50519554413 — SUCCESS.
 - Отдельный ручной визуальный осмотр браузера не проводился. Этап 3 и физическая модель не меняли статус.
+
+
+## 2026-12-22 — P-07.5 integration continuation
+
+- Integration scope: Stage 03 source `d8fcad19fb5af72c9601fba409dd540e214663c5` is reconciled onto `main` base `242ef0756a98a40def74f7c59810860a4cbbb618` on the temporary integration branch. Preserve all prototype/editorial work already present on `main`; retain the current `main` HANDOFF history and append this continuation rather than replacing it with the older Stage 03 copy.
+- Global Stage 3/16 — Data Model, In Progress. Track P-07.5 — Unified Evidence Closure & Physical Model Re-Audit. RT-01 CLOSED; RT-02 CLOSED; RT-04 CLOSED. RT-03 base-aware CA incremental delta UNKNOWN; RT-07 derived-image digest/build receipt UNKNOWN. R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED; Revision-007 FROZEN / UNCHANGED.
+- PR #72–#76 remain separate, Draft/Open/Unmerged downstream PRs; their exact bases, heads, conflicts and exact-head CI must be rechecked after this base integration. No claim that those PR changes are included in the integration commit.
+- No merge to `main`; no image build, provisioning, package installation, container/engine startup, PostgreSQL/OpenSearch startup, endpoint test, candidate load or benchmark.
+- Next: inspect the full integrated diff and applicable static/safe checks; then open a separate Draft PR targeting `main` only after confirming that no workflow will violate the runtime/package-installation boundary. Do not merge without explicit owner approval.
+
+
+## 2026-12-22 — PR #78 exact-head validation and CI boundary note
+
+- PR #78 exact head `0a7ff8bba99aa2c4eb19fd1f08882862fe49caed` passed: Mermaid validation run 50907101642; P07-E readiness self-test 50907101630; Debian CA metadata closure audit 50907101639; Debian libpq5 snapshot closure audit 50907101667; Package 5 approved synthetic growth profile 50907101515; WS-C ARM64 runtime manifest audit 50907101495.
+- The WS-C ARM64 runtime manifest audit succeeded but its workflow explicitly downloaded `libpq5_17.12-0+deb13u1_arm64.deb` to verify SHA-256 and package metadata. It did **not** install the package, build an image, create/start a container, or start PostgreSQL/OpenSearch. This download is a deviation from the earlier recorded non-action state (“no .deb payload downloaded or installed”) and is disclosed rather than treated as metadata-only evidence. The run is CI evidence for the manifest workflow only; it does not alter RT-01/RT-02 closure claims.
+- The separate Debian snapshot closure run used signed repository metadata and `apt-get -s`; it records `binary_payloads_downloaded=false` and `packages_installed=false`. The CA closure audit and synthetic readiness/growth tests completed successfully.
+- Mermaid validation installed its pinned CLI as an ephemeral CI tool. No target-runtime package installation, image build/provisioning, container/engine or database startup, endpoint test, candidate load or performance benchmark occurred.
+- PR #78 remains Draft/Open/Unmerged; `main` remains at `242ef0756a98a40def74f7c59810860a4cbbb618`. Do not merge pending owner review of the CI download deviation.
+
+
+## 2026-12-22 — WS-C package-payload CI safeguard
+
+- The WS-C ARM64 runtime manifest audit ran twice on PR #78 exact heads: run 50907101495 (`0a7ff8b`) and run 50907365911 (`1cbb98c`), both SUCCESS. Each run downloaded `libpq5_17.12-0+deb13u1_arm64.deb` to verify SHA-256 and package metadata; neither installed it. This was an unintended repeat of the earlier CI boundary deviation and is explicitly disclosed.
+- Corrective safeguard: `.github/workflows/p07-wsc-arm64-runtime-manifest-audit.yml` is now manual-dispatch only. Automatic `push` and `pull_request` triggers were removed so a future PR synchronization cannot download the package payload implicitly. No manual dispatch was performed.
+- The separate Debian snapshot closure audit remains metadata-only (`apt-get -s`, no binary payload download, no package installation). No target-runtime installation, image build, provisioning, container/database startup, endpoint test, candidate load or benchmark occurred.
+
+
+## 2026-12-22 — PR #78 metadata-only WS-C safeguard and exact-head CI closure
+
+- Integration head: `4affe8bc9d70ab6afdd8e2ed9b923eac50e83277` (`ci(p07): port metadata-only WS-C package audit safeguard`). This is a narrow workflow transplant from PR #79; PR #79 itself was not merged. PR #78 remains Draft/Open/Unmerged.
+- Exact-head CI is fully SUCCESS: no-deb payload guard #50917448717; Debian libpq5 snapshot closure #50917448694; Debian CA metadata closure #50917448708; P07-E readiness self-test #50917448714; Package 5 synthetic growth profile #50917448713; Mermaid validation #50917448700. Mermaid job completed all eight steps, including ER-view coverage, rendering every fenced Mermaid block, and SVG artifact upload.
+- The payload guard passed with: `runtime manifest workflow contains no Debian package payload download or inspection`. The runtime-manifest workflow remains manual-only and uses the signed-metadata resolver; automatic PR/push execution cannot download Debian package payloads. Snapshot/CA closure checks remain metadata-only.
+- Current PR #78 comparison: 286 commits ahead / 0 behind `main`; 62 changed files; GitHub reports mergeable=true. PR #78 head is `4affe8bc9d70ab6afdd8e2ed9b923eac50e83277`; base/main remains `242ef0756a98a40def74f7c59810860a4cbbb618`. Main is unchanged.
+- Review caveats remain: dependency-lock workflow has `contents: write` and can commit/push generated lock/audit output to its designated source branch; it was not run. Package 5 benchmark workflow can start PostgreSQL 17 and OpenSearch 2.19.1 service containers when manually dispatched; it was not run. Neither workflow is authorized by this checkpoint.
+- Historical CI boundary deviation remains disclosed: runs #50907101495 and #50907365911 downloaded the libpq5 .deb payload but did not install it. The correction prevents recurrence on automatic PR/push triggers; it does not erase the historical deviation.
+- No provisioning, package installation, image build, container/engine/database startup, endpoint test, candidate load or benchmark occurred. Revision-007 remains FROZEN / UNCHANGED. RT-01/RT-02/RT-04 remain CLOSED; RT-03 and RT-07 remain UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED. Runtime recipe remains NOT BUILD-READY.
+- No merge is authorized. PR #78 remains Draft/Open/Unmerged; PR #79 and PCS PR #8 remain unmerged. Any merge requires separate explicit owner authorization.

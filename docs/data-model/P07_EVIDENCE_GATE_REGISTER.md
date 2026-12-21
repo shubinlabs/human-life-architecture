@@ -1,6 +1,6 @@
 # HLA — P-07 evidence gate register
 
-**Версия:** 0.6.10  
+**Версия:** 0.6.13  
 **Дата:** 2026-12-19  
 **Статус:** Active — inventory and closure criteria; P07-G08 Passed, remaining gates open/deferred  
 **Пакет:** P-07 — комплексное закрытие независимых evidence gates  
@@ -50,12 +50,12 @@ An additional isolated synthetic probe was executed on Python 3.13.5 / SQLite 3.
 | P07-G01 ADR-005 content representation | Open; Option D accepted; prior corpus/component/parser/security/serializer evidence retained; PR #15 added synthetic F-02 editorial diff/merge comparison across A/B/C and 9/9 logical-path merge assertions; Package 1 property/migration run 002 added 962/962 assertions over 128 generated F-02-derived models and 64 illustrative migration/import/export/rollback cases. A/B/C remain unselected; F-01 excluded | Extend property/fuzz corpus, migration/backward compatibility and representative editorial scenarios; prepare evidence-based owner decision | No production payload type or DDL. Canonical format selection requires explicit owner decision. |
 | P07-G02 ADR-009 database engine and constraints | Open; PostgreSQL candidate only; PR #17 added isolated PostgreSQL 16.6 validation: 14/14 assertions; 13 selected invariants matched SQLite 3.46.1 probe plus bounded concurrent-writer lock check | Complete candidate-model constraint coverage; compare viable engines across integrity, concurrency, security, operations/backup, migrations, performance and licensing; document recommendation | Final engine choice is owner decision. Synthetic candidate checks do not validate full HLA schema. No production DDL/migrations. |
 | P07-G03 ADR-010 identity and authorization | Open; accepted IAM-02 baseline and prior 35/35 pure-function checks retained; PR #16 added 107/107 in-memory test-double assertions including expiry, revocation, stale policy, invalid scope, self-grant and self-approval | Complete permission matrix; real owner adapters, SoD/COI, emergency access, visibility, revocation/cache races, audit persistence and runtime enforcement | No production owner adapters or complete permission matrix. IdP/MFA/session choices remain owner decisions. |
-| P07-G04 ADR-011 workload and ACL | Open; bounded synthetic ACL correctness smoke 19/19 passed; no representative workload baseline, DB/search EXPLAIN, p50/p95/p99 benchmark or SLO | Approve representative data volumes and concurrency; establish deterministic synthetic corpus; execute DB/search explain and p50/p95/p99 benchmarks plus live ACL/revocation correctness scenarios | Depends on owner-approved workload assumptions, ADR-010 matrix and isolated DB/search test environment. Search engine remains unselected. |
+| P07-G04 ADR-011 workload and ACL | Open; PR #25 merged with 821/821 synthetic ACL Cartesian correctness assertions passed (the earlier 19/19 smoke remains a narrower historical check); no approved representative workload baseline, DB/search EXPLAIN, p50/p95/p99 benchmark or SLO | Approve representative data volumes and concurrency; establish deterministic synthetic corpus; execute DB/search explain and p50/p95/p99 benchmarks plus live ACL/revocation correctness scenarios | Depends on owner-approved workload assumptions, ADR-010 matrix and isolated DB/search test environment. Search engine remains unselected. |
 | P07-G05 EVT-OPEN-001..008 | All eight open | Reconcile event candidates to exact owner commands/transitions; define versioned minimal payload schemas; approve exact producer/consumer edges and sync/async semantics; define durable audit failure behavior; merge reconciliation commands/receipts; verify synchronous IAM enforcement independent of async invalidation; define operational retry/poison/retention only with baseline/privacy inputs; define ordering/replay and failure recovery; test idempotency, duplicate, reorder, retry and outage paths | Event types/edges/payloads require owner/contract review; do not infer event for every transition. Transport depends on ADR-009 and operations. Retention depends on LDM-OPEN-011. |
 | P07-G06 LDM-OPEN-011 privacy/legal | Deferred / open; PR #18 generated 108 domain/location crosswalk pairs (12 × 9), all explicitly UNASSESSED because source inventory does not map domains to locations; no legal/retention decisions inferred | Obtain accountable owner mappings, identify jurisdictions and obtain qualified legal review; define and approve lawful basis, retention, erasure, exceptions and derived-copy controls | Cannot close by technical inference. Requires qualified legal review and explicit owner-approved policy. |
 | P07-G07 DB relationship/constraint validation | Static mapping plus SQLite synthetic probes and PR #17 PostgreSQL 16.6 candidate checks: 14/14 Pass; 13 matched selected invariants across SQLite 3.46.1 and PostgreSQL 16.6, plus bounded PostgreSQL row-lock test; full HLA model validation absent | Validate complete candidate local FK/composite constraints, subtype XOR, hierarchy, delete/update/deferrability, transaction atomicity and concurrency invariants; capture full coverage and engine differences | Selected synthetic constraints only; no production schema/migration. |
 | P07-G08 Mermaid rendering and ER coverage | Passed — Mermaid CLI 11.4.2 rendered 9/9 repository Mermaid blocks; 3 ER views contain 63 unique entities, 56 relationship lines; 63/63 entities map to the 104-table registry; 41 tables intentionally remain outside compact diagram nodes; typed-reference associations and omitted FK pairs are explicitly reconciled | Render all Mermaid blocks in ER views and normative diagrams using a pinned renderer; fail on syntax/render errors; verify diagram entities/edges against ER Registry and distinguish compact views from exhaustive registry | Passed at documentation/render scope only; renderer does not prove database relationships. No DB/DDL/runtime validation. |
-| P07-G09 typed-reference resolver and visibility | Owner policies accepted at design level; test doubles executed 100/100 for 8/31 fields; resolver policy-boundary probe 88/88 over the same eight approved policies; remaining 23/31 fields blocked; no production owner resolver | Complete exact policy/resolver coverage for all 31 registry fields where approved; identify named blockers for unresolved fields; add real owner adapters, production visibility/authorization and cross-module enforcement when their contracts/runtime are available | Must not invent tables/columns or replace owner module contracts. |
+| P07-G09 typed-reference resolver and visibility | Owner policies accepted at design level; bounded synthetic test doubles cover 20/31 fields (historical 8/31: 100/100; run 002: 12/31, 136/136); 11/31 still require owner-policy clarification; 0 production owner adapters | Complete exact policy/resolver coverage for all 31 registry fields where approved; identify named blockers for unresolved fields; add real owner adapters, production visibility/authorization and cross-module enforcement when contracts/runtime are available | Must not invent tables/columns or replace owner module contracts. |
 | P07-G10 final physical audit | NOT PASSED | Reconcile authoritative current versions; rerun PM-AUD-001..012; every finding must be Passed with evidence, or explicitly remain open/deferred and prevent overall Passed; test evidence and static evidence distinguished | Audit cannot pass while blocking gates remain unresolved. |
 | P07-G11 physical-model acceptance | Not prepared; not requested | Only after P07-G10 Passed: prepare a separate acceptance package listing exact model version, constraints, residual risks, evidence, exclusions and permitted next actions; obtain explicit owner acceptance | P-07 approval is not physical-model acceptance and does not close Stage 3. |
 
@@ -411,3 +411,107 @@ Evidence artifacts are retained in the corresponding GitHub Actions runs. Packag
 - Corrected the review report's current summary rows: FK coverage is 60 distinct child columns across 60 constraints (57 simple + 3 composite) and 63 memberships; ER views show 63/104 entities with 41 intentionally omitted, 63/63 map to the exhaustive registry, and 9/9 Mermaid blocks rendered with pinned CLI 11.4.2.
 - Historical dated sections and snapshots are preserved as history. No model structure, constraints, owner decision, gate disposition or implementation permission changed.
 - P07-G10 remains NOT PASSED; P07-G11 remains not prepared; Stage 3 remains In Progress. No P-07 gate closed.
+
+
+## P-07.5 integrated Package 2/5/6 checkpoint — 2026-12-19
+
+- Package 2: HLA-PKG02-RESOLVER-EVIDENCE-002 passed in GitHub Actions run 50424032703 on head 7956eace9dc780e414b3a1423680b3b38176c2b1 (artifact 17282153600): 12 resolver-evidence-only fields, 136/136 assertions, 0 failures; local CPython 3.13.5 validation also passed. Together with the prior 8-field / 100-assertion run, bounded test-double evidence now covers 20/31 fields. The 11 rows classified Both remain blocked pending owner-policy clarification. Production owner adapters verified: 0. ADR-010 remains Open; P07-G03/P07-G09 remain Open; PM-AUD-002 remains Partially Addressed.
+- Package 5: PR #25 merged; 821/821 synthetic ACL Cartesian assertions passed. No approved representative workload, DB/search query plan, p50/p95/p99 benchmark or SLO exists. ADR-011/P07-G04 remain Open; PM-AUD-008 remains Partially Addressed.
+- Package 6: PR #26 merged; 12 domains × 9 candidate processing locations = 108 crosswalk rows; all 108 UNASSESSED, zero source-backed domain/location mappings, zero legal decisions and zero retention periods. LDM-OPEN-011/P07-G06 remain Deferred/Open; PM-AUD-010 remains Deferred.
+- The three packages are coordinated in P07_INTEGRATED_CLOSURE_PLAN.md. No gate is closed by this checkpoint. P07-G10 remains NOT PASSED; P07-G11 is not prepared. No production SQL/DDL/ORM/migrations/provisioning or physical-model acceptance is authorized.
+
+
+## P-07.5 owner-input checkpoint 002 — 2026-12-19
+
+- Owner-approved product scale category: **growing public platform**. Owner instruction: keep legal questions as blockers and continue independent technical work.
+- Decision-ready record: `P07_OWNER_DECISION_BATCH_002.md` 0.1.0. All 11 Package 2 “Both” rows have exact owner questions and recommended defaults; none is marked approved. Existing finite target boundaries remain authoritative; owner module contracts and resolver evidence are still required.
+- Package 5 proposed synthetic growth profile (pending explicit owner approval): 100k entities; 1m relations; 250k content revisions; 100k search documents; 10k test actors; 100 sustained / 500 burst concurrency. This is a proposed benchmark input only, not measured traffic, an SLO, forecast or production capacity claim. Environment/engine pinning and real IAM adapters remain prerequisites.
+- Package 6 legal/data-owner work remains Deferred/Open by owner direction. Keep all 108 domain/location pairs UNASSESSED until accountable owners provide source-backed facts and qualified counsel reviews applicable requirements. Continue only safe independent technical safeguards; do not infer jurisdiction, lawful basis, retention or erasure policy.
+- No gate closes from this checkpoint. P07-G04/G06/G09 remain Open/Deferred as applicable; P07-G10 NOT PASSED; G11 not prepared. Stage 3 In Progress; no production DDL/SQL/migrations or physical acceptance.
+
+
+## P-07.5 owner approval and synthetic growth-profile execution setup — 2026-12-19
+
+- Product owner explicitly approved the first synthetic growth-profile baseline for the growing public platform: 100,000 entities; 1,000,000 relations; 250,000 content revisions as target count; 100,000 search documents; 10,000 synthetic actors; 100 sustained / 500 burst concurrency; five cold + five warm repeats; p50/p95/p99, throughput, errors and resource reporting.
+- Approval is bounded to synthetic corpus generation and benchmark-harness preparation. It does not establish SLOs, production capacity, measured traffic, DB/search engine choice or engine-backed performance acceptance.
+- Updated benchmark protocol to 0.1.3 and added `.github/workflows/package-05-growth-profile.yml`. It runs the current deterministic generator with 100k entities, 1m relations, 100k documents, 10k actors and seed 20261219, then uploads `workload-acl-run-002.json`.
+- Coverage limitation: the current generator does not instantiate 250k revision objects, run 100/500 concurrent requests, call production IAM owner adapters, connect to DB/search or capture EXPLAIN/latency. Those remain unverified and must not be inferred from a successful corpus run.
+- P07-G04 remains Open until the engine/search environment is pinned, full representative workload and concurrency harness are executed, real owner authorization boundaries are tested, and numeric acceptance thresholds are approved. Package 2 and Package 6 blockers remain unchanged.
+
+
+## P-07.5 Package 5 owner approval and execution — 2026-12-19
+
+- Product owner explicitly approved the first synthetic growth-profile baseline: 100,000 canonical entities; 1,000,000 relations; 250,000 content revisions; 100,000 search documents; 10,000 synthetic actors; 100 sustained / 500 burst concurrency; five repeats per cold/warm phase; p50/p95/p99, throughput, errors and resource reporting.
+- Updated `P07_OWNER_DECISION_BATCH_002.md` approval record and benchmark protocol to v0.2.0.
+- Added streaming generator `p07-workload/growing_public_profile_generator.py` and workflow `.github/workflows/package-05-growth-corpus.yml`. Generator writes a deterministic gzip JSONL corpus for all five approved datasets (1,460,000 rows total), computes logical SHA-256, reports counts/distributions/size and runs a small deterministic self-test.
+- GitHub Actions run 50426057069 is currently generating the full corpus on commit `35258d4814940d5d8379fc71ce2ec734a6ea6e06`; artifact upload and final outcome are pending read-back. Run URL: https://github.com/shubinlabs/human-life-architecture/actions/runs/50426057069.
+- This is synthetic corpus generation, not a concurrent DB/search performance benchmark. No DB/search engine or environment selected; no EXPLAIN, p50/p95/p99 measurement, numeric SLO or production capacity claim. P07-G04 remains Open.
+- Package 2 owner contracts and Package 6 legal/data-owner blockers remain unchanged; no gate closes from corpus generation.
+
+
+## P-07.5 Package 5 execution result — 2026-12-19
+
+- Owner-approved synthetic growth profile generated successfully: GitHub Actions [run 50426057069](https://github.com/shubinlabs/human-life-architecture/actions/runs/50426057069), PASS on commit `35258d4814940d5d8379fc71ce2ec734a6ea6e06`.
+- `P07-SYNTHETIC-GROWTH-CORPUS-001`: 1,460,000 records across 100,000 entities, 1,000,000 relations, 250,000 content revisions, 100,000 search documents and 10,000 synthetic actors. Seed 20261219; Python 3.13.18; logical JSONL SHA-256 `ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461`; compressed corpus 16,278,224 bytes.
+- Determinism self-test passed. Artifact [17284425060](https://github.com/shubinlabs/human-life-architecture/actions/runs/50426057069/artifacts/17284425060) uploaded; downloaded artifact read-back verified 1,460,000 decompressed rows and matching logical SHA-256.
+- Package 2 workflow run [50426057068](https://github.com/shubinlabs/human-life-architecture/actions/runs/50426057068) also completed/success on the same generator commit; integrated resolver evidence 136/136 assertions and bounded IAM test-double vectors passed. These are synthetic test-double results, not production owner adapters.
+- Mermaid validation run 50426057009 was cancelled; no Mermaid success is claimed for this head.
+- P07-G04 remains Open: no DB/search engine/environment, concurrency driver, EXPLAIN, p50/p95/p99, throughput or SLO measurement. No gate closes from corpus generation.
+
+
+### P-07.5 WS-5 synthetic generator implementation update — 2026-12-19
+
+- Generator now materializes all 250,000 approved content revision fixtures, linked to generated canonical entities; added count, referential-integrity, positive revision-number and locale assertions.
+- Updated CI workflow to pass `--revisions 250000`. Large-corpus hashing now incrementally encodes JSON; deterministic regeneration assertion is bounded to a small sample to avoid allocating a second full corpus.
+- Earlier growth-profile runs 50426126068 and 50426133010 failed at the generation step. The connector did not expose step logs, so root cause is not asserted. A fresh run is pending on the latest branch head.
+- Even a successful corpus run is not a DB/search benchmark: no concurrent request driver, real IAM adapters, EXPLAIN plans, latency or numeric SLOs. P07-G04 remains Open.
+
+
+### P-07.5 WS-5 owner-approved synthetic profile — execution evidence 001
+
+- Added `P07_WORKLOAD_GROWTH_PROFILE_001.md` with read-back of two successful runs and their artifacts.
+- Streaming corpus run 50426057069 completed/success on exact head `35258d4814940d5d8379fc71ce2ec734a6ea6e06`: 1,460,000 records (100k entities, 1m relations, 250k content revisions, 100k search documents, 10k actors); deterministic self-test PASS; logical JSONL SHA-256 `ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461`; artifact 17284425060.
+- ACL correctness run 50426314265 completed/success on exact head `86ce3a5afeb058e503b1e1603fe23565a36f48a8`: 22/22 assertions, 0 failures; all approved fixture counts; corpus SHA-256 `c3288afe4eede9c5160a75350f0d02db7a5b7ff8f6728876722fb1c26e733aec`; artifact 17284315710.
+- Evidence is synthetic corpus generation and bounded ACL-oracle correctness only. No DB/search, concurrency, EXPLAIN, latency, throughput, SLO or production owner adapter was tested. P07-G04 remains Open.
+
+
+### P-07.5 Package 2 current-head verification — 2026-12-19
+
+- Package 2 workflow run 50426466390 completed/success on exact PR head `0a082534b8fa540b3dc26c3a2beed3f5121df79f`; 12 resolver-evidence fields, **136/136 assertions passed, 0 failed**; 11 policy-clarification fields remain blocked; production owner adapters verified: 0.
+- Artifact: 17283088950. This is synthetic resolver/test-double evidence only; it does not close P07-G09 or replace module-owner contracts and runtime adapters.
+- Mermaid validation run 50426466391 on the same head was still in progress at this checkpoint.
+
+
+### P-07.5 latest integrated PR head verification — 2026-12-19
+
+- PR #42 latest head at this checkpoint: `b43412ba6f08539a9e29a64ec2362e294824b88f`.
+- Package 2 workflow run 50426551587 completed/success on this exact head; 12 resolver-evidence fields, 136/136 assertions passed, 0 failed; 11 policy-clarification fields remain blocked; 0 production owner adapters verified. Artifact uploaded by the workflow.
+- Mermaid validation run 50426551547 on this exact head remained in progress at the time of this entry.
+- PR comparison with main: 65 ahead / 6 behind; mergeable=false. No merge synchronization performed.
+
+
+### P-07.5 exact-current-head CI read-back — 2026-12-19
+
+- Package 2 run 50426639694 completed/success on exact head `d8a6eb2368c31acd4cdb921d32c40c048dafc89e`; bounded Package 2 harness completed successfully, including 136/136 field-specific resolver assertions, 0 failures, 11 policy-clarification rows still blocked and 0 production owner adapters verified.
+- Mermaid validation run 50426639740 on the same exact head was in progress at the time of this checkpoint.
+
+
+### P-07.5 latest exact-head Package 2 CI — 2026-12-19
+
+- Package 2 run 50426710594 completed/success on exact HLA PR #42 head `e4414c1a1aa3911f7b46f8e2e44d80e91777107d`; 12 resolver-evidence fields, **136/136 assertions passed, 0 failed**; 11 policy-clarification fields remain blocked; 0 production owner adapters verified.
+- This is synthetic test-double evidence; P07-G09 remains Open. No owner contract or production authorization is inferred.
+
+
+### P-07.5 exact-current-head Mermaid validation — 2026-12-19
+
+- Mermaid validation run 50426818606 completed/success on exact PR #42 head `e92e99891c93455dd4c61cf91c6ebf3327724343`. The diagram/ER view validation and rendering workflow passed on this exact head.
+- Together with Package 2 run 50426818770 (136/136 assertions, 0 failures) on the same head, both Package 2 and Mermaid checks are green on the current integrated branch revision. These checks do not close P07-G09 or P07-G10.
+
+
+## Package 2 — product-owner approval of 11 synthetic policy defaults (2026-12-19)
+
+- The product owner approved all 11 recommended defaults in `P07_OWNER_DECISION_BATCH_002.md` for synthetic conformance tests only.
+- Added `p07-resolver/package02_owner_policy_defaults_probe.py` and integrated it into `.github/workflows/package-02-resolver-hardening.yml`.
+- The probe uses explicit synthetic fixture allowlists/registries where applicable. Those fixtures are not the authoritative HLA module-code, relation-type, importer-kind or 50-aggregate registries.
+- The workflow reports the 11 policy scenarios separately from the existing 12-field resolver-evidence probe. No production owner adapter or module-owner contract is verified by this test.
+- Production owner adapters verified: **0**; module-owner contracts verified: **0**. P07-G09 remains Open; P07-G10 remains NOT PASSED; P07-G11 is not prepared. No physical-model acceptance or production SQL/DDL/ORM/migration/provisioning is authorized.

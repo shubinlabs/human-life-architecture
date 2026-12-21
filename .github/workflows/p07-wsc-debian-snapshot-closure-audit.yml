@@ -1,0 +1,40 @@
+name: P-07 WS-C Debian ARM64 libpq5 snapshot closure audit
+
+on:
+  push:
+    branches:
+      - "stage-03/p07-wsc-wse-contracts-v1"
+    paths:
+      - ".github/workflows/p07-wsc-debian-snapshot-closure-audit.yml"
+      - "scripts/p07_wsc_debian_snapshot_closure_audit.py"
+  pull_request:
+    paths:
+      - ".github/workflows/p07-wsc-debian-snapshot-closure-audit.yml"
+      - "scripts/p07_wsc_debian_snapshot_closure_audit.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Resolve signed Debian Trixie ARM64 dependency closure (metadata only)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve immutable snapshot and simulate dependency closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo /usr/bin/python3 scripts/p07_wsc_debian_snapshot_closure_audit.py
+
+      - name: Upload machine-readable dependency closure
+        uses: actions/upload-artifact@v4
+        with:
+          name: p07-wsc-debian-arm64-libpq5-closure
+          path: p07-wsc-debian-arm64-libpq5-closure.json
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "fixture_id": "p07e-synthetic-contract-fixture-001",
+  "fixture_kind": "small deterministic contract fixture; not the approved full growth corpus",
+  "seed": 20261219,
+  "approved_growth_profile": {
+    "entities": 100000,
+    "relations": 1000000,
+    "revisions": 250000,
+    "search_documents": 100000,
+    "actors": 10000,
+    "logical_jsonl_sha256": "ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461"
+  },
+  "sample_fixture": {
+    "entities": [
+      {
+        "id": "book:alpha",
+        "type": "Book",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "chapter:alpha-1",
+        "type": "Chapter",
+        "language": "ru",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "article:alpha-1-1",
+        "type": "Article",
+        "language": "ru",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "concept:agency",
+        "type": "Concept",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "article:agency",
+        "type": "Article",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 2
+      },
+      {
+        "id": "claim:bounded-autonomy",
+        "type": "Claim",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "source:synthetic-a",
+        "type": "Source",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "citation:synthetic-a-1",
+        "type": "Citation",
+        "language": "en",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      },
+      {
+        "id": "article:freiheit",
+        "type": "Article",
+        "language": "de",
+        "visibility": "public",
+        "publication": "published",
+        "revision": 1
+      }
+    ],
+    "relations": [
+      {
+        "id": "rel:1",
+        "source": "book:alpha",
+        "target": "chapter:alpha-1",
+        "type": "contains"
+      },
+      {
+        "id": "rel:2",
+        "source": "chapter:alpha-1",
+        "target": "article:alpha-1-1",
+        "type": "contains"
+      },
+      {
+        "id": "rel:3",
+        "source": "concept:agency",
+        "target": "claim:bounded-autonomy",
+        "type": "supports"
+      },
+      {
+        "id": "rel:4",
+        "source": "claim:bounded-autonomy",
+        "target": "source:synthetic-a",
+        "type": "supported_by"
+      },
+      {
+        "id": "rel:5",
+        "source": "source:synthetic-a",
+        "target": "citation:synthetic-a-1",
+        "type": "cited_by"
+      },
+      {
+        "id": "rel:6",
+        "source": "concept:agency",
+        "target": "article:freiheit",
+        "type": "related_to"
+      }
+    ],
+    "revisions": [
+      {
+        "id": "revision:agency-1",
+        "entity": "article:agency",
+        "version": 1
+      },
+      {
+        "id": "revision:agency-2",
+        "entity": "article:agency",
+        "version": 2
+      }
+    ]
+  },
+  "distributions": "UNKNOWN — must be generated and reported by the full fixture generator; not inferred here",
+  "generator_commit": "NOT CAPTURED",
+  "candidate_load_receipts": "NOT PRESENT — no candidate engine loads or parity claims",
+  "parity_rule": "same fixture_id, seed, logical payload SHA-256 and source revision watermark across candidates; candidate-specific physical metadata recorded separately",
+  "profile_boundary": "does not modify revision-007 and does not authorize a benchmark",
+  "synthetic_validation_profile": {
+    "profile_id": "P07E-SYNTHETIC-VALIDATION-PROFILE-1.0",
+    "owner_approval_date": "2026-12-20",
+    "seed": 20261219,
+    "generator": "docs/data-model/p07-workload/p07e_synthetic_validation_profile_v1.py",
+    "graph_degree_variant": "B",
+    "graph_out_degree_percent": {
+      "4": 80,
+      "12": 15,
+      "100": 5
+    },
+    "revisions_per_entity_percent": {
+      "1": 50,
+      "2": 30,
+      "4": 15,
+      "16": 5
+    },
+    "entity_types": "K-01..K-09 equal quotas; max count delta 1",
+    "lifecycle_percent": {
+      "Active": 70,
+      "Retired": 20,
+      "Merged": 10
+    },
+    "relation_types": "REL-001..REL-030 equal quotas; max count delta 1",
+    "languages": "en/ru/de equal quotas; max count delta 1 per dataset",
+    "text_length_percent": {
+      "short_50_200": 50,
+      "medium_201_2000": 35,
+      "long_2001_12000": 15
+    },
+    "aliases_percent": {
+      "none": 60,
+      "one_to_three": 30,
+      "four_to_twelve": 10
+    },
+    "publication_percent": {
+      "Published": 70,
+      "Draft": 20,
+      "Retracted": 10
+    },
+    "visibility_percent": {
+      "Public": 70,
+      "Restricted": 20,
+      "Private": 10
+    },
+    "projection_freshness_percent": {
+      "current": 90,
+      "stale": 10
+    },
+    "search_source_kinds_each": 20000,
+    "status": "PASS",
+    "profile_boundary": "synthetic fixture generation only; does not modify Revision-007 or authorize engine-backed benchmark execution",
+    "workflow_run": 50530115978,
+    "workflow_head": "6b0c36aeda982f4b0daaf0de8700818c5d1df65f",
+    "logical_jsonl_sha256": "5f038954f35ce5ad88a6230ae6edd4377d57df663a4ea7d482653dca4a7875a5",
+    "compressed_corpus_bytes": 12071364,
+    "artifact_name": "hla-p07e-synthetic-validation-profile-v1",
+    "artifact_id": 17325924502,
+    "artifact_digest": "sha256:25d6fe32116c21987f6899e0ea798d2d4f0329cce0857fa8bb1c721ea6df9796",
+    "artifact_retention_days": 14,
+    "corpus_binding": {
+      "status": "PASS",
+      "binding_version": "1.0.0",
+      "workflow_run": 50531589317,
+      "workflow_head": "73c5a434bfb89a2a3c90580f14f6063e4f10c9ee",
+      "records_scanned": 1460000,
+      "query_cases_bound": 18,
+      "unique_logical_ids": 22,
+      "unique_corpus_ids_found": 22,
+      "canonical_binding_map_sha256": "6010ef3b0b61e7d3ed58c43d739e5b5e522030a47e29a23d9cee8ef17450b244",
+      "artifact_id": 17326838451,
+      "artifact_digest": "sha256:1175f9a05121e8252982bb15b12b7374b440f02703c487a96c1d131d1a65b9df",
+      "limitation": "stable corpus identity anchors only; not candidate query execution, relevance, ACL correctness or engine parity"
+    }
+  }
+}

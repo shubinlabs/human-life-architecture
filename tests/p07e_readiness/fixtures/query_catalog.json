@@ -1,0 +1,371 @@
+{
+  "schema_version": "1.0.0",
+  "source": "P07-B v1.0.0 §6; concrete synthetic known-answer examples, not execution profile changes",
+  "language_coverage": [
+    "en",
+    "ru",
+    "de"
+  ],
+  "cases": [
+    {
+      "case_id": "Q01",
+      "family": "exact_title",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "book:alpha",
+      "expected_ids": [
+        "book:alpha"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "ea70815108bd4283f837f0aba864f2e11f906bca769632f532665dd3b84316a4",
+      "case_checksum_sha256": "f7cb140fdad1b9001d8aa9d71a6f9e5292f31e7ff668f02cf13a11a6414a9734",
+      "expected_corpus_ids": [
+        "ent-000000"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q02",
+      "family": "full_text",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "concept:agency",
+      "expected_ids": [
+        "concept:agency",
+        "article:agency"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "c76ba94f0c97368bed410d49029fa5ac1f2f758a099409e1f2d108b6e718bd06",
+      "case_checksum_sha256": "e373587309592db005a3f7b41499f4ae1c225eca73e4cde5cb3b95abe278b56e",
+      "expected_corpus_ids": [
+        "ent-000001",
+        "ent-050000"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q03",
+      "family": "phrase",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "\"bounded autonomy\"",
+      "expected_ids": [
+        "claim:bounded-autonomy"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "6ae80d7c5f82609790942490f7b9dc51fe96e4d6a660a76bc894632f65e88bda",
+      "case_checksum_sha256": "d0e2a756489af5f89eda272ec60950d65f6e800bc9390de4b9a68e6dc9d94171",
+      "expected_corpus_ids": [
+        "ent-000003"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q04",
+      "family": "multilingual_alias",
+      "language": "ru",
+      "principal": "anonymous",
+      "request": "самостоятельность",
+      "expected_ids": [
+        "concept:agency"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "8cc6d59c3c21644c72fbfa5ba2274720760b52cc7d96f71e803ba0c8b50e6846",
+      "case_checksum_sha256": "ecc252551771660796792f423bc732111d894a687c691e0d127fe37dcd777541",
+      "expected_corpus_ids": [
+        "ent-000001"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q05",
+      "family": "faceted",
+      "language": "de",
+      "principal": "anonymous",
+      "request": "type=article;language=de",
+      "expected_ids": [
+        "article:freiheit"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "28618020cd1576204895731a77b625ef1e7d4afb037c03a4b8177c1bf4dab4fe",
+      "case_checksum_sha256": "7a8f9330ab12c2269762656db63b0633dcb2caff45fcfbbca70e4406b8c615b1",
+      "expected_corpus_ids": [
+        "ent-000004"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q06",
+      "family": "graph_expansion",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "concept:agency",
+      "expected_ids": [
+        "claim:bounded-autonomy",
+        "source:synthetic-a"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "40bbe57a9c6ec5eb07a17bf8ce760dc96883faae039590180b4e5342f7bc9a22",
+      "case_checksum_sha256": "398011a4ef8a339cfcb9ccaf18c5c47359a0fa6a4930cc2b85fd4e39609ca91b",
+      "expected_corpus_ids": [
+        "ent-000003",
+        "ent-000005"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q07",
+      "family": "entity_detail",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "book:alpha",
+      "expected_ids": [
+        "book:alpha"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "ea70815108bd4283f837f0aba864f2e11f906bca769632f532665dd3b84316a4",
+      "case_checksum_sha256": "7750702ce2db90f6194d8ab142b5072e1a0e10ce166c5f5702c86bb34920d13a",
+      "expected_corpus_ids": [
+        "ent-000000"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q08",
+      "family": "content_hierarchy",
+      "language": "ru",
+      "principal": "user-alice",
+      "request": "book:alpha",
+      "expected_ids": [
+        "chapter:alpha-1",
+        "article:alpha-1-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "a6c77ba8d660f45d2b3a6faa16b7b26793693d8f05e33b4093add144d4486f8f",
+      "case_checksum_sha256": "0733648479d47876c3c7195704edb3a986796b8df69e51760d46602dacddc914",
+      "expected_corpus_ids": [
+        "ent-000007",
+        "ent-000008"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q09",
+      "family": "evidence_trail",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "claim:bounded-autonomy",
+      "expected_ids": [
+        "source:synthetic-a",
+        "citation:synthetic-a-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "5e0884b54c52b9d9d561f62066bc874e5b647dce9aa9405e472f1585b84dea6e",
+      "case_checksum_sha256": "5025a8729aac12aa4261b92127a25e42cdf138b12ad1309364a6647c81e2f95d",
+      "expected_corpus_ids": [
+        "ent-000005",
+        "ent-000006"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q10",
+      "family": "revision_aware_read",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "article:agency@current+prior",
+      "expected_ids": [
+        "revision:agency-2",
+        "revision:agency-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "f45eb93c734d561c281c9d72e9969cf43a4d1e783e942cf11808ca4d438f75bb",
+      "case_checksum_sha256": "b7adca50c3e51e8f05dd158a43b30f766d6b79399e1bfe9ced95e2ec20136d83",
+      "expected_corpus_ids": [
+        "rev-050001",
+        "rev-050000"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q11",
+      "family": "visibility_filtered_search",
+      "language": "en",
+      "principal": "anonymous",
+      "request": "visibility=public",
+      "expected_ids": [
+        "book:alpha",
+        "concept:agency",
+        "article:agency",
+        "claim:bounded-autonomy",
+        "article:freiheit"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "c99f745dac77f292daa20ba448d2f822d27f299b90d220212c66403074a12cb7",
+      "case_checksum_sha256": "b2df5a8d9000ef73d3042289cbb030b76450b641c3e3f281459f385007bb7250",
+      "expected_corpus_ids": [
+        "ent-000000",
+        "ent-000001",
+        "ent-050000",
+        "ent-000003",
+        "ent-000004"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q12",
+      "family": "related_content",
+      "language": "de",
+      "principal": "user-alice",
+      "request": "concept:agency",
+      "expected_ids": [
+        "article:freiheit"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "28618020cd1576204895731a77b625ef1e7d4afb037c03a4b8177c1bf4dab4fe",
+      "case_checksum_sha256": "be289f8f89b2488aaa4d4facc3025785f138d82eb5b69a891a65c9e8d9cfd126",
+      "expected_corpus_ids": [
+        "ent-000004"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q13",
+      "family": "create_update",
+      "language": "en",
+      "principal": "owner-1",
+      "request": "article:new-synthetic",
+      "expected_ids": [
+        "revision:new-synthetic-1",
+        "revision:new-synthetic-2"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "f0b3b1a5788aabc9da415ea35e22f902ba35d5cdccc592d5696d4f3a576895ef",
+      "case_checksum_sha256": "c3ae8aa72eccbc83abafbcf5edd15e2540b96aa22360e52260aaba595e6bbfe3",
+      "expected_corpus_ids": [
+        "rev-050002",
+        "rev-050003"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q14",
+      "family": "publish_unpublish",
+      "language": "en",
+      "principal": "owner-1",
+      "request": "article:draft-synthetic",
+      "expected_ids": [
+        "state:draft",
+        "state:published",
+        "state:unpublished"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "b70e85b5f08dd6071da83a8497b288f5747a12495f8cdd0c4a774e7861d4c543",
+      "case_checksum_sha256": "a0fecbb2687a71a5c4feff4307c37c577ef7bc7b4bd4a8d7e5b74a757f9792d3",
+      "expected_corpus_ids": [
+        "doc-070000",
+        "doc-000002",
+        "doc-090000"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q15",
+      "family": "revoke_access",
+      "language": "en",
+      "principal": "user-alice",
+      "request": "grant:restricted-synthetic",
+      "expected_ids": [
+        "allow:before-revoke",
+        "deny:after-revoke"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "5f36a99fa1c3ad516c397a38b25902fc635157584def94ef1834331f2a10cb3a",
+      "case_checksum_sha256": "c8f2ad06e53eabdf661badbf00cf9d33b246534e123b917304300ad755b6d9e2",
+      "expected_corpus_ids": [
+        "actor-00000",
+        "actor-00001"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q16",
+      "family": "projection_repair",
+      "language": "en",
+      "principal": "service-reconciler",
+      "request": "projection:article-agency",
+      "expected_ids": [
+        "source-version:2",
+        "projection-version:2"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "afa9167a3b57e31ae6d9a072e12130e0f14cb73764b7cf6195ca8d9c8b2234f7",
+      "case_checksum_sha256": "d95aed32c67e0b3982914cd25e9cd128d31989133aa25270cbcbc1bbf3142b65",
+      "expected_corpus_ids": [
+        "rev-050005",
+        "doc-000000"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q17",
+      "family": "delete_tombstone",
+      "language": "en",
+      "principal": "owner-1",
+      "request": "article:tombstone-synthetic",
+      "expected_ids": [
+        "state:tombstoned",
+        "discoverable:false"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "6d351de651411f4d1c7dd64773ceb97554f4e6234f0868dcc5b63725c5471faf",
+      "case_checksum_sha256": "2d93516e53053dbcc193c697a13e33372f956262089b659c54c4f7fdfabd3474",
+      "expected_corpus_ids": [
+        "actor-00002",
+        "actor-00003"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    },
+    {
+      "case_id": "Q18",
+      "family": "bulk_read",
+      "language": "ru",
+      "principal": "user-alice",
+      "request": "entity-set:alpha",
+      "expected_ids": [
+        "book:alpha",
+        "chapter:alpha-1",
+        "article:alpha-1-1"
+      ],
+      "assertion": "exact synthetic known-answer membership/order; no engine ranking or relevance claim",
+      "fixture_scope": "small deterministic contract fixture",
+      "expected_ids_sha256": "988b08a565bcaa7c7dc251177f36c2f576e89db4baa17968784572d0b9b53757",
+      "case_checksum_sha256": "30dfdf20c0356e62fd53301843f006ee199a80836406c537cc9374e8c15af68c",
+      "expected_corpus_ids": [
+        "ent-000000",
+        "ent-000007",
+        "ent-000008"
+      ],
+      "corpus_binding_kind": "stable full-corpus record anchor; logical expected IDs and query semantics remain unchanged"
+    }
+  ],
+  "corpus_binding_version": "1.0.0",
+  "corpus_binding_contract": "Each logical expected_id maps positionally to one unique stable record ID in the approved full generated corpus. This is a fixture anchor mapping, not a relevance label or candidate-engine result."
+}

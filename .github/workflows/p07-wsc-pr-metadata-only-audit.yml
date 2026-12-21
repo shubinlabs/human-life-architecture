@@ -1,0 +1,62 @@
+name: P-07 WS-C PR metadata-only closure audit
+
+on:
+  pull_request:
+    branches:
+      - integration/stage-03-p07-wsc-into-main-2026-12-22
+    paths:
+      - ".github/workflows/p07-wsc-pr-metadata-only-audit.yml"
+      - "scripts/p07_wsc_debian_snapshot_closure_audit.py"
+
+permissions:
+  contents: read
+
+jobs:
+  metadata-only-audit:
+    name: Resolve signed Debian ARM64 metadata without package payloads
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Checkout pull request revision
+        uses: actions/checkout@v4
+
+      - name: Verify signing metadata and simulate dependency closure (no downloads of .deb payloads)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo /usr/bin/python3 scripts/p07_wsc_debian_snapshot_closure_audit.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          evidence = json.loads(Path("p07-wsc-debian-arm64-libpq5-closure.json").read_text())
+          target = evidence["target"]
+          assert target == {
+              "package": "libpq5",
+              "version": "17.12-0+deb13u1",
+              "architecture": "arm64",
+          }, target
+          matches = [
+              item for item in evidence["packages"]
+              if item["package"] == "libpq5"
+              and item["version"] == "17.12-0+deb13u1"
+              and item["architecture"] == "arm64"
+          ]
+          assert len(matches) == 1, matches
+          assert matches[0]["sha256"] == "bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb", matches[0]
+          assert evidence["binary_payloads_downloaded"] is False
+          assert evidence["packages_installed"] is False
+          assert evidence["containers_or_images_created"] is False
+          assert evidence["snapshot"]["apt_signature_verification"].startswith("required;")
+          assert evidence["resolver"]["simulation"].startswith("apt-get -s")
+          print("PASS: signed Debian metadata confirms the exact libpq5 ARM64 package identity and published SHA-256.")
+          print("PASS: package payloads were not downloaded; packages were not installed; no containers/images were created.")
+          PY
+
+      - name: Upload metadata-only dependency evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: p07-wsc-pr-metadata-only-closure
+          path: p07-wsc-debian-arm64-libpq5-closure.json
+          if-no-files-found: error
+          retention-days: 90
