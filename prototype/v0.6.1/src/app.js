@@ -1,6 +1,6 @@
 import { authors, books, chapterArticles, chapterGroups, pageTitles } from './data/content.js';
 import { AuthorPopover } from './ui/author-popover.js';
-import { renderPage, getBookTitle, setArticle02HtmlV050 } from './ui/renderers.js?v=20261220-01';
+import { renderPage, getBookTitle, setArticle02HtmlV050 } from './ui/renderers.js?v=20261222-01';
 import { ThemeController } from './ui/theme-controller.js';
 import { Toast } from './ui/toast.js';
 import { SidebarController } from './ui/sidebar-controller.js';
@@ -419,7 +419,7 @@ class ArchitectureApp {
 }
 
 async function loadArticle02V050() {
-  const response = await fetch(new URL('../content/books/01-philosophy/part-01/chapter-01/01-02-scientific-and-philosophical-knowledge.md', import.meta.url));
+  const response = await fetch(new URL('../content/books/01-philosophy/part-01/chapter-01/01-02-scientific-and-philosophical-knowledge.md?v=20261222-01', import.meta.url));
   if (!response.ok) throw new Error(`Не удалось загрузить редакцию 0.5.0: HTTP ${response.status}`);
   let markdown = await response.text();
   markdown = markdown.replace(/^---\\r?\\n[\\s\\S]*?\\r?\\n---\\s*/, '');
