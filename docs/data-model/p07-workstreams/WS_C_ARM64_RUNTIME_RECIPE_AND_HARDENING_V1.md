@@ -1,9 +1,9 @@
 # WS-C — Common ARM64 Python Runtime Recipe & Hardening
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
-**Version:** 0.1.0  
+**Version:** 0.1.1  
 **Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
-**Date:** 2026-12-20  
+**Date:** 2026-12-22  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
 
 ## 1. Purpose and invariants

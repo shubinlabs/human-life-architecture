@@ -3,7 +3,7 @@
 **Document ID:** P07-WS-C-DEBIAN-ARM64-CA-CLOSURE  
 **Version:** 1.0.1  
 **Status:** METADATA VERIFIED — VARIANT B APPROVED — RT-03 CLOSED; NO PACKAGE INSTALLATION  
-**Date:** 2026-12-20  
+**Date:** 2026-12-22  
 **Scope:** Optional system CA trust-store package for the common ARM64 Python runtime; disposable synthetic validation only.
 
 ## 1. Result
