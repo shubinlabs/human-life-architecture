@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.0.0",
+  "source": "P07-C v1.0.0 §§3–7; synthetic oracle only",
+  "principals": [
+    {
+      "id": "anonymous",
+      "type": "anonymous",
+      "grants": []
+    },
+    {
+      "id": "user-alice",
+      "type": "user",
+      "grants": [
+        "grant:restricted-synthetic"
+      ]
+    },
+    {
+      "id": "user-bob",
+      "type": "user",
+      "grants": []
+    },
+    {
+      "id": "owner-1",
+      "type": "owner",
+      "grants": [
+        "grant:closed-synthetic",
+        "grant:restricted-synthetic"
+      ]
+    },
+    {
+      "id": "service-reconciler",
+      "type": "service",
+      "grants": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "book:alpha",
+      "visibility": "public",
+      "publication": "published",
+      "lifecycle": "active",
+      "policy_version": 1,
+      "allowed_actions": [
+        "discover",
+        "read",
+        "read-snippet",
+        "aggregate",
+        "traverse",
+        "read-revision"
+      ]
+    },
+    {
+      "id": "concept:agency",
+      "visibility": "public",
+      "publication": "published",
+      "lifecycle": "active",
+      "policy_version": 1,
+      "allowed_actions": [
+        "discover",
+        "read",
+        "read-snippet",
+        "aggregate",
+        "traverse"
+      ]
+    },
+    {
+      "id": "article:agency",
+      "visibility": "public",
+      "publication": "published",
+      "lifecycle": "active",
+      "policy_version": 2,
+      "allowed_actions": [
+        "discover",
+        "read",
+        "read-snippet",
+        "aggregate",
+        "traverse",
+        "read-revision"
+      ]
+    },
+    {
+      "id": "article:freiheit",
+      "visibility": "public",
+      "publication": "published",
+      "lifecycle": "active",
+      "policy_version": 1,
+      "allowed_actions": [
+        "discover",
+        "read",
+        "read-snippet",
+        "aggregate",
+        "traverse"
+      ]
+    },
+    {
+      "id": "article:restricted",
+      "visibility": "restricted",
+      "publication": "published",
+      "lifecycle": "active",
+      "policy_version": 3,
+      "grant": "grant:restricted-synthetic",
+      "allowed_actions": [
+        "discover",
+        "read",
+        "read-snippet",
+        "aggregate",
+        "traverse"
+      ]
+    },
+    {
+      "id": "source:closed",
+      "visibility": "closed",
+      "publication": "published",
+      "lifecycle": "active",
+      "policy_version": 1,
+      "grant": "grant:closed-synthetic",
+      "allowed_actions": [
+        "read",
+        "read-revision"
+      ]
+    },
+    {
+      "id": "article:draft",
+      "visibility": "public",
+      "publication": "draft",
+      "lifecycle": "active",
+      "policy_version": 1,
+      "allowed_actions": [
+        "read"
+      ]
+    },
+    {
+      "id": "article:unpublished",
+      "visibility": "public",
+      "publication": "unpublished",
+      "lifecycle": "active",
+      "policy_version": 2,
+      "allowed_actions": [
+        "read"
+      ]
+    },
+    {
+      "id": "article:tombstoned",
+      "visibility": "public",
+      "publication": "published",
+      "lifecycle": "tombstoned",
+      "policy_version": 4,
+      "allowed_actions": [
+        "read"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "ACL-01",
+      "principal": "anonymous",
+      "resource": "book:alpha",
+      "action": "discover",
+      "expected": "ALLOW"
+    },
+    {
+      "id": "ACL-02",
+      "principal": "anonymous",
+      "resource": "article:restricted",
+      "action": "discover",
+      "expected": "DENY"
+    },
+    {
+      "id": "ACL-03",
+      "principal": "user-alice",
+      "resource": "article:restricted",
+      "action": "read",
+      "expected": "ALLOW"
+    },
+    {
+      "id": "ACL-04",
+      "principal": "user-bob",
+      "resource": "article:restricted",
+      "action": "read",
+      "expected": "DENY"
+    },
+    {
+      "id": "ACL-05",
+      "principal": "owner-1",
+      "resource": "source:closed",
+      "action": "read",
+      "expected": "ALLOW"
+    },
+    {
+      "id": "ACL-06",
+      "principal": "user-alice",
+      "resource": "source:closed",
+      "action": "read",
+      "expected": "DENY"
+    },
+    {
+      "id": "ACL-07",
+      "principal": "anonymous",
+      "resource": "article:draft",
+      "action": "discover",
+      "expected": "DENY"
+    },
+    {
+      "id": "ACL-08",
+      "principal": "anonymous",
+      "resource": "article:unpublished",
+      "action": "read-snippet",
+      "expected": "DENY"
+    },
+    {
+      "id": "ACL-09",
+      "principal": "anonymous",
+      "resource": "article:tombstoned",
+      "action": "discover",
+      "expected": "DENY"
+    },
+    {
+      "id": "ACL-10",
+      "principal": "anonymous",
+      "resource": "article:restricted",
+      "action": "aggregate",
+      "expected": "DENY"
+    },
+    {
+      "id": "REV-01",
+      "principal": "user-alice",
+      "resource": "article:restricted",
+      "action": "read",
+      "policy_version": 3,
+      "expected": "ALLOW"
+    },
+    {
+      "id": "REV-02",
+      "principal": "user-alice",
+      "resource": "article:restricted",
+      "action": "read",
+      "policy_version": 4,
+      "expected": "DENY"
+    },
+    {
+      "id": "REV-03",
+      "principal": "anonymous",
+      "resource": "article:agency",
+      "action": "read",
+      "policy_version": 2,
+      "expected": "ALLOW"
+    },
+    {
+      "id": "REV-04",
+      "principal": "anonymous",
+      "resource": "article:agency",
+      "action": "read",
+      "policy_version": 3,
+      "expected": "DENY"
+    },
+    {
+      "id": "REV-05",
+      "principal": "anonymous",
+      "resource": "article:agency",
+      "action": "read",
+      "publication": "unpublished",
+      "expected": "DENY"
+    },
+    {
+      "id": "REV-06",
+      "principal": "anonymous",
+      "resource": "article:agency",
+      "action": "read",
+      "lifecycle": "tombstoned",
+      "expected": "DENY"
+    }
+  ],
+  "revocation_contract": {
+    "zero_post_commit_unauthorized_disclosure": true,
+    "authorization_source": "current authoritative source state",
+    "indeterminate_behavior": "DENY",
+    "projection_lag_does_not_extend_authorization_window": true,
+    "snippets_facets_counts_autocomplete_graph_edges_are_protected": true
+  }
+}

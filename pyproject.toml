@@ -1,0 +1,13 @@
+[project]
+name = "hla-p07-wsc-validation-dependencies"
+version = "0.1.0"
+description = "Owner-approved Python dependency profile for disposable HLA P-07 WS-C synthetic validation"
+requires-python = "==3.13.18"
+dependencies = [
+    "psycopg==3.3.10",
+    "psycopg_pool==3.3.4",
+    "opensearch-py==3.2.0",
+]
+
+[tool.uv]
+package = false

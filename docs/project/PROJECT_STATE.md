@@ -1,7 +1,7 @@
 # HLA — текущее состояние проекта
 
-**Версия документа:** 1.1.85  
-**Дата актуализации:** 2026-12-19  
+**Версия документа:** 1.1.86  
+**Дата актуализации:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture  
 **Ветка:** main
 
@@ -12,7 +12,7 @@
 | Проект | Архитектура человеческой жизни (HLA) |
 | Этап 1 — аудит проекта | Accepted 2026-12-17; findings прототипа сохранены |
 | Этап 2 — архитектурная спецификация | Accepted 2026-12-17; явная приёмка владельца получена |
-| Этап 3 — модель данных | In Progress; logical model 0.3.0 Accepted; physical model 0.18.9 Draft (PostgreSQL candidate only); dictionary 0.13.7; lifecycle state machines 0.10.8 (50 aggregate kinds/306 normalized transition codes); crosswalk 0.11.10; P-01..P-06 owner decisions accepted at design level; physical audit 1.11.7 NOT PASSED; review report 1.2.31 NOT PASSED; P-07.5 unified execution package 0.1.8 active; P-07 evidence register 0.6.8 — six coordinated workstreams; independent gates remain open |
+| Этап 3 — модель данных | In Progress; logical model 0.3.0 Accepted; physical model 0.18.9 Draft (PostgreSQL candidate only); dictionary 0.13.7; lifecycle state machines 0.10.8 (50 aggregate kinds/306 normalized transition codes); crosswalk 0.11.10; P-01..P-06 owner decisions accepted at design level; physical audit 1.11.11 NOT PASSED; review report 1.2.35 NOT PASSED; P-07.5 unified execution package 0.1.9 active; P-07 evidence register 0.6.13; RT-01 CLOSED, RT-02 CLOSED, RT-04 CLOSED; RT-03 base-aware CA incremental delta UNKNOWN; RT-07 derived-image digest/build receipt UNKNOWN; R-10 OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN, P07-G10 NOT PASSED; Revision-007 FROZEN / UNCHANGED; PR #72–#76 remain a separate unmerged downstream chain |
 | Этапы 4–16 | Planned |
 | Целевая production-система | Не реализована; программирование не начиналось |
 | GitHub | shubinlabs/human-life-architecture; main; документы обновляются с read-back |
@@ -1090,3 +1090,138 @@ PR #23 успешно влит в `main` (merge commit `57621322530b1bea239667e2
 - Прогресс статьи фиксирует максимальную достигнутую глубину чтения; достижение 90% считается завершением. Прогресс главы агрегируется по доступным статьям, книги — по главам; прогресс показывается только для начатых материалов.
 - Хранилище использует localStorage и привязано к текущему браузеру/устройству. Межустройственная синхронизация не заявляется: личный кабинет и серверное хранилище прогресса пока отсутствуют.
 - На merge commit успешно завершились Mermaid validation #50519554392, HLA evidence checks #50519554402 и GitHub Pages deployment #50519554413. Визуальная браузерная проверка отдельно не выполнялась.
+
+
+## 28. Integrated P-07 Package 2/5/6 checkpoint — 2026-12-19
+
+The remaining Package 2, Package 5 and Package 6 work is coordinated under P07_INTEGRATED_CLOSURE_PLAN.md and P07_UNIFIED_EXECUTION_PACKAGE.md 0.1.9.
+
+- Package 2: 31/31 typed-reference rows inventoried; 20/31 have bounded synthetic test-double evidence (historical 8/31: 100/100; new 12/31 run: 136/136); 11/31 require owner-policy clarification; 0 production owner adapters verified. Latest GitHub Actions run 50424142254 passed.
+- Package 5: PR #25 merged; 821/821 synthetic ACL Cartesian correctness assertions passed. Approved representative workload, DB/search EXPLAIN, p50/p95/p99 and SLO remain absent.
+- Package 6: PR #26 merged; 108 candidate domain/location pairs remain UNASSESSED; no source-backed flow mapping, qualified legal review or owner-approved retention/erasure policy.
+- P07-G03/G04/G06/G09 remain Open/Deferred as applicable; P07-G05 and P07-G02/G07 remain dependent on owner decisions and runtime evidence. P07-G08 remains Passed at bounded documentation/render scope only.
+- P07-G10 physical audit remains NOT PASSED; P07-G11 acceptance is not prepared. Stage 3 remains In Progress; physical model remains Draft; production SQL/DDL/ORM/migrations/provisioning remain prohibited.
+
+
+## 29. Exact-head Package 2 CI confirmation — 2026-12-19
+
+GitHub Actions run 50424032703 completed successfully on the integrated P-07 closure branch; new field-specific resolver probe: 136/136 synthetic assertions, 0 failures; existing bounded IAM/resolver probe also passed. Artifact: 17282153600. This is test-double evidence only and does not verify production owner adapters or close any P-07 gate.
+
+
+## 30. Package 5 evidence reconciliation — 2026-12-19
+
+P07-G04 and the audit register now reflect PR #25's 821/821 synthetic ACL Cartesian correctness assertions; the prior 19/19 smoke is narrower historical evidence. No approved representative workload, DB/search EXPLAIN, p50/p95/p99 benchmark or SLO exists. Package 5 remains Open pending owner-approved workload and environment inputs.
+
+Stage 3 remains In Progress; physical model remains Draft; physical audit 1.11.11 and review 1.2.35 remain NOT PASSED. No physical-model acceptance or production SQL/DDL/ORM/migrations/provisioning is authorized.
+
+
+## 31. Owner inputs and concrete decision batch 002 — 2026-12-19
+
+- Owner selected workload scale category **growing public platform** and directed that legal determinations remain explicit blockers while independent technical work continues.
+- Added `P07_OWNER_DECISION_BATCH_002.md` (now 0.2.0). It converts all 11 Package 2 rows classified Both into field-specific owner questions, accountable module domains and recommended fail-closed defaults; records the owner-approved Package 5 synthetic growth profile; and records Package 6 factual/legal blockers and safe independent technical work.
+- Package 5 profile was explicitly approved by the owner on 2026-12-19 for first synthetic corpus generation and benchmark-harness preparation: 100k entities, 1m relations, 250k content revisions (target count; current generator does not instantiate revision objects), 100k search documents, 10k test actors, 100 sustained / 500 burst concurrency, five cold + five warm repeats, p50/p95/p99 and throughput/error/resource reporting. This is not a production SLO, measured traffic or capacity claim.
+- Package 2: 11 rows still require module-owner source contracts; existing 136/136 run covers a different set of 12 rows using synthetic doubles. Production owner adapters remain 0 verified.
+- Package 6: legal/data-owner facts remain UNKNOWN/UNASSESSED; LDM-OPEN-011 and PM-AUD-010 remain Deferred/Open. No jurisdiction, legal basis, retention, erasure or legal-hold policy inferred.
+- Current PR head: `26d316c8bbac9d901ee323283473820c4add3e2e`; decision batch read-back verified. No CI runs were returned for this docs-only commit; previous exact-head CI results are not relabeled as checks on this commit.
+- Stage 3 remains In Progress; physical audit remains NOT PASSED; no P-07 gate closed, no G11 acceptance, no SQL/DDL/ORM/migrations/provisioning, no main merge or deployment.
+
+
+## 32. Package 5 owner approval and synthetic execution setup — 2026-12-19
+
+- Product owner explicitly approved the growing-public-platform synthetic profile. Approval is limited to corpus generation and benchmark-harness preparation; it is not an SLO, production capacity claim or engine-backed performance acceptance.
+- Updated `P07_OWNER_DECISION_BATCH_002.md` to 0.2.0 with approval recorded; updated `P07_WORKLOAD_ACL_BENCHMARK_PROTOCOL.md` to 0.1.3 with approved profile and explicit model-coverage limitations.
+- Added `.github/workflows/package-05-growth-profile.yml` to run the existing deterministic in-memory generator with 100,000 entities, 1,000,000 relations, 100,000 search documents, 10,000 synthetic actors and seed 20261219; upload `workload-acl-run-002.json` as an artifact.
+- The generator now instantiates 250,000 synthetic revision records linked to canonical entities and validates their referential integrity, revision numbering and locales. It still does not execute 100/500 concurrent requests, exercise real IAM module adapters, connect to DB/search, or capture EXPLAIN/latency. These remain explicit limitations and are not implied by corpus generation.
+- Package 5 CI execution is pending verification on the latest PR head. P07-G04 remains Open pending environment pinning, engine-backed measurements, owner adapters and numeric acceptance thresholds.
+- Package 2 11 module-owner contracts remain outstanding; Package 6 legal/data-owner blockers remain deferred/open. Stage 3 In Progress; physical audit NOT PASSED; no DDL/SQL/migrations, physical acceptance, main merge or deployment.
+
+
+## 33. Package 5 owner-approved synthetic growth corpus — 2026-12-19
+
+- Owner approved the first synthetic benchmark profile: 100k entities, 1m relations, 250k content revisions, 100k search documents, 10k synthetic actors; later engine test targets 100 sustained / 500 burst concurrency, five cold + five warm repeats and p50/p95/p99 + throughput/error/resource reporting.
+- Updated owner decision batch approval record and benchmark protocol to v0.2.0.
+- Added streaming corpus generator `docs/data-model/p07-workload/growing_public_profile_generator.py` and GitHub Actions workflow `.github/workflows/package-05-growth-corpus.yml`. It emits all five datasets (1.46m records) as deterministic gzip JSONL and a machine manifest with logical SHA-256, counts and distributions.
+- Run 50426057069 is in progress on HEAD `35258d4814940d5d8379fc71ce2ec734a6ea6e06`; final artifact and outcome must be read back before calling corpus generation complete.
+- This run does not measure database/search performance: no engine/environment, concurrency driver, EXPLAIN, latency or SLO thresholds are selected. P07-G04 remains Open.
+- Package 2 11 module-owner contracts remain outstanding; Package 6 legal/data-owner blockers remain Deferred/Open. Stage 3 In Progress; physical audit NOT PASSED; no production DDL/SQL/migrations, physical acceptance, main merge or deployment.
+
+
+## 34. Package 5 first synthetic corpus run — verified 2026-12-19
+
+- GitHub Actions run 50426057069 completed/success on commit `35258d4814940d5d8379fc71ce2ec734a6ea6e06`; generated 1,460,000 synthetic records for the owner-approved profile: 100k entities, 1m relations, 250k content revisions, 100k search docs, 10k synthetic actors.
+- Manifest: seed 20261219; Python 3.13.18; logical JSONL SHA-256 `ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461`; compressed corpus 16,278,224 bytes; determinism self-test PASS.
+- Artifact 17284425060 uploaded. Download/read-back independently verified 1,460,000 JSONL records and matching logical SHA-256.
+- Package 2 CI run 50426057068 completed/success on the same commit; resolver probe 136/136 and bounded IAM synthetic vectors passed. No production owner adapters verified.
+- Mermaid run 50426057009 was cancelled; do not claim Mermaid validation for this head.
+- Package 5 evidence is corpus generation only, not DB/search performance: engine/environment, 100/500 concurrent request driver, EXPLAIN, latency/throughput, and numeric SLO remain outstanding. P07-G04 Open; Stage 3 In Progress; physical audit NOT PASSED; no DDL/SQL/migrations, physical acceptance, merge or deployment.
+
+
+## 33. Package 5 synthetic generator hardening — 2026-12-19
+
+- Extended `synthetic_workload_generator.py` to generate all 250,000 approved content revision fixtures in addition to 100,000 entities, 1,000,000 relations, 100,000 search documents and 10,000 synthetic actors.
+- Added revision-count, entity-reference, positive revision-number and locale assertions. Updated the benchmark workflow to pass the revision count. Large-corpus SHA-256 calculation now streams JSON encoder chunks; deterministic regeneration assertion uses a bounded sample to avoid allocating a second full corpus.
+- Earlier growth-profile runs failed because the protected-allow test reused a random document fixture that could be stale, making the positive-allow case nondeterministically fail. The test now uses a dedicated current snapshot, isolating authorization from freshness. Corrected run 50426314265 passed 22/22 assertions.
+- P07-G04 remains Open pending successful reproducible CI, environment/engine pinning, concurrent DB/search benchmark, real IAM owner adapters and numeric acceptance thresholds. No gate closes from corpus generation alone.
+
+
+## 34. Package 5 synthetic profile execution — PASS (2026-12-19)
+
+- Streaming corpus workflow 50426057069 completed/success on exact head `35258d4814940d5d8379fc71ce2ec734a6ea6e06`; generated 1,460,000 records: 100k entities, 1m relations, 250k content revisions, 100k search documents and 10k actors. Determinism self-test passed. Logical JSONL SHA-256: `ec74df05b47bf1f2f3b68412dfcfeb32ca857f69ba2786d2247ec3afd7c72461`; artifact 17284425060.
+- ACL correctness workflow 50426314265 completed/success on exact head `86ce3a5afeb058e503b1e1603fe23565a36f48a8`; 22/22 assertions passed, 0 failed. Corpus SHA-256: `c3288afe4eede9c5160a75350f0d02db7a5b7ff8f6728876722fb1c26e733aec`; artifact 17284315710.
+- Corrected a fixture-isolation defect in the protected-allow assertion: it now uses a dedicated current record rather than a randomly selected search document whose freshness could be false. The latest exact-head ACL workflow passed.
+- Added `P07_WORKLOAD_GROWTH_PROFILE_001.md` and synchronized the Evidence Gate Register.
+- Scope remains synthetic generation and bounded ACL oracle correctness. No DB/search engine, concurrent requests, EXPLAIN, latency/throughput/SLO or production owner adapter tested. P07-G04 remains Open.
+- Package 2's 11 module-owner contracts and Package 6 legal/data-owner blockers remain outstanding. Stage 3 In Progress; physical audit NOT PASSED; no physical-model acceptance, production DDL/SQL/migrations, main merge or deployment.
+
+
+## 35. Package 2 exact-current-head CI verification — 2026-12-19
+
+- Package 2 workflow run 50426466390 completed/success on exact PR head `0a082534b8fa540b3dc26c3a2beed3f5121df79f`; 136/136 resolver assertions passed, 0 failed; 11 policy-clarification rows remain blocked; 0 production owner adapters verified.
+- Artifact 17283088950 uploaded successfully. This remains bounded synthetic test-double evidence and does not close P07-G09.
+- Mermaid validation run 50426466391 on the same head was in progress at the time of this entry.
+
+
+## 36. Latest integrated PR head verification — 2026-12-19
+
+- Latest PR #42 head: `b43412ba6f08539a9e29a64ec2362e294824b88f`; 65 commits ahead / 6 behind `main`; GitHub reports mergeable=false. No merge synchronization, merge or deployment.
+- Package 2 workflow 50426551587 completed/success on this exact head: 136/136 assertions, 0 failures; 11 policy-clarification rows remain blocked; 0 production owner adapters verified.
+- Mermaid validation run 50426551547 on this exact head remained in progress at the time of this entry.
+- Package 5 synthetic corpus and ACL evidence remain as recorded in sections 34 and the workload evidence report; no DB/search performance benchmark or production SLO has been executed.
+
+
+## 37. Package 2 exact-current-head pass — 2026-12-19
+
+- Package 2 workflow 50426639694 completed/success on exact head `d8a6eb2368c31acd4cdb921d32c40c048dafc89e`; 136/136 resolver assertions passed, 0 failed; 11 policy-clarification rows remain blocked; 0 production owner adapters verified.
+- Mermaid validation workflow 50426639740 on the same exact head was in progress at the time of this entry.
+- This does not close P07-G09 or substitute for module-owner contracts and runtime owner adapters.
+
+
+## 38. Latest exact-head Package 2 CI — 2026-12-19
+
+- Package 2 run 50426710594 completed/success on exact PR #42 head `e4414c1a1aa3911f7b46f8e2e44d80e91777107d`; 136/136 assertions passed, 0 failed; 11 policy-clarification rows remain blocked; production owner adapters verified: 0.
+- This remains synthetic resolver/test-double evidence only. P07-G09 remains Open pending the 11 module-owner contracts, complete IAM matrix and production adapter verification.
+
+
+## 39. Exact-current-head integrated CI — 2026-12-19
+
+- Package 2 run 50426818770 completed/success on exact head `e92e99891c93455dd4c61cf91c6ebf3327724343`: 136/136 assertions, 0 failures; 11 policy-clarification rows remain blocked; 0 production owner adapters verified.
+- Mermaid validation run 50426818606 completed/success on the same exact head.
+- Both checks are green on the integrated branch revision. This does not close P07-G09 or P07-G10 and does not imply physical-model acceptance.
+
+
+## 40. Package 2 product-owner approval — synthetic defaults only (2026-12-19)
+
+- Owner explicitly approved all 11 Package 2 recommended defaults as preliminary policy expectations for synthetic conformance tests only.
+- Added `docs/data-model/p07-resolver/package02_owner_policy_defaults_probe.py`; the Package 2 workflow now executes it on the integrated PR #42 branch and uploads its machine result.
+- The synthetic oracle exercises stable identity/revision pinning, deny-by-default relation pairs, separate editorial submission/publication allowlists and snapshots, Learning target/version checks, global/module/resource IAM scope semantics, opaque AI result references, public route eligibility, importer receipt/fingerprint binding, the 50-root audit boundary, and owner-delegated governance mutations.
+- Synthetic allowlists and registry labels are fixtures, not authoritative production registries. This is not a module-owner contract or production resolver test.
+- Production owner adapters verified: **0**; module-owner contracts verified: **0**. P07-G09 remains Open; Package 5 P07-G04 remains Open; Package 6 P07-G06 remains Deferred/Open.
+- Stage 3 remains In Progress; P07-G10 remains NOT PASSED; P07-G11 is not prepared. No SQL/DDL/ORM/migrations/provisioning, physical-model acceptance, main merge or deployment.
+
+
+## 2026-12-22 — P-07.5 integration checkpoint
+
+- Current integrated candidate is being prepared on `integration/stage-03-p07-wsc-into-main-2026-12-22`, based on `main` commit `242ef0756a98a40def74f7c59810860a4cbbb618` and source Stage 03 commit `d8fcad19fb5af72c9601fba409dd540e214663c5`.
+- The Stage 03 delta contains 59 changed paths. The only overlapping changed path identified against the current `main` tree is `docs/project/PROJECT_STATE.md`; its history is reconciled by retaining all current `main` prototype/editorial entries and appending the Stage 03 Package 2/5/6 checkpoint records. `docs/project/HANDOFF.md` is retained from current `main` and receives a current P-07.5 continuation entry.
+- PR #72–#76 are not included in this source merge; they remain separate downstream changes and must be rechecked after this base integration.
+- No merge to `main`, runtime image build, provisioning, package installation, container/database startup, endpoint test, candidate loading or benchmark is authorized or performed.

@@ -1,0 +1,30 @@
+name: P07-E readiness self-test
+
+on:
+  push:
+    branches:
+      - stage-03/p07-integrated-closure-2026-12-19-v2
+    paths:
+      - "tests/p07e_readiness/**"
+      - ".github/workflows/p07e-readiness-selftest.yml"
+  pull_request:
+    paths:
+      - "tests/p07e_readiness/**"
+      - ".github/workflows/p07e-readiness-selftest.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate synthetic fixture contract
+        run: python tests/p07e_readiness/validate_contract.py
+      - name: Run synthetic-only contract tests
+        run: python -m unittest discover -s tests/p07e_readiness -p "test_*.py" -v

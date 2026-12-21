@@ -1,9 +1,9 @@
 # HLA — передача контекста
 
-**Версия:** 1.3.65  
-**Актуально на:** 2026-12-19  
+**Версия:** 1.3.66  
+**Актуально на:** 2026-12-22  
 **Репозиторий:** shubinlabs/human-life-architecture · branch main
-**Активная рабочая ветка:** `stage-03/p07-next-evidence-gates`
+**Активная рабочая ветка:** `integration/stage-03-p07-wsc-into-main-2026-12-22`
 
 ## Обязательный протокол
 
@@ -13,7 +13,7 @@
 
 - Этап 1 «Аудит проекта» — **Accepted 2026-12-17** с сохранёнными ограничениями и findings.
 - Этап 2 «Архитектурная спецификация» — **Accepted 2026-12-17**; явная приёмка владельца получена.
-- Этап 3 «Модель данных» — **In Progress**; logical model Accepted; P-01..P-06 owner decisions приняты и синхронизированы на design level; P-07 active. Physical model Draft; physical audit 1.11.7 NOT PASSED.
+- Этап 3 «Модель данных» — **In Progress**; logical model Accepted; P-01..P-06 owner decisions приняты и синхронизированы на design level; P-07 active. Physical model Draft; physical audit 1.11.11 NOT PASSED; review report 1.2.35 NOT PASSED; P-07.5 package 0.1.9 / evidence register 0.6.13.
 - Все решения владельца DEC-01..DEC-12 — **Accepted**.
 - ADR-016, ADR-017 и ADR-018 — **Accepted**; ADR-017 фиксирует versioned role/permission catalogs, ADR-018 — IAM-02-OPEN-01..06, включая Superseded/Retired semantics.
 - Программирование production-системы не начиналось. Этап 2 принят; этап 3 активен.
@@ -999,3 +999,12 @@ Next action: complete the migrated GitHub Actions P-07.5 evidence workflow, insp
 - Прогресс статьи/главы/книги выводится в соответствующих карточках и строках оглавления. Данные хранятся локально в браузере; cloud/account sync не реализованы.
 - Mermaid validation #50519554392, HLA evidence checks #50519554402 и Pages deployment #50519554413 — SUCCESS.
 - Отдельный ручной визуальный осмотр браузера не проводился. Этап 3 и физическая модель не меняли статус.
+
+
+## 2026-12-22 — P-07.5 integration continuation
+
+- Integration scope: Stage 03 source `d8fcad19fb5af72c9601fba409dd540e214663c5` is reconciled onto `main` base `242ef0756a98a40def74f7c59810860a4cbbb618` on the temporary integration branch. Preserve all prototype/editorial work already present on `main`; retain the current `main` HANDOFF history and append this continuation rather than replacing it with the older Stage 03 copy.
+- Global Stage 3/16 — Data Model, In Progress. Track P-07.5 — Unified Evidence Closure & Physical Model Re-Audit. RT-01 CLOSED; RT-02 CLOSED; RT-04 CLOSED. RT-03 base-aware CA incremental delta UNKNOWN; RT-07 derived-image digest/build receipt UNKNOWN. R-10 OPEN; R-16 PARTIAL; R-17 OPEN; P07-G04 OPEN; P07-G10 NOT PASSED; Revision-007 FROZEN / UNCHANGED.
+- PR #72–#76 remain separate, Draft/Open/Unmerged downstream PRs; their exact bases, heads, conflicts and exact-head CI must be rechecked after this base integration. No claim that those PR changes are included in the integration commit.
+- No merge to `main`; no image build, provisioning, package installation, container/engine startup, PostgreSQL/OpenSearch startup, endpoint test, candidate load or benchmark.
+- Next: inspect the full integrated diff and applicable static/safe checks; then open a separate Draft PR targeting `main` only after confirming that no workflow will violate the runtime/package-installation boundary. Do not merge without explicit owner approval.

@@ -1,0 +1,205 @@
+# WS-C — Common ARM64 Python Runtime Recipe & Hardening
+
+**Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
+**Version:** 0.1.0  
+**Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
+**Date:** 2026-12-20  
+**Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
+
+## 1. Purpose and invariants
+
+This document defines a minimal, reproducible runtime design and hardening profile without authorizing or performing an image pull, build, package installation, provisioning, container startup, engine startup, candidate load or benchmark.
+
+The common runtime must remain identical across PG-FTS, OS-AUTH and HYBRID. Candidate-specific behavior belongs in configuration and service topology, not in the Python base or shared client dependencies.
+
+Already owner-ratified inputs (disposable synthetic validation only):
+
+| Input | Exact value |
+|---|---|
+| Platform | `linux/arm64/v8` |
+| Python base | `docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72` |
+| Python | `3.13.18` |
+| Debian release | Debian 13 (Trixie) |
+| PostgreSQL client library | `libpq5=17.12-0+deb13u1`, ARM64 |
+| libpq package SHA-256 | `bd9032e803a1513fa85aea93e9b239cf4ecbebf9ec0f87b5ecd70448f9c1c3bb` |
+| Debian snapshot | `20261219T084158Z` |
+| Snapshot suites | `trixie` + `trixie-security`, component `main` |
+| Python direct dependencies | `psycopg==3.3.10`, `psycopg_pool==3.3.4`, `opensearch-py==3.2.0` |
+| Python dependency lock | Existing repository `uv.lock`; no new direct dependency approved |
+
+These pins do not approve a derived image digest or any provisioning/build action.
+
+## 2. Verified OS package baseline
+
+The signed Debian snapshot audit resolved the mandatory `Depends` / `Pre-Depends` closure for `libpq5=17.12-0+deb13u1` with an empty installed-package status and `--no-install-recommends`:
+
+- 18 ARM64 packages, including `libpq5`.
+- Aggregate package archive size from signed index metadata: 7,740,800 bytes.
+- Exact versions, filenames, sizes, SHA-256 hashes and dependency fields: `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md`.
+- Snapshot signing keys were checked by pinned SHA-256 and primary fingerprint; APT signature verification succeeded.
+- No `.deb` payloads were downloaded or installed.
+
+The 18 packages are a **conservative empty-status closure**, not an instruction to reinstall or downgrade all 18 packages into the Python base. The Python base's installed package inventory is unknown because image layers were not pulled. Consequently, the exact incremental package delta and compatibility of snapshot versions with the base image remain unverified. Do not run an unconditional bulk install of all 18 pins until a separately authorized inspection establishes the base inventory and an APT simulation against that inventory shows no unintended removals/downgrades.
+
+The previous mandatory audit excluded `Recommends`, including `ca-certificates`. A separate signed-snapshot metadata audit has now resolved the optional CA profile from the same timestamp: 21 packages / 9,511,444 bytes from empty status, versus 18 / 7,740,800 bytes without the CA package. The three-package delta is 1,770,644 bytes: `ca-certificates=20250419+deb13u1` (all, 160,720 bytes), `debconf=1.5.91` (all, 121,088 bytes), and `openssl=3.5.10-1~deb13u1` (arm64, 1,488,836 bytes). Exact SHA-256 values and workflow evidence are recorded in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`. This remains an empty-status closure, not the incremental delta against the Python base.
+
+## 3. Minimal runtime recipe — reproducibility contract
+
+The final image recipe must be generated from these inputs, not from floating tags or live Debian mirrors:
+
+1. Pin the exact ARM64 child manifest digest shown in §1; never use the floating `python:3.13` or `slim-trixie` tag as the build input.
+2. Configure only the two Debian snapshot sources at `20261219T084158Z` (`trixie` and `trixie-security`, `main`). Use the two previously audited Debian 13 archive key files, validating their exact SHA-256 values and primary fingerprints before APT accepts signed Release metadata.
+3. Keep APT signature verification enabled. Disabling the historical snapshot `Valid-Until` freshness check is permitted only for this fixed historical snapshot; it must not disable Release signature verification or allow insecure repositories.
+4. Install only exact package versions required by the base-image-aware dependency simulation, with `--no-install-recommends`. Do not run `apt-get upgrade`, use an unpinned live mirror, or silently include suggested/recommended packages.
+5. Use the existing `uv.lock` as the Python dependency source of truth. Install only the three approved direct dependencies and their locked transitive dependencies; binary distributions only, no source builds. The build-time mechanism and exact tool artifact/hash must be recorded before the Dockerfile is declared build-ready. Do not add `uv` as an application runtime dependency.
+6. Remove APT lists and temporary package-manager material from the same image layer in which they are created. Do not retain package archives, compiler toolchains, build caches, credentials, repository keys not needed at runtime, or audit artifacts in the final runtime filesystem.
+7. Record source commit, base child digest, Debian snapshot, key fingerprints/hashes, resolved OS package manifest, `uv.lock` hash, build-tool digest, build command, resulting image digest and SBOM/provenance as one immutable build receipt.
+
+### Recipe skeleton (not an executable/approved Dockerfile)
+
+```dockerfile
+FROM docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72
+
+# The final recipe must COPY a separately verified Debian 13 archive keyring,
+# configure only snapshot 20261219T084158Z, and install the exact base-aware
+# package delta. The 18-package empty-status closure is not a bulk install list.
+# Include the owner-approved ca-certificates Variant B profile, subject to the base-aware APT plan.
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    TZ=Etc/UTC \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+WORKDIR /app
+
+# Install the locked Python runtime dependencies using a separately pinned
+# build-time installer and a hash-checked export of the existing uv.lock.
+# The final installer command is intentionally withheld until its artifact
+# provenance and the exact export are recorded.
+
+# Create an unprivileged runtime identity and grant write access only to
+# explicitly declared application/temp paths.
+USER 10001:10001
+
+# Copy application source with non-root ownership; do not copy secrets.
+```
+
+The skeleton deliberately omits the APT install command and Python installer invocation: both depend on package/base inventory and build-tool metadata that have not yet been verified. It is not a runnable Dockerfile and must not be treated as one.
+
+## 4. CA trust-store comparison — Variant B approved by owner
+
+There are two distinct trust mechanisms and they must not be conflated:
+
+- Python `requests` / the OpenSearch client dependency tree already resolves `certifi` through the approved `opensearch-py==3.2.0` lock. This supplies a Python CA bundle; it does **not** install Debian's system CA bundle.
+- PostgreSQL `libpq` system trust mode (`sslrootcert=system`) depends on the operating-system trust store. The prior Debian package audit explicitly recorded `ca-certificates` as a recommendation and excluded it from the mandatory 18-package closure.
+
+| Consideration | Variant A — without OS `ca-certificates` | Variant B — with OS `ca-certificates` |
+|---|---|---|
+| Mandatory 18-package libpq closure | Unchanged | Unchanged as a baseline; optional CA package and its own dependency delta must be separately resolved |
+| Python OpenSearch TLS | Python `certifi` bundle remains available | Same |
+| libpq `sslrootcert=system` | Not a supported assumption; use an explicitly mounted CA file and set `sslrootcert` to that file | Supported once the system bundle is present and configured |
+| Generic OS tools / libraries using system trust | No general system CA bundle can be assumed | Standard Debian system trust bundle available |
+| Image footprint | Smallest; avoids optional package and its transitive dependencies | Adds CA bundle data and any packages required by the snapshot resolver; exact delta currently UNKNOWN |
+| Operational model | Every TLS client must be configured with an explicit CA path or its own trust bundle | Standard system trust path plus optional explicit private CA mounts |
+| Main risk | Hidden dependency on system trust fails at runtime; every client must be audited | Larger image and CA-store update/provenance responsibility |
+
+### Variant A — no system CA package
+
+- Do not configure `sslrootcert=system` for libpq.
+- For PostgreSQL, mount the approved CA certificate read-only and set `sslmode=verify-full` plus an explicit `sslrootcert=/run/secrets/.../ca.pem` path.
+- For OpenSearch, retain certificate verification; use the locked Python `certifi` bundle or a separately mounted private CA bundle.
+- Never use `sslmode=disable`, `sslmode=require` without hostname verification, `verify_certs=False`, or equivalent TLS-verification bypasses.
+- This variant is acceptable only if all outbound TLS clients and their CA paths are explicitly enumerated and tested.
+
+### Variant B — system CA package
+
+- Add `ca-certificates` as an explicit package, not by silently changing the meaning of `--no-install-recommends`.
+- Use the metadata-verified pins and hashes in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md` for the empty-status reference closure.
+- Resolve against the actual Python base package inventory when that inventory becomes available; do not assume all three packages are incremental additions or add the empty-status closure on top of the existing 18-package list.
+- Use the system bundle for libpq only when configured for `sslrootcert=system`; continue to verify server identity with `sslmode=verify-full`.
+- Keep private/internal CA roots separately versioned and mounted read-only; do not bake private trust roots or credentials into the image.
+
+**Current owner-approved disposition:** Variant B is APPROVED for the common ARM64 Python runtime: include `ca-certificates=20250419+deb13u1` from snapshot `20261219T084158Z`. The 21-package / 9,511,444-byte figure and three-package / 1,770,644-byte delta are empty-status metadata reference values only; they are not the incremental package delta against the pinned Python base. That base-aware delta remains UNKNOWN and must be resolved before an executable recipe or build-ready Dockerfile can be produced. Variant A is not selected.
+
+## 5. Runtime hardening profile
+
+The following controls are OWNER-APPROVED for the common ARM64 Python runtime and disposable synthetic-validation candidates (PG-FTS, OS-AUTH, HYBRID). The approval is limited to the listed settings and does not authorize implementation, provisioning or execution.
+
+| Control | Approved setting | Verification requirement |
+|---|---|---|
+| User | Non-root UID/GID `10001:10001` | Process UID/GID inspection; application files are not writable by the runtime identity except declared paths |
+| Filesystem | Read-only root filesystem at runtime | Runtime configuration inspection; only explicitly declared temp/data paths writable |
+| Linux capabilities | Drop all capabilities; add none | Runtime configuration inspection |
+| Privilege escalation | `no-new-privileges:true` | Runtime configuration inspection |
+| Network | Private candidate network only; no public DB/search ports | Network/port inspection |
+| Egress | No general internet egress during measurement windows | Network policy and observed egress evidence |
+| Secrets | Read-only secret mounts; never image layers, source, args or logs | Secret scan and mount inspection |
+
+The following are runtime design requirements already present in the recipe, but are not newly ratified by the container-hardening decision: Python environment (`PYTHONDONTWRITEBYTECODE=1`, `PYTHONUNBUFFERED=1`), locale/time (`C.UTF-8`, `Etc/UTC`), mandatory TLS verification, package-cache cleanup and one foreground non-root process. Resource limits remain unapproved and must not be inferred from runner class. The approved controls do not define CPU, memory, storage, network throughput, wall-clock or spend ceilings. Verification evidence is still required after a separately authorized implementation; approval of a control is not evidence that it has been implemented or tested.
+
+## 6. Health and smoke-check contract
+
+Checks to run only after a separately authorized build/container test:
+
+1. Python reports exactly `3.13.18` and `aarch64`.
+2. Import `psycopg`, `psycopg_pool`, and `opensearchpy`; verify exact distribution versions against the approved pins.
+3. Resolve `libpq.so.5` and verify the loaded libpq major is 17; do not accept the earlier runner-only observation of libpq 19.0 as evidence for the image.
+4. Record `ssl.get_default_verify_paths()`, Python `certifi.where()` and (if Variant B is selected) the Debian system CA bundle path.
+5. Verify the process runs as the selected non-root UID and the root filesystem is read-only except declared mounts.
+6. Verify TLS configuration rejects an untrusted CA and a hostname mismatch; never connect to production.
+7. A process-local health check may test imports and local application readiness without contacting PostgreSQL/OpenSearch. A separate readiness check may test candidate service connectivity only in an explicitly authorized disposable environment.
+
+No health check, import test, TLS test, image inspection or container execution was performed as part of this documentation task.
+
+## 7. Unresolved metadata and owner decisions
+
+| ID | Item | State / next evidence |
+|---|---|---|
+| RT-01 | Actual package inventory of the pinned Python base | UNKNOWN; cannot inspect without image-layer access |
+| RT-02 | Base-aware exact incremental APT plan for libpq | OPEN; requires package inventory and simulation |
+| RT-03 | `ca-certificates` exact version/hash/size and empty-status snapshot dependency delta | METADATA VERIFIED; base-aware incremental delta remains UNKNOWN |
+| RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | OPEN |
+| RT-05 | Final runtime UID/GID and filesystem/security policy ratification | APPROVED — UID/GID `10001:10001` and hardening controls ratified in §§16–17; implementation verification remains pending |
+| RT-06 | CA variant selection | APPROVED — Variant B (`ca-certificates=20250419+deb13u1`) ratified in §15; base-aware incremental package delta remains UNKNOWN |
+| RT-07 | Final derived image digest/SBOM/build receipt | UNKNOWN; no build authorized/performed |
+
+## 8. Evidence and explicit non-actions
+
+- Debian closure audit: [workflow run 50574899857](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857), source commit `5963846a94c2582c0d029123b5b4863cf60d3989`.
+- Machine-readable closure artifact: [17345306228](https://github.com/shubinlabs/human-life-architecture/actions/runs/50574899857/artifacts/17345306228), SHA-256 `a3ce06514483b6269ff0bbc7d5d2220a7753ee86c02c36d50302dcca89e5ac67`.
+- Optional CA closure comparison: [workflow run 50654670739](https://github.com/shubinlabs/human-life-architecture/actions/runs/50654670739), SUCCESS; artifact [17377835831](https://github.com/shubinlabs/human-life-architecture/actions/runs/50654670739/artifacts/17377835831), SHA-256 `90d7e51b7d22bc36148c197e8dc3f115c733e66c000dc56e61c1e6ac03517182`.
+- Exact CA package metadata: `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
+- Existing Python dependency lock/import evidence is recorded in `WS_C_ARM64_DEPENDENCY_AUDIT.md` and `WS_C_ARM64_RUNTIME_PARITY_AUDIT.md`.
+
+This task performs documentation and review of already available metadata only. No image pull, build, package archive download, package installation, provisioning, container/engine start, candidate load, TLS endpoint test or benchmark is authorized or performed. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 15. Owner decision — system CA trust store — 2026-12-20
+
+**APPROVED BY OWNER: Variant B.** The common ARM64 Python runtime shall include Debian `ca-certificates`, using the metadata-verified package version `20250419+deb13u1` from snapshot `20261219T084158Z`. The corresponding empty-status reference closure is 21 packages / 9,511,444 bytes, with a three-package delta (`ca-certificates`, `debconf`, `openssl`) of 1,770,644 bytes over the no-CA profile. Exact hashes and sizes remain in `WS_C_DEBIAN_ARM64_CA_CERTIFICATES_OPTIONAL_CLOSURE_V1.md`.
+
+This approval selects the system trust-store design only. It does not claim the three packages are all incremental to the pinned Python base; base-aware package delta remains UNKNOWN. Private/internal CA roots must still be supplied separately where needed, mounted read-only, and must not be replaced by disabling TLS verification.
+
+**Authorization boundary:** this decision does NOT authorize image pull, image build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Those actions require separate explicit authorization. The Dockerfile remains a non-executable skeleton until the base-aware APT plan and hash-verified Python installer/export are resolved.
+
+
+## 16. Owner decision — runtime UID/GID — 2026-12-20
+
+**APPROVED BY OWNER: UID/GID `10001:10001`.** The common ARM64 Python runtime shall use UID `10001` and GID `10001` for its non-root runtime identity across PG-FTS, OS-AUTH and HYBRID disposable synthetic-validation candidates.
+
+This approval fixes the runtime identity only. It does not approve the remaining hardening proposals (read-only root filesystem, dropping all Linux capabilities, `no-new-privileges`, secret-mount policy, network/egress restrictions), nor does it authorize image pull/build, package archive download, package installation, provisioning, container/engine startup, candidate loading, endpoint tests or benchmark execution. Image build/install is explicitly NOT AUTHORIZED. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 17. Owner decision — container hardening baseline — 2026-12-20
+
+**APPROVED BY OWNER for the common ARM64 Python runtime and disposable synthetic-validation candidates (PG-FTS, OS-AUTH, HYBRID):**
+- Root filesystem: read-only.
+- Linux capabilities: drop all capabilities.
+- Process security: enable `no-new-privileges`.
+- Secrets: mount read-only; no writable secret mounts.
+- Network: private candidate network; do not publish DB or search service ports to public interfaces.
+- Measurement egress: no general internet egress during measurement windows.
+
+This approval ratifies the listed baseline only. It does not authorize provisioning, image pulls/builds, package downloads/installations, container creation or startup, engine startup, candidate loading, endpoint tests or benchmark execution. Image build/install remains explicitly NOT AUTHORIZED. No provisioning or container launch is authorized. Revision-007 remains FROZEN / UNCHANGED.
