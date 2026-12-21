@@ -140,7 +140,7 @@ def main() -> None:
         keyring.write_bytes(b"".join(part.read_bytes() for part in keyring_parts))
 
         # Reuse the owner-ratified timestamp already validated by the signed empty-status closure audit.
-        candidates = [{"archive": "debian", "suite": SUITE_MAIN, "first_seen": PINNED_TIMESTAMP, "last_seen": PINNED_TIMESTAMP}]
+        candidates = [{"archive": "debian", "suite": SUITE_MAIN, "snapshot_timestamp": PINNED_TIMESTAMP}]
         last_error = None
         resolved = None
         for candidate in candidates:
@@ -233,7 +233,7 @@ def main() -> None:
                     "target": {"package": PACKAGE, "version": VERSION, "architecture": ARCH},
                     "snapshot": {
                         "timestamp": timestamp,
-                        "selected_archive_range": candidate,
+                        "selected_snapshot": candidate,
                         "sources": [
                             {"archive": "debian", "suite": SUITE_MAIN, "component": "main"},
                             {"archive": "debian-security", "suite": SUITE_SECURITY, "component": "main"},
