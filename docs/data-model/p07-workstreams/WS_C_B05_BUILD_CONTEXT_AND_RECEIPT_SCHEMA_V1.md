@@ -87,6 +87,6 @@ The verifier is Python Standard Library only. It does not fetch JSON Schema meta
 
 ## 7. Closure boundary
 
-B-05 is **CLOSED at the contract/policy and static manifest-validation level** once the exact-head CI verifier passes. Static CI generates a context-manifest JSON artifact, validates its complete instance against the committed schema and project cross-field rules, and emits an exact-byte SHA-256 sidecar. The artifact is pre-build metadata only. Receipt generation belongs to future RT07-C and requires a separately authorized build. B-05 does not make the runtime recipe build-ready and does not close RT-07.
+B-05 is **CLOSED at the contract/policy and static manifest-validation level**. Exact-head CI run #50944399945 passed the schema-instance and cross-field verifier. Static CI generates a context-manifest JSON artifact, validates its complete instance against the committed schema and project cross-field rules, and emits an exact-byte SHA-256 sidecar. The artifact is pre-build metadata only. Receipt generation belongs to future RT07-C and requires a separately authorized build. B-05 does not make the runtime recipe build-ready and does not close RT-07.
 
 Revision-007 remains FROZEN / UNCHANGED.
