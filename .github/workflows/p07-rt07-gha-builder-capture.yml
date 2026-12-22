@@ -1,0 +1,158 @@
+name: P-07 RT-07 GitHub Actions ARM64 builder identity capture
+
+on:
+  push:
+    branches:
+      - "docs/p07-rt07-a-b-inputs-procedure-2026-12-22"
+    paths:
+      - ".github/workflows/p07-rt07-gha-builder-capture.yml"
+
+permissions: {}
+
+jobs:
+  capture:
+    name: Read-only runner and existing builder identity
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Capture preinstalled runner and existing Docker/Buildx identity (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          import platform
+          import re
+          import subprocess
+          from pathlib import Path
+
+          def run(args, timeout=30):
+              p = subprocess.run(args, text=True, capture_output=True, timeout=timeout, check=False)
+              if p.returncode != 0:
+                  # Keep diagnostics bounded; do not dump environment or auth/config files.
+                  raise SystemExit(
+                      f"STOP: read-only command failed ({args[0]} exit={p.returncode}); "
+                      f"stderr={p.stderr[-1200:]!r}"
+                  )
+              return p.stdout.strip()
+
+          def parse_inspect(text):
+              result = {"builder_name": None, "driver": None, "buildkit_version": None, "nodes": []}
+              node = None
+              in_nodes = False
+              for line in text.splitlines():
+                  stripped = line.strip()
+                  if stripped == "Nodes:":
+                      in_nodes = True
+                      continue
+                  if not in_nodes and stripped.startswith("Name:"):
+                      result["builder_name"] = stripped.split(":", 1)[1].strip()
+                  elif not in_nodes and stripped.startswith("Driver:"):
+                      result["driver"] = stripped.split(":", 1)[1].strip()
+                  elif not in_nodes and stripped.startswith("BuildKit:"):
+                      result["buildkit_version"] = stripped.split(":", 1)[1].strip()
+                  elif in_nodes:
+                      if stripped.startswith("Name:"):
+                          if node:
+                              result["nodes"].append(node)
+                          node = {"name": stripped.split(":", 1)[1].strip()}
+                      elif node and stripped.startswith("Endpoint:"):
+                          # Do not record endpoint host/path; only whether the field exists.
+                          node["endpoint_class"] = "reported; value redacted"
+                      elif node and stripped.startswith("Status:"):
+                          node["status"] = stripped.split(":", 1)[1].strip()
+                      elif node and stripped.startswith("BuildKit:"):
+                          node["buildkit_version"] = stripped.split(":", 1)[1].strip()
+                      elif node and stripped.startswith("Platforms:"):
+                          node["platforms"] = [x.strip() for x in stripped.split(":", 1)[1].split(",") if x.strip()]
+              if node:
+                  result["nodes"].append(node)
+              return result
+
+          runner = {
+              "runner_os": os.environ.get("RUNNER_OS"),
+              "runner_arch": os.environ.get("RUNNER_ARCH"),
+              "runner_environment": os.environ.get("RUNNER_ENVIRONMENT"),
+              "image_os": os.environ.get("ImageOS"),
+              "image_version": os.environ.get("ImageVersion"),
+              "run_id": os.environ.get("GITHUB_RUN_ID"),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+              "job": os.environ.get("GITHUB_JOB"),
+              "workflow": os.environ.get("GITHUB_WORKFLOW"),
+              "ref": os.environ.get("GITHUB_REF"),
+              "sha": os.environ.get("GITHUB_SHA"),
+          }
+          os_release = {}
+          for line in Path("/etc/os-release").read_text().splitlines():
+              if "=" in line:
+                  k, v = line.split("=", 1)
+                  os_release[k] = v.strip().strip('"')
+          host = {
+              "system": platform.system(),
+              "machine": platform.machine(),
+              "release": platform.release(),
+              "distribution": os_release.get("PRETTY_NAME"),
+          }
+          if runner["runner_os"] != "Linux" or runner["runner_arch"] != "ARM64" or host["machine"].lower() not in ("aarch64", "arm64"):
+              raise SystemExit(f"STOP: runner architecture gate failed: runner={runner!r}, host={host!r}")
+
+          context_name = run(["docker", "context", "show"])
+          version_raw = run(["docker", "version", "--format", "{{json .}}"])
+          try:
+              version_data = json.loads(version_raw)
+          except json.JSONDecodeError as e:
+              raise SystemExit(f"STOP: Docker version JSON could not be parsed: {e}")
+          client = version_data.get("Client") or {}
+          server = version_data.get("Server") or {}
+          if not client.get("Version") or not server.get("Version"):
+              raise SystemExit("STOP: Docker Engine client/server versions are incomplete; daemon may be unavailable.")
+
+          buildx_version = run(["docker", "buildx", "version"])
+          # Read existing builder list; do not create, switch, remove or bootstrap builders.
+          builder_list = run(["docker", "buildx", "ls"])
+          inspect_text = run(["docker", "buildx", "inspect"])
+          builder = parse_inspect(inspect_text)
+          if not builder["builder_name"] or not builder["driver"]:
+              raise SystemExit("STOP: selected builder identity could not be read.")
+          if builder["driver"] != "docker":
+              raise SystemExit(
+                  "STOP: selected builder driver is not 'docker'; no alternative builder was started or inspected."
+              )
+          if not builder["buildkit_version"]:
+              raise SystemExit("STOP: BuildKit version was not reported by the existing selected builder.")
+          platforms = sorted({p for n in builder["nodes"] for p in n.get("platforms", [])})
+          if not any(p in platforms for p in ("linux/arm64", "linux/arm64/v8")):
+              raise SystemExit(f"STOP: selected builder does not advertise the ARM64 target: {platforms!r}")
+
+          # Record only safe version/architecture fields from Docker's structured output.
+          def safe_version(obj):
+              return {k: obj.get(k) for k in ("Version", "ApiVersion", "MinAPIVersion", "GitCommit", "GoVersion", "Os", "Arch") if obj.get(k) is not None}
+
+          record = {
+              "captured_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "runner": runner,
+              "host": host,
+              "docker_context_name": context_name,
+              "docker_endpoint": "not exposed; no raw context metadata collected",
+              "docker_client": safe_version(client),
+              "docker_engine_server": safe_version(server),
+              "buildx_version": buildx_version,
+              "existing_builder": builder,
+              "buildx_ls_selected_builder_present": bool(re.search(r"(?m)^\s*" + re.escape(builder["builder_name"]) + r"\*?\s", builder_list)),
+              "buildx_ls_output_redacted": True,
+              "target_platform": "linux/arm64/v8",
+              "target_platform_advertised": True,
+              "buildkit_image_digest": "N/A — docker driver uses Engine-integrated BuildKit",
+              "capture_scope": "read-only; no bootstrap, builder mutation, image/package pull, install, build, provisioning or runtime test",
+          }
+          canonical = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+          digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+          print("=== REDACTED BUILDER IDENTITY RECORD ===")
+          print(json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False))
+          print(f"record_sha256={digest}")
+          print("CAPTURE_RESULT=PASS")
+          PY
