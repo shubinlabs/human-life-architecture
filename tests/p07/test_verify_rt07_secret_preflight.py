@@ -115,6 +115,19 @@ class RT07SecretPreflightVerifierTests(unittest.TestCase):
         _, expected = fixture()
         self.assert_category("%%%not-base64%%%", expected, "base64")
 
+    def test_oversized_transport_is_rejected_before_decode(self):
+        _, expected = fixture()
+        self.assert_category("A" * 100000, expected, "length")
+
+    def test_valid_armored_key_without_optional_crc_passes(self):
+        primary = rsa_public_key_body()
+        raw = armor(packet(6, primary), checksum=False)
+        fingerprint = hashlib.sha1(
+            b"\\x99" + len(primary).to_bytes(2, "big") + primary
+        ).hexdigest().upper()
+        expected = ExpectedInput(len(raw), hashlib.sha256(raw).hexdigest(), fingerprint)
+        verify_encoded_value(base64.b64encode(raw).decode("ascii"), expected)
+
     def test_noncanonical_base64_fails(self):
         encoded, expected = fixture()
         self.assert_category(encoded + "\n", expected, "base64")
