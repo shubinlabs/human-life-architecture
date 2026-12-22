@@ -18,6 +18,7 @@ on:
       - "docs/data-model/p07-workstreams/WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_RT07_EXTERNAL_INPUTS_AND_BUILDER_IDENTITY_REGISTER_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_RT07_NONBUILD_SECRET_PREFLIGHT_SPEC_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_RT07_NONBUILD_PREFLIGHT_ADMISSION_REVIEW_V1.md"
       - "schemas/p07-wsc-build-context-manifest.schema.json"
       - "schemas/p07-wsc-build-receipt.schema.json"
       - ".github/workflows/p07-b04-b05-static.yml"
