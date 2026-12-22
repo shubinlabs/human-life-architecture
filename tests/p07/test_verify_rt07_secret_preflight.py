@@ -130,7 +130,7 @@ class RT07SecretPreflightVerifierTests(unittest.TestCase):
 
     def test_noncanonical_base64_fails(self):
         encoded, expected = fixture()
-        self.assert_category(encoded + "\n", expected, "base64")
+        self.assert_category(encoded[:-1] + "\n", expected, "base64")
 
     def test_wrong_byte_length_fails_before_hash(self):
         encoded, expected = fixture()
