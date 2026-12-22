@@ -86,8 +86,15 @@ jobs:
           ]
           for value in required:
               assert value in s, f"missing RT-07 register invariant: {value}"
-          assert "NOT PRESENTED" in s and "NOT RECORDED" in s
-          print("RT-07 external-input/builder register invariants: PASS")
+          status = next(line for line in s.splitlines() if line.startswith("**Status:**"))
+          assert "PACKAGE 1 CLOSED" in status, "Package 1 must be formally closed after key verification"
+          assert "PACKAGE 2 CLOSED (OWNER ACCEPTED)" in status, "Package 2 must be owner-accepted and closed"
+          assert "PACKAGE 3 NOT STARTED" in status, "Package 3 must remain unstarted"
+          assert "Package 1 is CLOSED for external-input identity verification" in s
+          assert "Package 2 is CLOSED following the successful read-only capture" in s
+          assert "Package 3 Pre-Build Readiness Review" in s and "NOT STARTED" in s
+          assert "NOT BUILD-READY / BUILD NOT AUTHORIZED" in s
+          print("RT-07 external-input/builder register closure invariants: PASS")
           PY
       - name: Generate exact-commit B-05 context manifest (metadata only)
         run: |
