@@ -147,3 +147,24 @@ A separate read-only capture procedure is defined in `WS_C_RT07_GITHUB_ACTIONS_A
 GitHub-hosted runners are ephemeral. A captured instance is evidence for that run only; any future separately authorized build must repeat the identity capture in the same job and compare against the owner-accepted profile before any build-related operation. The capture procedure has not been run, no capture workflow was added, and Package 2 remains OPEN / NOT RECORDED pending actual read-only evidence and owner review.
 
 This selection does not close Package 1, authorize workflow execution, resolve the Mermaid tool-install caveat, or authorize frontend/image/package downloads, installation, build, provisioning or runtime operations. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
+
+
+## 7. GitHub Actions ARM64 builder identity capture — evidence (2026-12-22)
+
+**Status: CAPTURED — PENDING OWNER ACCEPTANCE.** The read-only workflow completed successfully:
+
+- Run: https://github.com/shubinlabs/human-life-architecture/actions/runs/50938910229
+- Capture commit: `dde1bc11bf767da5167f798c206fa80d9585b44b`
+- Redacted record SHA-256: `c2cbe5c1a8e10e74f76c74e3039aa567c1258c0fe4306b14c4b91c3da339e5a5`
+- Runner: `ubuntu-24.04-arm`, GitHub-hosted, ARM64/aarch64, Ubuntu 24.04.5 LTS; image `ubuntu24-arm64` version `20261213.212.1`.
+- Docker context: `default`; endpoint transport `unix` (host/path redacted).
+- Docker CLI: `28.0.4`, API `1.48`, commit `b8034c0`.
+- Docker Engine: `28.0.4`, API `1.48`, commit `6430e49`.
+- Buildx: `v0.39.1`, commit `334b63fe2bb0f0e89a8fd067704a0d113f57ec25`.
+- Existing selected builder: `default`; driver `docker`; node `default`, status running at capture.
+- BuildKit: `v0.20.2`; separate BuildKit image digest is N/A for the Docker driver (Engine-integrated BuildKit).
+- Advertised platform includes `linux/arm64`, which satisfies the ARM64 capability check for the fixed `linux/arm64/v8` target.
+
+No builder bootstrap, create/switch/remove, daemon lifecycle operation, image pull, package download/install, build, provisioning or runtime test was performed. The endpoint host/path and raw context metadata were not recorded. The capture identifies one ephemeral runner instance; future separately authorized build jobs must recapture and compare identity in-job.
+
+Two initial capture attempts failed closed due to parser assumptions about where BuildKit version appears in Buildx inspection output. The parser was corrected; the final run above passed. Package 2 evidence is submitted for owner acceptance and is not yet marked CLOSED. Package 1 remains OPEN pending exact Debian key bytes and verification. Package 3 remains NOT STARTED. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
