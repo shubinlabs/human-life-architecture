@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P-07 WS-C Build Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "outcome", "source", "manifest", "builder", "target", "base_image", "debian", "python", "output", "attestations", "evidence", "started_at", "completed_at"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "outcome": { "enum": ["success", "failure"] },
+    "source": { "type": "object", "additionalProperties": false, "required": ["repository", "commit"], "properties": { "repository": { "const": "shubinlabs/human-life-architecture" }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" } } },
+    "manifest": { "type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": { "path": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } },
+    "builder": { "type": "object", "additionalProperties": false, "required": ["identity", "version", "frontend_reference", "frontend_digest", "command", "options"], "properties": { "identity": { "type": "string" }, "version": { "type": "string" }, "frontend_reference": { "type": "string" }, "frontend_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, "command": { "type": "string" }, "options": { "type": "array", "items": { "type": "string" } } } },
+    "target": { "type": "object", "additionalProperties": false, "required": ["platform"], "properties": { "platform": { "const": "linux/arm64/v8" } } },
+    "base_image": { "type": "object", "additionalProperties": false, "required": ["index_digest", "child_digest"], "properties": { "index_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, "child_digest": { "const": "sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72" } } },
+    "debian": { "type": "object", "additionalProperties": false, "required": ["snapshot", "suites", "key_fingerprints", "key_sha256", "package_manifest_sha256", "installed_inventory_sha256", "installed_inventory"], "properties": { "snapshot": { "const": "20261219T084158Z" }, "suites": { "const": ["trixie", "trixie-security"] }, "key_fingerprints": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "pattern": "^[0-9A-F]{40}$" } }, "key_sha256": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }, "package_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "installed_inventory_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "installed_inventory": { "type": "array", "items": { "type": "object", "required": ["package", "version", "architecture"], "properties": { "package": { "type": "string" }, "version": { "type": "string" }, "architecture": { "type": "string" } } } } } },
+    "python": { "type": "object", "additionalProperties": false, "required": ["version", "uv_version", "uv_archive_sha256", "uv_sidecar_sha256", "lock_sha256", "installed_inventory_sha256", "installed_inventory"], "properties": { "version": { "const": "3.13.18" }, "uv_version": { "const": "0.10.0" }, "uv_archive_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "uv_sidecar_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "lock_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "installed_inventory_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "installed_inventory": { "type": "array", "items": { "type": "object", "required": ["name", "version", "installer"], "properties": { "name": { "type": "string" }, "version": { "type": "string" }, "installer": { "type": "string" } } } } } },
+    "output": { "type": "object", "additionalProperties": false, "required": ["oci_index_digest", "arm64_image_digest"], "properties": { "oci_index_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, "arm64_image_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } },
+    "attestations": { "type": "object", "additionalProperties": false, "required": ["sbom", "provenance"], "properties": { "sbom": { "$ref": "#/$defs/artifact" }, "provenance": { "$ref": "#/$defs/artifact" } } },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
+    "started_at": { "type": "string", "format": "date-time" },
+    "completed_at": { "type": "string", "format": "date-time" }
+  },
+  "$defs": { "artifact": { "type": "object", "additionalProperties": false, "required": ["reference", "sha256"], "properties": { "reference": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } } }
+}
