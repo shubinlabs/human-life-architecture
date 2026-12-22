@@ -101,6 +101,8 @@ jobs:
               raise SystemExit(f"STOP: runner architecture gate failed: runner={runner!r}, host={host!r}")
 
           context_name = run(["docker", "context", "show"])
+          endpoint_raw = run(["docker", "context", "inspect", context_name, "--format", '{{(index .Endpoints "docker").Host}}'])
+          endpoint_scheme = endpoint_raw.split(":", 1)[0] if ":" in endpoint_raw else "unknown"
           version_raw = run(["docker", "version", "--format", "{{json .}}"])
           try:
               version_data = json.loads(version_raw)
@@ -143,7 +145,7 @@ jobs:
               "runner": runner,
               "host": host,
               "docker_context_name": context_name,
-              "docker_endpoint": "not exposed; no raw context metadata collected",
+              "docker_endpoint": {"scheme": endpoint_scheme, "host": "redacted"},
               "docker_client": safe_version(client),
               "docker_engine_server": safe_version(server),
               "buildx_version": buildx_version,
