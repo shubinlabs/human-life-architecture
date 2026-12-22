@@ -44,33 +44,33 @@ The capture job must not attempt to repair its environment.
 Run these commands in order, without adding bootstrap or state-changing flags:
 
 ```sh
-printf '%s\\n' '=== runner ==='
-printf 'RUNNER_OS=%s\\n' "${RUNNER_OS:-}"
-printf 'RUNNER_ARCH=%s\\n' "${RUNNER_ARCH:-}"
-printf 'RUNNER_ENVIRONMENT=%s\\n' "${RUNNER_ENVIRONMENT:-}"
-printf 'ImageOS=%s\\n' "${ImageOS:-}"
-printf 'ImageVersion=%s\\n' "${ImageVersion:-}"
-printf 'GITHUB_RUN_ID=%s\\n' "${GITHUB_RUN_ID:-}"
-printf 'GITHUB_RUN_ATTEMPT=%s\\n' "${GITHUB_RUN_ATTEMPT:-}"
-printf 'GITHUB_JOB=%s\\n' "${GITHUB_JOB:-}"
+printf '%s\n' '=== runner ==='
+printf 'RUNNER_OS=%s\n' "${RUNNER_OS:-}"
+printf 'RUNNER_ARCH=%s\n' "${RUNNER_ARCH:-}"
+printf 'RUNNER_ENVIRONMENT=%s\n' "${RUNNER_ENVIRONMENT:-}"
+printf 'ImageOS=%s\n' "${ImageOS:-}"
+printf 'ImageVersion=%s\n' "${ImageVersion:-}"
+printf 'GITHUB_RUN_ID=%s\n' "${GITHUB_RUN_ID:-}"
+printf 'GITHUB_RUN_ATTEMPT=%s\n' "${GITHUB_RUN_ATTEMPT:-}"
+printf 'GITHUB_JOB=%s\n' "${GITHUB_JOB:-}"
 uname -s
 uname -m
 uname -r
 cat /etc/os-release
 
-printf '%s\\n' '=== Docker context name ==='
+printf '%s\n' '=== Docker context name ==='
 docker context show
 
-printf '%s\\n' '=== Docker client/server versions ==='
+printf '%s\n' '=== Docker client/server versions ==='
 docker version
 
-printf '%s\\n' '=== Buildx version ==='
+printf '%s\n' '=== Buildx version ==='
 docker buildx version
 
-printf '%s\\n' '=== Existing builders ==='
+printf '%s\n' '=== Existing builders ==='
 docker buildx ls
 
-printf '%s\\n' '=== Currently selected builder inspection (no --bootstrap) ==='
+printf '%s\n' '=== Currently selected builder inspection (no --bootstrap) ==='
 docker buildx inspect
 ```
 
