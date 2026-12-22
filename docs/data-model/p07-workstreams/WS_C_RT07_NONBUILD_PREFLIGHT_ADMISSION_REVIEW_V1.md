@@ -66,7 +66,7 @@ The exact-head CI run #50958065287 passed 56 tests in total (6 APT, 13 B-05, 26 
 | Dedicated non-build workflow proposal | IN PROGRESS | Owner-approved design is now being implemented on a separate feature branch; no workflow has been merged or run |
 | Workflow static security review | NOT MET | Cannot review a workflow that has not been proposed |
 | Tested verifier source is connected to the no-checkout workflow | DESIGN APPROVED — STATIC PROOF PENDING | Embed the exact tested module in the single secret-consuming heredoc and add a byte-for-byte source synchronization guard; verify in PR CI |
-| Protected Environment name and consumer policy | DESIGN APPROVED — NOT PROVISIONED | Canonical proposed name `rt07-build-secrets`; exactly two permitted consumers: dedicated non-build preflight job and separately authorized future build job |
+| Protected Environment consumer policy | DESIGN APPROVED — NOT PROVISIONED | Exactly two permitted consumers: dedicated non-build preflight job and separately authorized future build job. Proposed name `rt07-build-secrets` is not yet owner-confirmed |
 | Environment configuration / branch restrictions / reviewers | NOT VERIFIED | No Environment was queried, created or changed in this review |
 | Secret provisioning | NOT AUTHORIZED / NOT VERIFIED | No secret values were accessed or checked |
 | Exact repository, workflow commit and authorized ref | NOT SELECTED | Must be fixed in the proposed workflow and owner approval |
@@ -86,7 +86,7 @@ There is a conflict between the two accepted static specifications:
 
 Both cannot be true if the non-build preflight must verify the exact values that the future build will consume.
 
-**Owner decision — APPROVED:** use one protected Environment named `rt07-build-secrets` as the source of truth and permit exactly two consumers: (1) the dedicated non-build preflight job and (2) the separately authorized future build job. No other workflow/job may reference it. PR #90's consumer statement has been amended accordingly; the workflow proposal adds a repository-side static guard for unauthorized Environment references. The Environment has not been created or configured. Its allowed refs and protection/reviewer settings still require a separate decision before provisioning.
+**Owner decision — APPROVED:** use one protected Environment as the source of truth and permit exactly two consumers: (1) the dedicated non-build preflight job and (2) the separately authorized future build job. No other workflow/job may reference it. The label `rt07-build-secrets` is a proposed canonical name only; the owner has not separately confirmed the name. PR #90's consumer statement has been amended accordingly; the workflow proposal uses this proposed label and adds a repository-side static guard for unauthorized RT-07 Environment references. The Environment has not been created or configured. Its final name, allowed refs and protection/reviewer settings still require confirmation before provisioning.
 
 A separate Environment for preflight would avoid the wording conflict but would require duplicate secret provisioning and would not prove that the future build Environment contains the same values. It is therefore not the preferred design if the objective is to validate the actual future build secret store.
 
@@ -139,7 +139,7 @@ No approval is inferred from another. The following decisions remain separate:
 
 | Decision | Exact scope that must be stated | Current status |
 |---|---|---|
-| A. Resolve design conflicts | Select one `rt07-build-secrets` Environment with exactly two consumers and approve embedded verifier + byte-for-byte source guard | APPROVED by owner on 2026-12-22 |
+| A. Resolve design conflicts | Approve one protected Environment with exactly two consumers and embedded verifier + byte-for-byte source guard; proposed Environment name remains to be confirmed | APPROVED by owner on 2026-12-22 |
 | B. Create/configure Environment | Exact repository, Environment name, allowed refs, protection/reviewer settings and permitted consumer workflows/jobs | NOT AUTHORIZED |
 | C. Provision secrets | Exact two secret names and approved source values; no readback or exposure beyond the designated workflow | NOT AUTHORIZED |
 | D. Merge workflow to default branch | Exact workflow PR/commit; this is required for manual dispatch availability and does not authorize execution | NOT AUTHORIZED |
@@ -165,4 +165,4 @@ The owner may authorize one decision without authorizing any later row. An execu
 - No Dockerfile frontend/parser retrieval or invocation, image/package download, installation, provisioning, build, container startup or runtime test occurred.
 - No HLA or PCS PR was merged; no `main` change was made; Revision-007 remains FROZEN / UNCHANGED.
 
-**Final disposition: DESIGN DECISIONS APPROVED; WORKFLOW PROPOSAL IMPLEMENTED ON FEATURE BRANCH; OPERATIONAL ADMISSION NOT READY UNTIL EXACT-HEAD STATIC CI AND OWNER REVIEW; EXECUTION NOT AUTHORIZED; BUILD NOT AUTHORIZED.**
+**Final disposition: DESIGN ACCEPTED; OPERATIONAL ADMISSION NOT READY; EXECUTION NOT AUTHORIZED; BUILD NOT AUTHORIZED.**
