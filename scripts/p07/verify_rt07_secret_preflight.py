@@ -253,6 +253,9 @@ def verify_encoded_value(encoded_value: str, expected: ExpectedInput) -> None:
     """Verify one Base64 transport value without writing or returning key bytes."""
     if not isinstance(encoded_value, str) or not encoded_value:
         raise PreflightError("missing")
+    max_encoded_length = 4 * ((expected.byte_length + 2) // 3)
+    if len(encoded_value) > max_encoded_length:
+        raise PreflightError("length")
     try:
         encoded_bytes = encoded_value.encode("ascii")
         decoded = base64.b64decode(encoded_bytes, validate=True)
@@ -297,7 +300,8 @@ def main() -> int:
     if passed:
         print("overall: PASS — NON-BUILD SECRET PREFLIGHT ONLY")
         return 0
-    print("overall: FAIL / NOT VERIFIED")
+    outcome = "NOT VERIFIED" if "NOT VERIFIED" in statuses.values() else "FAIL"
+    print("overall: " + outcome)
     return 1
 
 
