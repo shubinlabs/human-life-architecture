@@ -7,7 +7,9 @@ on:
       - "Dockerfile.dockerignore"
       - "scripts/p07/assert_rt02_apt_plan.py"
       - "scripts/p07/generate_wsc_build_context_manifest.py"
+      - "scripts/p07/validate_wsc_build_context_manifest.py"
       - "tests/p07/test_assert_rt02_apt_plan.py"
+      - "tests/p07/test_validate_wsc_build_context_manifest.py"
       - "docs/data-model/p07-workstreams/WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_RT07_EXTERNAL_INPUTS_AND_BUILDER_IDENTITY_REGISTER_V1.md"
@@ -103,6 +105,12 @@ jobs:
             --output "$RUNNER_TEMP/p07-wsc-build-context-manifest.json"
           sha256sum "$RUNNER_TEMP/p07-wsc-build-context-manifest.json" \
             > "$RUNNER_TEMP/p07-wsc-build-context-manifest.json.sha256"
+      - name: Validate generated B-05 manifest schema and cross-field semantics
+        run: |
+          python3 scripts/p07/validate_wsc_build_context_manifest.py \
+            --manifest "$RUNNER_TEMP/p07-wsc-build-context-manifest.json" \
+            --schema schemas/p07-wsc-build-context-manifest.schema.json \
+            --verify-working-tree
       - name: Upload B-05 manifest artifact (no image build)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
