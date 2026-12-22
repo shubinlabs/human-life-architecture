@@ -123,7 +123,13 @@ jobs:
                   "STOP: selected builder driver is not 'docker'; no alternative builder was started or inspected."
               )
           if not builder["buildkit_version"]:
-              raise SystemExit("STOP: BuildKit version was not reported by the existing selected builder.")
+              node_versions = sorted({n.get("buildkit_version") for n in builder["nodes"] if n.get("buildkit_version")})
+              if len(node_versions) == 1:
+                  builder["buildkit_version"] = node_versions[0]
+              elif len(node_versions) > 1:
+                  raise SystemExit(f"STOP: selected builder reports inconsistent node BuildKit versions: {node_versions!r}")
+          if not builder["buildkit_version"]:
+              raise SystemExit("STOP: BuildKit version was not reported by the existing selected builder or its node.")
           platforms = sorted({p for n in builder["nodes"] for p in n.get("platforms", [])})
           if not any(p in platforms for p in ("linux/arm64", "linux/arm64/v8")):
               raise SystemExit(f"STOP: selected builder does not advertise the ARM64 target: {platforms!r}")
