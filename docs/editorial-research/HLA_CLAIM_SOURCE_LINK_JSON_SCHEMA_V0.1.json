@@ -103,7 +103,8 @@
               "same_dataset",
               "shared_sample",
               "secondary_summary_only",
-              "unknown"
+              "unknown",
+              "independent_genomic_data"
             ]
           }
         },
