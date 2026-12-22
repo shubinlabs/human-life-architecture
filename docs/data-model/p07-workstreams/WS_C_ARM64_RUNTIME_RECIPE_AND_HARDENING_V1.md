@@ -1,7 +1,7 @@
 # WS-C — Common ARM64 Python Runtime Recipe & Hardening
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
-**Version:** 0.1.3  
+**Version:** 0.1.4  
 **Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
@@ -111,6 +111,28 @@ The builder stage creates the environment at `/opt/venv`; the final stage starts
 The common dependency project has `package = false` and no service module or console-script entrypoint. B-01 therefore fixes the interpreter entrypoint only; the owning candidate runtime profile must supply the approved application command in exec form. No application command is inferred here.
 
 This is a static contract, not implemented Dockerfile instructions or runtime evidence. B-02 through B-05 remain open, and the recipe remains **NOT BUILD-READY**.
+
+### 3.2 B-02 — Locked wheel-only Python installation contract
+
+B-02 is **CLOSED at the static-specification level**. The authoritative contract is `WS_C_B02_LOCKED_WHEEL_INSTALL_STATIC_SPEC_V1.md` v1.0.0.
+
+The future builder-stage invocation is fixed as:
+
+```sh
+UV_PROJECT_ENVIRONMENT=/opt/venv \
+uv sync \
+  --locked \
+  --no-install-project \
+  --no-build \
+  --no-cache \
+  --python /usr/local/bin/python3.13
+```
+
+The command binds the environment to the B-01 path and exact interpreter; `--locked` forbids lockfile refresh; `--no-install-project` excludes the virtual dependency project; `--no-build` enforces wheel-only behavior (equivalent to `--only-binary :all:`); and `--no-cache` prevents reuse of persistent cached wheels, including wheels previously built from source. Hash verification remains enabled by default and must not be disabled.
+
+Static inspection of the current `uv.lock` (Git blob `1b63a253ddbbc5ada48d243705252faf46bc22ab`; accepted RT-04 file SHA-256 `78d6aba1753e0c98ed73c2b697579ae85571776adbb9ffdc5763f13951e713e4`) found 16 package records: 15 third-party registry dependencies and one virtual project record excluded by the command. All 67 wheel records have SHA-256 values, and every one of the 15 third-party packages has at least one compatible Linux ARM64 / CPython 3.13 wheel. Native ARM64 wheels are present for `charset-normalizer`, `grpcio` and `protobuf`; the remaining packages have compatible universal wheels.
+
+The previous ARM64 audit ran `uv sync --locked --no-install-project --no-build` successfully with uv 0.10.0 and Python 3.13.18. That is command-level evidence only; the exact final invocation above and the pinned-base stage path have not been executed. This contract is not implementation or runtime proof. B-03 through B-05 remain open and the recipe remains **NOT BUILD-READY**.
 
 ## 4. CA trust-store comparison — Variant B approved by owner
 
