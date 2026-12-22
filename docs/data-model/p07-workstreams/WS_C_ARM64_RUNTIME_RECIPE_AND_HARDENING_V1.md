@@ -1,7 +1,7 @@
 # WS-C — Common ARM64 Python Runtime Recipe & Hardening
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
-**Version:** 0.1.6  
+**Version:** 0.1.7  
 **Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
@@ -295,3 +295,16 @@ No executable Dockerfile is accepted yet. The BuildKit frontend digest, solver-p
 B-05 defines the future build-context manifest and build-receipt contracts in `WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md` v1.0.0 and the two JSON Schemas under `schemas/`. The manifest must bind the clean source commit, exact platform/base, Dockerfile/frontend, all admitted file hashes, immutable external inputs and non-secret key identities/digests. The future receipt must bind actual installed inventories, output image digests, SBOM/provenance and evidence hashes.
 
 No manifest instance or build receipt exists. Schema checks do not establish image provenance or build success. No build or runtime operation is authorized by these contracts.
+
+
+## 18. B-04 static Dockerfile implementation — 2026-12-22
+
+The static source implementation is now present in the repository:
+- `Dockerfile` — two-stage ARM64 Python runtime, pinned frontend, pinned uv assets, same-layer signed-snapshot APT transaction and ephemeral secret mounts.
+- `Dockerfile.dockerignore` — default-deny context allow-list.
+- `scripts/p07/assert_rt02_apt_plan.py` — standard-library source/hash/key/solver guard.
+- `tests/p07/test_assert_rt02_apt_plan.py` — synthetic APT output tests.
+
+The shared image intentionally has the Python interpreter entrypoint and no CMD; candidate service commands remain in the later candidate launch profile. The exact frontend index digest is recorded in B-04 v0.2.0. No Dockerfile parser or frontend was invoked and no image operation was performed.
+
+The static CI workflow also generates the B-05 exact-commit build-context manifest and checksum artifact. External Debian key files and the actual builder identity/version remain pre-build inputs. Overall build readiness remains NOT BUILD-READY and build remains NOT AUTHORIZED.
