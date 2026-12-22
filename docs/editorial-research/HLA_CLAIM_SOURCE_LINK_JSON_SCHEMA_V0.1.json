@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./HLA_CLAIM_SOURCE_LINK_JSON_SCHEMA_V0.1.json",
+  "title": "HLA Claim–Source Link",
+  "description": "Draft schema for a claim-specific relationship between an HLA claim and a shared source record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relation_id",
+    "claim_id",
+    "source_id",
+    "roles",
+    "relation_effect",
+    "directness",
+    "contribution",
+    "checked_at"
+  ],
+  "properties": {
+    "relation_id": {
+      "type": "string",
+      "pattern": "^(HLA|PILOT)-CSL-[A-Z0-9-]+$"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^(HLA|PILOT)-SRC-[A-Z0-9-]+$"
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "substantiation",
+          "discourse_position",
+          "independent_confirmation",
+          "critique_or_limitation",
+          "context"
+        ]
+      }
+    },
+    "relation_effect": {
+      "enum": [
+        "supports",
+        "qualifies",
+        "challenges",
+        "contextualizes",
+        "records"
+      ]
+    },
+    "directness": {
+      "enum": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "pages",
+            "chapter",
+            "section",
+            "table",
+            "figure",
+            "paragraph",
+            "timestamp",
+            "archival_id",
+            "database_record",
+            "article",
+            "whole_work"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "contribution": {
+      "type": "string",
+      "minLength": 1
+    },
+    "independence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "independent_dataset",
+              "independent_sample",
+              "separate_research_team",
+              "independent_documentary_witness",
+              "independent_method",
+              "same_dataset",
+              "shared_sample",
+              "secondary_summary_only",
+              "unknown"
+            ]
+          }
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}
