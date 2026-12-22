@@ -88,18 +88,25 @@ def validate_workflow(workflow_source: str, verifier_source: str) -> None:
         raise AssertionError("exactly one protected Environment reference is required")
 
 
+def _protected_environment_reference_count(source: str) -> int:
+    patterns = (
+        r"(?m)^    environment:\\s*\\n      name:\\s*" + re.escape(ENVIRONMENT_NAME) + r"\\s*$",
+        r"(?m)^    environment:\\s*" + re.escape(ENVIRONMENT_NAME) + r"\\s*$",
+        r"(?m)^    environment:\\s*\\{[^}]*name:\\s*" + re.escape(ENVIRONMENT_NAME),
+    )
+    return sum(len(re.findall(pattern, source)) for pattern in patterns)
+
+
 def validate_environment_allowlist(workflow_sources: dict[str, str]) -> None:
     references = []
     for path, source in workflow_sources.items():
-        count = len(re.findall(r"(?m)^    environment:$", source))
+        count = _protected_environment_reference_count(source)
         if not count:
             continue
         if path not in ALLOWED_ENVIRONMENT_WORKFLOW_PATHS:
             raise AssertionError("unauthorized workflow references protected Environment: " + path)
-        if source.count("name: " + ENVIRONMENT_NAME) != count:
-            raise AssertionError("Environment name mismatch in " + path)
         if count != 1:
-            raise AssertionError("workflow may reference Environment only once: " + path)
+            raise AssertionError("workflow may reference protected Environment only once: " + path)
         references.append(path)
 
     if PREFLIGHT_PATH not in references:
