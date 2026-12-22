@@ -1,7 +1,7 @@
 # WS-C — Common ARM64 Python Runtime Recipe & Hardening
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
-**Version:** 0.1.5  
+**Version:** 0.1.6  
 **Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
@@ -282,3 +282,16 @@ This approval fixes the runtime identity only. It does not approve the remaining
 - Measurement egress: no general internet egress during measurement windows.
 
 This approval ratifies the listed baseline only. It does not authorize provisioning, image pulls/builds, package downloads/installations, container creation or startup, engine startup, candidate loading, endpoint tests or benchmark execution. Image build/install remains explicitly NOT AUTHORIZED. No provisioning or container launch is authorized. Revision-007 remains FROZEN / UNCHANGED.
+
+
+### 3.4 B-04 — static recipe implementation boundary
+
+B-04 static design and remaining blockers are documented in `WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md` v0.1.0. The future recipe must implement the exact B-01/B-02/B-03 contracts, including the pinned uv asset and sidecar, same-digest two-stage ARM64 base, /opt/venv transfer, ephemeral read-only Debian signing-key mounts, exact RT-02 package plan and same-RUN APT cleanup.
+
+No executable Dockerfile is accepted yet. The BuildKit frontend digest, solver-plan assertion, final context allow-list, candidate application arguments and secret-source custody remain explicit pre-build blockers. This recipe remains NOT BUILD-READY.
+
+### 3.5 B-05 — manifest and receipt contracts
+
+B-05 defines the future build-context manifest and build-receipt contracts in `WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md` v1.0.0 and the two JSON Schemas under `schemas/`. The manifest must bind the clean source commit, exact platform/base, Dockerfile/frontend, all admitted file hashes, immutable external inputs and non-secret key identities/digests. The future receipt must bind actual installed inventories, output image digests, SBOM/provenance and evidence hashes.
+
+No manifest instance or build receipt exists. Schema checks do not establish image provenance or build success. No build or runtime operation is authorized by these contracts.
