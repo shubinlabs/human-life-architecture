@@ -50,23 +50,23 @@ jobs:
                       in_nodes = True
                       continue
                   if not in_nodes and stripped.startswith("Name:"):
-                      result["builder_name"] = stripped.split(":", 1)[1].strip()
+                      result["builder_name"] = stripped.split(":", 1)[1].replace("version:", "", 1).strip()
                   elif not in_nodes and stripped.startswith("Driver:"):
-                      result["driver"] = stripped.split(":", 1)[1].strip()
+                      result["driver"] = stripped.split(":", 1)[1].replace("version:", "", 1).strip()
                   elif not in_nodes and (stripped.startswith("BuildKit:") or stripped.startswith("BuildKit version:")):
-                      result["buildkit_version"] = stripped.split(":", 1)[1].strip()
+                      result["buildkit_version"] = stripped.split(":", 1)[1].replace("version:", "", 1).strip()
                   elif in_nodes:
                       if stripped.startswith("Name:"):
                           if node:
                               result["nodes"].append(node)
-                          node = {"name": stripped.split(":", 1)[1].strip()}
+                          node = {"name": stripped.split(":", 1)[1].replace("version:", "", 1).strip()}
                       elif node and stripped.startswith("Endpoint:"):
                           # Do not record endpoint host/path; only whether the field exists.
                           node["endpoint_class"] = "reported; value redacted"
                       elif node and stripped.startswith("Status:"):
-                          node["status"] = stripped.split(":", 1)[1].strip()
+                          node["status"] = stripped.split(":", 1)[1].replace("version:", "", 1).strip()
                       elif node and (stripped.startswith("BuildKit:") or stripped.startswith("BuildKit version:")):
-                          node["buildkit_version"] = stripped.split(":", 1)[1].strip()
+                          node["buildkit_version"] = stripped.split(":", 1)[1].replace("version:", "", 1).strip()
                       elif node and stripped.startswith("Platforms:"):
                           node["platforms"] = [x.strip() for x in stripped.split(":", 1)[1].split(",") if x.strip()]
               if node:
