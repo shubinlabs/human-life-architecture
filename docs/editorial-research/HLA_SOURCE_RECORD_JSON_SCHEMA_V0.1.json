@@ -2,12 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "./HLA_SOURCE_RECORD_JSON_SCHEMA_V0.1.json",
   "title": "HLA Source Registry Record",
-  "description": "Draft schema for a single source manifestation/edition in the shared HLA source registry.",
+  "description": "Draft schema for a single source manifestation/edition in the shared HLA source registry. work_id is optional and is used only when grouping related manifestations is useful.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "source_id",
-    "work_id",
     "title",
     "source_type",
     "authors",
@@ -25,7 +24,8 @@
     },
     "work_id": {
       "type": "string",
-      "pattern": "^(HLA|PILOT)-WORK-[A-Z0-9-]+$"
+      "pattern": "^(HLA|PILOT)-WORK-[A-Z0-9-]+$",
+      "description": "Optional grouping identifier used only when multiple source records represent related editions, translations or versions of one intellectual work."
     },
     "title": {
       "type": "string",
