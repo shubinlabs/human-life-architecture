@@ -89,10 +89,11 @@ jobs:
           status = next(line for line in s.splitlines() if line.startswith("**Status:**"))
           assert "PACKAGE 1 CLOSED" in status, "Package 1 must be formally closed after key verification"
           assert "PACKAGE 2 CLOSED (OWNER ACCEPTED)" in status, "Package 2 must be owner-accepted and closed"
-          assert "PACKAGE 3 NOT STARTED" in status, "Package 3 must remain unstarted"
+          assert "PACKAGE 3 REVIEW COMPLETE — NOT READY" in status, "Package 3 review outcome must be recorded"
           assert "Package 1 is CLOSED for external-input identity verification" in s
           assert "Package 2 is CLOSED following the successful read-only capture" in s
-          assert "Package 3 Pre-Build Readiness Review" in s and "NOT STARTED" in s
+          assert "Package 3 Pre-Build Readiness Review" in s and "REVIEW COMPLETE — NOT READY" in s
+          assert "WS_C_RT07_PACKAGE_3_PRE_BUILD_READINESS_REVIEW_V1.md" in s
           assert "NOT BUILD-READY / BUILD NOT AUTHORIZED" in s
           print("RT-07 external-input/builder register closure invariants: PASS")
           PY
