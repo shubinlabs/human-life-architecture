@@ -19,12 +19,79 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-mermaid-changes:
+    name: Detect changed Mermaid diagrams (no package installation)
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+    steps:
+      - name: Checkout compared revisions
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Compare fenced Mermaid blocks using Python standard library
+        id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+
+          base = os.environ.get("BASE_SHA", "")
+          head = os.environ["HEAD_SHA"]
+          if not base or set(base) == {"0"}:
+              base = subprocess.check_output(
+                  ["git", "rev-parse", f"{head}^"], text=True
+              ).strip()
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          paths = git(
+              "diff", "--name-only", "-z", base, head, "--", "*.md"
+          ).decode().split("\0")
+          fence = re.compile(
+              r"^\x60\x60\x60mermaid[ \t]*\r?\n(.*?)^\x60\x60\x60[ \t]*$",
+              re.MULTILINE | re.DOTALL,
+          )
+
+          def blocks(revision, path):
+              result = subprocess.run(
+                  ["git", "show", f"{revision}:{path}"],
+                  capture_output=True,
+                  check=False,
+              )
+              if result.returncode:
+                  return []
+              return fence.findall(result.stdout.decode("utf-8"))
+
+          changed = []
+          for path in filter(None, paths):
+              if blocks(base, path) != blocks(head, path):
+                  changed.append(path)
+
+          value = "true" if changed else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"changed={value}\n")
+          print(f"Changed Mermaid-bearing Markdown files: {changed}")
+          print(f"Mermaid rendering required: {value}")
+          PY
+
   render-mermaid:
     name: Render repository Mermaid diagrams
+    needs: detect-mermaid-changes
+    if: needs.detect-mermaid-changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -36,7 +103,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install pinned Mermaid CLI
+      - name: Install pinned Mermaid CLI (only when Mermaid blocks changed)
         run: npm install --global @mermaid-js/mermaid-cli@11.4.2
 
       - name: Validate ER view coverage against registry
@@ -49,7 +116,7 @@ jobs:
 
       - name: Upload rendered SVG artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: hla-mermaid-rendered-${{ github.run_number }}
           path: ${{ runner.temp }}/hla-mermaid-rendered/*.svg

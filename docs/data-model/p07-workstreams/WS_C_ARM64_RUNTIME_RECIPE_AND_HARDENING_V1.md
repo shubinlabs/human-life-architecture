@@ -1,7 +1,7 @@
 # WS-C — Common ARM64 Python Runtime Recipe & Hardening
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
-**Version:** 0.1.1  
+**Version:** 0.1.7  
 **Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
@@ -89,6 +89,63 @@ USER 10001:10001
 
 The skeleton deliberately omits the APT install command and Python installer invocation. The base-aware OS package delta is verified by RT-02, and RT-03 confirms that the approved CA package is already present in the pinned base (zero incremental CA actions). The exact executable Python dependency-install path remains unresolved: RT-04 closes only owner-accepted metadata/export evidence and does not prove the existing pip-based project dependency-install path. The skeleton is not a runnable Dockerfile and must not be treated as one.
 
+### 3.1 B-01 — Static Python environment contract (v1.0.0)
+
+B-01 is **CLOSED at the static-specification level**. The authoritative contract is `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md`.
+
+The common environment is fixed as follows:
+
+| Property | Required value |
+|---|---|
+| Builder and final base | Same exact pinned Python ARM64 child digest from §1 |
+| Python executable in base | `/usr/local/bin/python3.13` |
+| Virtual environment | `/opt/venv` |
+| Venv interpreter | `/opt/venv/bin/python` |
+| Runtime `VIRTUAL_ENV` | `/opt/venv` |
+| Runtime `PATH` | `/opt/venv/bin:/usr/local/bin:/usr/bin:/bin` |
+| Interpreter entrypoint | `["/opt/venv/bin/python"]` |
+| Runtime UID/GID | `10001:10001` |
+
+The builder stage creates the environment at `/opt/venv`; the final stage starts from the same exact base digest and receives that directory at the identical absolute path. The environment is not relocated or recreated. The final stage must not receive the `uv` installer, build caches, package caches, temporary exports or toolchains. The runtime identity requires read/execute access to the environment, not write access.
+
+The common dependency project has `package = false` and no service module or console-script entrypoint. B-01 therefore fixes the interpreter entrypoint only; the owning candidate runtime profile must supply the approved application command in exec form. No application command is inferred here.
+
+This is a static contract, not implemented Dockerfile instructions or runtime evidence. B-02 through B-05 remain open, and the recipe remains **NOT BUILD-READY**.
+
+### 3.2 B-02 — Locked wheel-only Python installation contract
+
+B-02 is **CLOSED at the static-specification level**. The authoritative contract is `WS_C_B02_LOCKED_WHEEL_INSTALL_STATIC_SPEC_V1.md` v1.0.0.
+
+The future builder-stage invocation is fixed as:
+
+```sh
+UV_PROJECT_ENVIRONMENT=/opt/venv \
+uv sync \
+  --locked \
+  --no-install-project \
+  --no-build \
+  --no-cache \
+  --python /usr/local/bin/python3.13
+```
+
+The command binds the environment to the B-01 path and exact interpreter; `--locked` forbids lockfile refresh; `--no-install-project` excludes the virtual dependency project; `--no-build` enforces wheel-only behavior (equivalent to `--only-binary :all:`); and `--no-cache` prevents reuse of persistent cached wheels, including wheels previously built from source. Hash verification remains enabled by default and must not be disabled.
+
+Static inspection of the current `uv.lock` (Git blob `1b63a253ddbbc5ada48d243705252faf46bc22ab`; accepted RT-04 file SHA-256 `78d6aba1753e0c98ed73c2b697579ae85571776adbb9ffdc5763f13951e713e4`) found 16 package records: 15 third-party registry dependencies and one virtual project record excluded by the command. All 67 wheel records have SHA-256 values, and every one of the 15 third-party packages has at least one compatible Linux ARM64 / CPython 3.13 wheel. Native ARM64 wheels are present for `charset-normalizer`, `grpcio` and `protobuf`; the remaining packages have compatible universal wheels.
+
+The previous ARM64 audit ran `uv sync --locked --no-install-project --no-build` successfully with uv 0.10.0 and Python 3.13.18. That is command-level evidence only; the exact final invocation above and the pinned-base stage path have not been executed. This contract is not implementation or runtime proof. B-03 through B-05 remain open and the recipe remains **NOT BUILD-READY**.
+
+### 3.3 B-03 — APT same-layer cleanup and stage exclusion contract
+
+B-03 is **CLOSED at the static-specification level**. The authoritative contract is `WS_C_B03_APT_LAYER_CLEANUP_AND_STAGE_EXCLUSIONS_STATIC_SPEC_V1.md` v1.0.0.
+
+The final runtime stage may add only the exact ten-package RT-02 ARM64 delta (with the pinned versions in the B-03 specification), and only if a future base-aware solver plan still matches the immutable RT-02 manifest: 10 packages, zero upgrades, zero removals and zero not-upgraded packages. The approved `ca-certificates=20250419+deb13u1` package is already present in the pinned base and must not be redundantly installed. Recommendations and the conservative empty-status 18/21-package closures are not install lists.
+
+All transient APT work in the final stage MUST be performed in one Dockerfile `RUN` instruction: enable only the two signed Debian snapshot suites at `20261219T084158Z`; validate the approved archive-key fingerprints and SHA-256 values; run `apt-get update`; install the ten exact version-pinned packages with `--no-install-recommends`; run `apt-get clean`; and remove `/var/lib/apt/lists/*`, `/var/cache/apt/archives/*`, and temporary source/configuration files before that layer commits. Signature verification remains enabled; only the historical snapshot's `Valid-Until` freshness check may be disabled.
+
+The builder stage owns `uv`, its installer/checksum material, any specifically justified fetch/verification utility, and all caches, temporary files or build tools. The final stage MUST NOT receive `uv`, installer archives, APT indexes/archives, wheel caches, temporary snapshot source/key material, compilers, linkers, headers, build backends, credentials, build logs or builder home directories. The approved cross-stage environment transfer remains only B-01's `/opt/venv`, plus separately enumerated application/runtime inputs. Preserve `/var/lib/dpkg`, installed runtime libraries, the approved system CA bundle and base-managed trust files.
+
+This is a static behavior contract, not a Dockerfile or image-layer verification. B-04 and B-05 remain open; the recipe remains **NOT BUILD-READY**.
+
 ## 4. CA trust-store comparison — Variant B approved by owner
 
 There are two distinct trust mechanisms and they must not be conflated:
@@ -159,7 +216,7 @@ No health check, import test, TLS test, image inspection or container execution 
 | ID | Item | State / next evidence |
 |---|---|---|
 | RT-01 | Actual package inventory of the pinned Python base | **CLOSED — INSTALLED INVENTORY VERIFIED**; exact pinned ARM64 dpkg state: 87/87 installed records (74 arm64, 13 all), 60 APT auto-marked, 27 not listed as auto, no holds; all 87 qualified SPDX binary PURLs match exact installed name/version/architecture; 35 unqualified source PURLs map to installed binary packages; see `WS_C_RT01_BASE_IMAGE_PACKAGE_INVENTORY_EVIDENCE_V1.md` §2.7 and `evidence/WS_C_RT01_PINNED_ARM64_DPKG_INVENTORY_V1.json` |
-| RT-02 | Base-aware exact incremental APT plan for libpq | **CLOSED — BASE-AWARE APT SIMULATION VERIFIED**; using the exact pinned ARM64 dpkg status + APT extended_states and signed Debian snapshot `20261219T084158Z`, APT simulated 10 new ARM64 packages (1,070,980 bytes), 0 upgrades, 0 removals; no `.deb` payload downloaded or installed; see `WS_C_DEBIAN_ARM64_LIBPQ5_DEPENDENCY_CLOSURE_V1.md` §8 and `evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json` |
+| RT-02 | Base-aware exact incremental APT plan for libpq | **CLOSED — SIMULATION + DETERMINISTIC PACKAGE MANIFEST VERIFIED**; exact pinned ARM64 dpkg status + APT extended_states and signed snapshot `20261219T084158Z` resolve 10 new ARM64 packages (1,070,980 bytes), 0 upgrades, 0 removals and 0 not-upgraded; no `.deb` payload downloaded/installed. Recipe input is `evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json`, exact-byte SHA-256 `968bd95d00cde88285f387574d24f83fddf6b9424413160397467e3ca74d1c09`; generated from `evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json` (SHA-256 `6eb8be254dd72b1125a80be41769684054f3a5e1dc79323cccac70bc36320132`) by `scripts/p07/generate_rt02_package_manifest.py`; see workflow `.github/workflows/p07-rt02-package-manifest.yml` |
 | RT-03 | `ca-certificates` exact version/hash/size and base-aware incremental delta | **CLOSED — BASE-AWARE APT SIMULATION VERIFIED; ZERO INCREMENTAL PACKAGES**; exact pinned base already contains `ca-certificates=20250419+deb13u1:all`; signed snapshot metadata SHA-256/size verified; simulation returned zero upgrades/installs/removals; see §9 and `WS_C_RT03_CA_BASE_AWARE_SIMULATION_V1.md` |
 | RT-04 | Python installer/export artifact and hashes derived from `uv.lock` | **CLOSED — OWNER ACCEPTED METADATA-ONLY EVIDENCE**; export reproducibility, lock membership and hash references verified; see `WS_C_RT04_INSTALLER_EXPORT_EVIDENCE_V1.md` and Actions run [50893781397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50893781397). Existing pip-based dependency-install path was not exercised and is outside the accepted RT-04 closure scope. |
 | RT-05 | Final runtime UID/GID and filesystem/security policy ratification | APPROVED — UID/GID `10001:10001` and hardening controls ratified in §§16–17; implementation verification remains pending |
@@ -225,3 +282,40 @@ This approval fixes the runtime identity only. It does not approve the remaining
 - Measurement egress: no general internet egress during measurement windows.
 
 This approval ratifies the listed baseline only. It does not authorize provisioning, image pulls/builds, package downloads/installations, container creation or startup, engine startup, candidate loading, endpoint tests or benchmark execution. Image build/install remains explicitly NOT AUTHORIZED. No provisioning or container launch is authorized. Revision-007 remains FROZEN / UNCHANGED.
+
+
+### 3.4 B-04 — static recipe implementation boundary
+
+B-04 static design and remaining blockers are documented in `WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md` v0.1.0. The future recipe must implement the exact B-01/B-02/B-03 contracts, including the pinned uv asset and sidecar, same-digest two-stage ARM64 base, /opt/venv transfer, ephemeral read-only Debian signing-key mounts, exact RT-02 package plan and same-RUN APT cleanup.
+
+No executable Dockerfile is accepted yet. The BuildKit frontend digest, solver-plan assertion, final context allow-list, candidate application arguments and secret-source custody remain explicit pre-build blockers. This recipe remains NOT BUILD-READY.
+
+### 3.5 B-05 — manifest and receipt contracts
+
+B-05 defines the future build-context manifest and build-receipt contracts in `WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md` v1.0.0 and the two JSON Schemas under `schemas/`. The manifest must bind the clean source commit, exact platform/base, Dockerfile/frontend, all admitted file hashes, immutable external inputs and non-secret key identities/digests. The future receipt must bind actual installed inventories, output image digests, SBOM/provenance and evidence hashes.
+
+No manifest instance or build receipt exists. Schema checks do not establish image provenance or build success. No build or runtime operation is authorized by these contracts.
+
+
+## 18. B-04 static Dockerfile implementation — 2026-12-22
+
+The static source implementation is now present in the repository:
+- `Dockerfile` — two-stage ARM64 Python runtime, pinned frontend, pinned uv assets, same-layer signed-snapshot APT transaction and ephemeral secret mounts.
+- `Dockerfile.dockerignore` — default-deny context allow-list.
+- `scripts/p07/assert_rt02_apt_plan.py` — standard-library source/hash/key/solver guard.
+- `tests/p07/test_assert_rt02_apt_plan.py` — synthetic APT output tests.
+
+The shared image intentionally has the Python interpreter entrypoint and no CMD; candidate service commands remain in the later candidate launch profile. The exact frontend index digest is recorded in B-04 v0.2.0. No Dockerfile parser or frontend was invoked and no image operation was performed.
+
+The static CI workflow also generates the B-05 exact-commit build-context manifest and checksum artifact. External Debian key files and the actual builder identity/version remain pre-build inputs. Overall build readiness remains NOT BUILD-READY and build remains NOT AUTHORIZED.
+
+
+## 19. Package 3 — Pre-Build Readiness Review (2026-12-22)
+
+The static review is recorded in `WS_C_RT07_PACKAGE_3_PRE_BUILD_READINESS_REVIEW_V1.md`. Its outcome is **REVIEW COMPLETE — NOT READY**.
+
+Packages 1 and 2 are closed; their evidence has been owner-verified/accepted. The current Dockerfile and B-01 through B-04 implementation pass static source review. B-05 schema contracts and exact-commit manifest generation exist, but current CI only parses the schemas and checks selected invariants; it does not validate the generated manifest instance against the complete schema.
+
+The Debian key bytes remain outside the repository and have not been provisioned to the future BuildKit execution environment. The accepted GitHub-hosted ARM64 builder is ephemeral and must be recaptured/compared in the actual future build job; relevant BuildKit configuration and entitlements remain to be recorded. Dockerfile frontend/parser validation has not been performed and remains outside the current authorization boundary. Runtime hardening controls beyond the image's non-root UID/GID require a separately reviewed launch profile and runtime verification.
+
+**Overall: NOT BUILD-READY / BUILD NOT AUTHORIZED.** No frontend/image/package download, installation, parser invocation, build, provisioning, container startup, endpoint/runtime test, candidate load or benchmark was performed. Revision-007 remains **FROZEN / UNCHANGED**.

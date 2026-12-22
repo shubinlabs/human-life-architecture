@@ -1,0 +1,44 @@
+name: P-07 RT-02 package manifest
+
+on:
+  pull_request:
+    paths:
+      - "docs/data-model/p07-workstreams/evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json"
+      - "docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json"
+      - "docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256"
+      - "scripts/p07/generate_rt02_package_manifest.py"
+      - "docs/data-model/p07-workstreams/WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_RT07_INPUTS_AND_BUILD_PROCEDURE_EVIDENCE_V1.md"
+      - ".github/workflows/p07-rt02-package-manifest.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/data-model/p07-workstreams/evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json"
+      - "docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json"
+      - "docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256"
+      - "scripts/p07/generate_rt02_package_manifest.py"
+      - ".github/workflows/p07-rt02-package-manifest.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify committed manifest and SHA-256
+        run: |
+          python3 scripts/p07/generate_rt02_package_manifest.py --check
+          cd docs/data-model/p07-workstreams/evidence
+          sha256sum -c P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256
+      - name: Verify deterministic regeneration
+        run: |
+          cp docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json /tmp/manifest.before.json
+          cp docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256 /tmp/manifest.before.sha256
+          python3 scripts/p07/generate_rt02_package_manifest.py
+          cmp /tmp/manifest.before.json docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json
+          cmp /tmp/manifest.before.sha256 docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256
+          python3 scripts/p07/generate_rt02_package_manifest.py --check

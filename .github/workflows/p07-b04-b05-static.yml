@@ -1,0 +1,113 @@
+name: P-07 B-04/B-05 static contracts
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "Dockerfile.dockerignore"
+      - "scripts/p07/assert_rt02_apt_plan.py"
+      - "scripts/p07/generate_wsc_build_context_manifest.py"
+      - "tests/p07/test_assert_rt02_apt_plan.py"
+      - "docs/data-model/p07-workstreams/WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_RT07_EXTERNAL_INPUTS_AND_BUILDER_IDENTITY_REGISTER_V1.md"
+      - "schemas/p07-wsc-build-context-manifest.schema.json"
+      - "schemas/p07-wsc-build-receipt.schema.json"
+      - ".github/workflows/p07-b04-b05-static.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-contracts:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Run synthetic APT solver-guard unit tests
+        run: python3 -m unittest discover -s tests/p07 -p 'test_*.py' -v
+      - name: Parse and sanity-check B-05 JSON Schemas
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("schemas/p07-wsc-build-context-manifest.schema.json").read_text())
+          receipt = json.loads(Path("schemas/p07-wsc-build-receipt.schema.json").read_text())
+          assert manifest["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+          assert "producer" in manifest["required"]
+          assert manifest["properties"]["recipe"]["properties"]["frontend_digest"]["pattern"] == "^sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e$"
+          assert manifest["properties"]["recipe"]["properties"]["frontend_digest"]["type"] == "string"
+          assert manifest["properties"]["context_policy"]["properties"]["contains_secret_bytes"]["const"] is False
+          assert receipt["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+          assert receipt["properties"]["outcome"]["enum"] == ["success", "failure"]
+          print("B-05 schema JSON parse and invariant checks: PASS")
+          PY
+      - name: Static Dockerfile and context-policy checks (no parser/build)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          dockerfile = Path("Dockerfile").read_text()
+          ignore = Path("Dockerfile.dockerignore").read_text()
+          assert dockerfile.startswith("# syntax=docker/dockerfile:1.7.1@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e")
+          assert dockerfile.count("FROM --platform=linux/arm64/v8") == 2
+          assert "apt-get -s --no-install-recommends install" in dockerfile
+          assert "apt-get clean" in dockerfile
+          assert "rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*" in dockerfile
+          assert "mode=0444,required=true" in dockerfile
+          assert 'ENTRYPOINT ["/opt/venv/bin/python"]' in dockerfile
+          assert "CMD " not in dockerfile
+          assert "pip install" not in dockerfile
+          assert "apt-get upgrade" not in dockerfile
+          assert ignore.startswith("# Dockerfile-specific allow-list")
+          assert "**" in ignore and "!uv.lock" in ignore and "!pyproject.toml" in ignore
+          print("B-04 Dockerfile/context static invariants: PASS (no Dockerfile parser or build invoked)")
+          PY
+      - name: Validate RT-07 external-input and builder-identity register
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("docs/data-model/p07-workstreams/WS_C_RT07_EXTERNAL_INPUTS_AND_BUILDER_IDENTITY_REGISTER_V1.md")
+          s = p.read_text(encoding="utf-8")
+          required = [
+              "6f1d277429dd7ffedcc6f8688a7ad9a458859b1139ffa026d1eeaadcbffb0da7",
+              "844c07d242db37f283afab9d5531270a0550841e90f9f1a9c3bd599722b808b7",
+              "04B54C3CDCA79751B16BC6B5225629DF75B188BD",
+              "5E04A1E3223A19A20706E20F9904613D4CCE68C6",
+              "debian_archive_key",
+              "debian_security_key",
+              "NOT BUILD-READY / BUILD NOT AUTHORIZED",
+              "Do not add `--bootstrap`",
+          ]
+          for value in required:
+              assert value in s, f"missing RT-07 register invariant: {value}"
+          status = next(line for line in s.splitlines() if line.startswith("**Status:**"))
+          assert "PACKAGE 1 CLOSED" in status, "Package 1 must be formally closed after key verification"
+          assert "PACKAGE 2 CLOSED (OWNER ACCEPTED)" in status, "Package 2 must be owner-accepted and closed"
+          assert "PACKAGE 3 REVIEW COMPLETE — NOT READY" in status, "Package 3 review outcome must be recorded"
+          assert "Package 1 is CLOSED for external-input identity verification" in s
+          assert "Package 2 is CLOSED following the successful read-only capture" in s
+          assert "Package 3 Pre-Build Readiness Review" in s and "REVIEW COMPLETE — NOT READY" in s
+          assert "WS_C_RT07_PACKAGE_3_PRE_BUILD_READINESS_REVIEW_V1.md" in s
+          assert "NOT BUILD-READY / BUILD NOT AUTHORIZED" in s
+          print("RT-07 external-input/builder register closure invariants: PASS")
+          PY
+      - name: Generate exact-commit B-05 context manifest (metadata only)
+        run: |
+          python3 scripts/p07/generate_wsc_build_context_manifest.py \
+            --output "$RUNNER_TEMP/p07-wsc-build-context-manifest.json"
+          sha256sum "$RUNNER_TEMP/p07-wsc-build-context-manifest.json" \
+            > "$RUNNER_TEMP/p07-wsc-build-context-manifest.json.sha256"
+      - name: Upload B-05 manifest artifact (no image build)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p07-wsc-build-context-manifest
+          path: |
+            ${{ runner.temp }}/p07-wsc-build-context-manifest.json
+            ${{ runner.temp }}/p07-wsc-build-context-manifest.json.sha256
+          if-no-files-found: error

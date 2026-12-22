@@ -1,0 +1,95 @@
+# P-07 WS-C — RT-07 Package 3 Pre-Build Readiness Review
+
+**Document ID:** P07-WS-C-RT07-PACKAGE-3-READINESS-REVIEW  
+**Version:** 1.0.0  
+**Date:** 2026-12-22  
+**Status:** REVIEW COMPLETE — NOT READY  
+**Reviewed repository:** `shubinlabs/human-life-architecture`  
+**PR:** [#86](https://github.com/shubinlabs/human-life-architecture/pull/86)  
+**Reviewed pre-review HEAD:** `2b56b38dbdbc4b5fa1d380e17ea3a3e12cc2c508`  
+**Base:** `main` at `6c25a0bff2ecfbc62ed0dacaa25403614931fb29`
+
+## 1. Purpose and authorization boundary
+
+Package 3 was started under the owner's explicit instruction on 2026-12-22. This is a pre-build readiness review of existing source, specifications, external-input evidence, builder identity evidence, context policy and exact-HEAD static CI.
+
+The review does **not** authorize or perform:
+- Dockerfile frontend retrieval or parser invocation;
+- base image, image-layer, package-index, package-archive or installer downloads;
+- APT or uv execution, package installation or provisioning;
+- image build, builder bootstrap/mutation, container/engine startup;
+- endpoint/runtime tests, candidate loads or benchmarks;
+- merge of PR #86, PR #79 or PCS PR #8; changes to `main`;
+- changes to Revision-007.
+
+Revision-007 remains **FROZEN / UNCHANGED**.
+
+## 2. Review inputs and evidence
+
+The review inspected:
+- `Dockerfile` and `Dockerfile.dockerignore`;
+- B-01, B-02, B-03 and B-04 static specifications;
+- B-05 manifest and receipt schemas and specification;
+- RT-07 external-input/builder register and ARM64 builder capture procedure;
+- RT-07A/RT-07B evidence package and canonical runtime recipe;
+- APT solver guard, synthetic unit tests and exact-commit manifest generator;
+- exact-head GitHub Actions status and static-contract job steps.
+
+### Exact-head CI
+
+| Workflow | Run | Result | Review interpretation |
+|---|---:|---|---|
+| P-07 RT-02 package manifest | [50942416235](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416235) | SUCCESS | Deterministic package manifest check |
+| P-07 B-04/B-05 static contracts | [50942416412](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416412) | SUCCESS | Synthetic APT tests, schema JSON parse/selected invariants, static Dockerfile/context checks, RT-07 register invariants and manifest generation |
+| HLA Mermaid validation | [50942416397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416397) | SUCCESS | Change detector passed; render/install job skipped |
+
+B-04/B-05 run #50942416412 completed its static-contract job steps successfully. It did not invoke a Dockerfile parser or build. Its generated manifest artifact:
+- Name: `p07-wsc-build-context-manifest`
+- Artifact ID: `17498857242`
+- Artifact ZIP SHA-256: `8f546779d5ad71e671ca6fb0a5d107233710aae9f875f2e7eb856a34db041d1e`
+- Bound head: `2b56b38dbdbc4b5fa1d380e17ea3a3e12cc2c508`
+
+The artifact was not downloaded or inspected during this review; the artifact metadata and successful generation/upload step are the evidence used here.
+
+## 3. Gate assessment
+
+| Gate | Result | Finding |
+|---|---|---|
+| Package 1 — Debian key identity | PASS — owner-verified | Both exact key files have matching byte lengths, SHA-256 values and primary OpenPGP fingerprints. Key bytes remain outside Git/CI/context. |
+| Package 2 — builder identity | PASS — owner-accepted | Existing GitHub-hosted ARM64 runner and Docker-driver builder were captured read-only and explicitly accepted. The runner is ephemeral. |
+| B-01 — Python environment | PASS — static | Exact Python/base/venv path, same-path stage transfer, runtime PATH and interpreter entrypoint are represented in the Dockerfile and specification. |
+| B-02 — wheel-only install | PASS — static | uv 0.10.0 archive/sidecar pins, exact locked invocation, no-build/no-cache and hash policy are specified. Lock inspection records 67 hashed wheel artifacts and ARM64/CPython 3.13-compatible wheels for all 15 third-party dependencies. The exact final invocation has not been run in the pinned image. |
+| B-03 — APT and cleanup | PASS — static | Exact ten-package RT-02 manifest binding, key SHA checks, signed snapshot sources, solver-plan guard and same-RUN cleanup are represented. No APT operation was executed in this review. |
+| B-04 — Dockerfile and context | PASS — static source review | Pinned base/frontend, two stages, solver guard, default-deny Dockerfile-specific allow-list and `/opt/venv`-only transfer are present. No parser/frontend validation was run. |
+| B-05 — schemas/context manifest | PARTIAL | Both schemas parse and selected contract invariants pass. The workflow generates an exact-commit manifest but does not validate that instance against the complete JSON Schema or a full semantic validator. No build receipt exists. |
+| External BuildKit secret delivery | NOT READY | Owner-verified key bytes exist outside the repository, but no runner/BuildKit secret injection or preflight in the actual build environment is demonstrated. |
+| Builder configuration completeness | PARTIAL | Captured profile identifies runner, Docker/Buildx/BuildKit versions, driver, node and ARM64 platform. Detailed BuildKit configuration/entitlements and a raw-output evidence artifact are not fully represented. Future build must recapture in-job. |
+| Dockerfile parser/frontend validation | NOT VERIFIED | Pinned frontend is identified, but parser invocation would require frontend retrieval. It was not performed under the current boundary. |
+| Runtime hardening and candidate launch | NOT VERIFIED | Image declares UID/GID 10001:10001. Read-only root filesystem, dropped capabilities, no-new-privileges, private network, egress controls and secret mounts are runtime/deployment controls; candidate launch arguments are separately owned. No runtime profile or test is accepted here. |
+| Build receipt / image / runtime | NOT PRESENT / NOT AUTHORIZED | No image digest, build receipt, SBOM/provenance output or runtime evidence exists. |
+
+## 4. Findings requiring resolution before a build-readiness claim
+
+1. **Secret delivery:** define and test an ephemeral read-only BuildKit secret source for both verified Debian keys. Preflight must verify hashes without exposing bytes or machine-specific paths.
+2. **Builder recapture:** recapture the actual selected runner/builder in the same future build job, compare against the accepted profile, and record relevant BuildKit configuration and entitlements. The current captured GitHub-hosted runner is not a durable identity.
+3. **Manifest validation:** validate the generated B-05 manifest instance against the full schema and cross-field semantics, or add a fail-closed standard-library structural/semantic verifier. Current CI only parses schemas and checks selected invariants.
+4. **Parser validation:** Dockerfile syntax/frontend validation remains unperformed. It requires separate explicit authorization before any frontend retrieval/invocation.
+5. **Runtime deployment profile:** keep container security controls and candidate-specific command/module arguments in the owning launch profile. They are not all enforced by the shared dependency Dockerfile.
+
+These findings do not require changing the approved pins or Revision-007. No package or image operation is needed to document them.
+
+## 5. Decision
+
+**Package 3: REVIEW COMPLETE — NOT READY.**
+
+The review confirms that Packages 1 and 2 are closed and accepted, B-01 through B-04 are complete at the static specification/source level, and B-05 contracts plus exact-commit manifest generation exist. It also identifies remaining operational and validation gaps.
+
+Overall status remains:
+
+- **NOT BUILD-READY**
+- **BUILD NOT AUTHORIZED**
+- PR #86 remains Draft / Open / Unmerged
+- `main` remains unchanged
+- Revision-007 remains FROZEN / UNCHANGED
+
+Completion of this review is not authorization for frontend/image/package downloads, installations, provisioning, build, container startup, endpoint/runtime tests, candidate loads or benchmarks. Each operation requires separate explicit owner authorization.
