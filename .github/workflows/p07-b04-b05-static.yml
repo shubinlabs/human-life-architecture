@@ -21,7 +21,9 @@ jobs:
   static-contracts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - name: Run synthetic APT solver-guard unit tests
         run: python3 -m unittest discover -s tests/p07 -p 'test_*.py' -v
       - name: Parse and sanity-check B-05 JSON Schemas
@@ -69,7 +71,7 @@ jobs:
           sha256sum "$RUNNER_TEMP/p07-wsc-build-context-manifest.json" \
             > "$RUNNER_TEMP/p07-wsc-build-context-manifest.json.sha256"
       - name: Upload B-05 manifest artifact (no image build)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: p07-wsc-build-context-manifest
           path: |
