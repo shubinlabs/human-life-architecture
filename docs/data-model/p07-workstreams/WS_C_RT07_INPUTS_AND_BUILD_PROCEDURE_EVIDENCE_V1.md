@@ -1,8 +1,8 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.2.4  
-**Status:** B-01/B-02/B-03 STATIC SPECIFICATIONS COMPLETE — B-04/B-05 OPEN — NOT BUILD-READY  
+**Version:** 0.2.5  
+**Status:** B-01/B-02/B-03 STATIC SPECIFICATIONS COMPLETE — B-04 PARTIAL / B-05 CONTRACT CLOSED — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
 
@@ -288,3 +288,26 @@ During preparation of this document:
 RT07-C image build and RT07-D runtime verification each require separate explicit owner authorization. This document is not such authorization. No future action may infer permission from this evidence package or from the prior approval of base/dependency pins.
 
 Revision-007 remains **FROZEN / UNCHANGED**. Global Stage 3 remains In Progress. R-10 remains OPEN, R-16 PARTIAL, R-17 OPEN; P07-G04 OPEN and P07-G10 NOT PASSED unless a later canonical evidence update explicitly changes those statuses.
+
+
+### 5.5 B-04 executable recipe static implementation — 2026-12-22
+
+B-04 static design review is recorded in `WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md` v0.1.0.
+
+The implementation decisions now bind the future two-stage ARM64 recipe to the exact B-01 base digest, B-02 uv 0.10.0 archive/sidecar hashes and locked wheel-only command, and B-03's two ephemeral Debian key inputs, signed historical snapshot, ten-package manifest and same-layer cleanup. The exact key identities are:
+- archive key fingerprint `04B54C3CDCA79751B16BC6B5225629DF75B188BD`, SHA-256 `6f1d277429dd7ffedcc6f8688a7ad9a458859b1139ffa026d1eeaadcbffb0da7`;
+- security key fingerprint `5E04A1E3223A19A20706E20F9904613D4CCE68C6`, SHA-256 `844c07d242db37f283afab9d5531270a0550841e90f9f1a9c3bd599722b808b7`.
+
+B-04 remains **PARTIAL**. No executable Dockerfile has been accepted. Remaining static blockers are an immutable BuildKit frontend digest, explicit solver-plan drift assertion, the final allow-listed context, candidate-specific exec-form application arguments, and build-secret source custody. This is a technical readiness boundary, not a second-reviewer requirement. No Dockerfile parser, BuildKit or image operation was invoked.
+
+### 5.6 B-05 build-context manifest and receipt schemas — 2026-12-22
+
+B-05 contract v1.0.0 is recorded in `WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md`. Two Draft 2020-12 JSON Schema documents are committed:
+- `schemas/p07-wsc-build-context-manifest.schema.json`;
+- `schemas/p07-wsc-build-receipt.schema.json`.
+
+The manifest contract binds clean source commit, platform/base digests, Dockerfile/frontend and ignore-file hashes, all admitted file SHA-256 + Git blob identities, immutable external installer inputs, and non-secret identities/digests for ephemeral key mounts. The receipt contract binds the manifest, builder/frontend, exact base and target, actual Debian/Python inventories, OCI digests, SBOM/provenance and evidence hashes. Secret bytes are explicitly excluded.
+
+A dedicated CI workflow `.github/workflows/p07-b04-b05-static.yml` parses both schemas and checks their core contract invariants. This validation is a JSON parse and schema-contract sanity check, not full JSON Schema meta-schema validation or validation of a future manifest/receipt instance.
+
+**Disposition:** B-05 CLOSED at schema/policy level only, pending exact-head CI success. No manifest instance, image, or build receipt exists. B-04 remains PARTIAL; runtime recipe remains **NOT BUILD-READY**. No download, installation, build, provisioning or runtime operation was performed.
