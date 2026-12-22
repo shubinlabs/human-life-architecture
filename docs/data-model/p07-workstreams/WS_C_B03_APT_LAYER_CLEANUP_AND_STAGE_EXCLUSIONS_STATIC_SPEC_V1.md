@@ -1,8 +1,8 @@
 # WS-C — B-03 APT Layer Cleanup and Build/Runtime Stage Exclusions Static Specification
 
 **Document ID:** P07-WS-C-B03-APT-CLEANUP-STAGE-EXCLUSIONS  
-**Version:** 1.0.0  
-**Status:** STATIC SPECIFICATION COMPLETE — DOCKERFILE IMPLEMENTATION NOT CREATED  
+**Version:** 1.0.1  
+**Status:** STATIC SPECIFICATION COMPLETE — SOURCE IMPLEMENTATION IN B-04 — NOT BUILT  
 **Date:** 2026-12-22  
 **Scope:** Debian 13 (Trixie) APT package installation and build/runtime separation for the common `linux/arm64/v8`, Python 3.13.18 runtime used by PG-FTS, OS-AUTH and HYBRID disposable synthetic-validation candidates.
 
@@ -144,3 +144,10 @@ B-03's static contract is complete. A later Dockerfile static review must verify
 - **B-05:** OPEN — complete build-context manifest and build receipt schema remain.
 
 **Build-readiness remains NOT BUILD-READY.** Closing B-03 at the static-specification level does not authorize repository-index or package-archive downloads, package installation, image pull/build, provisioning or runtime operations. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 8. B-04 source implementation cross-reference — 2026-12-22
+
+The B-03 behavior contract is now implemented as static source in the repository `Dockerfile` and detailed in `WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md` v0.2.0. The final-stage APT update, exact RT-02 simulation guard, package install and same-layer cleanup are in one RUN instruction. The package manifest, source evidence and solver guard are read-only bind mounts; the two signing keys are ephemeral read-only BuildKit secrets.
+
+This is source-level implementation only. No Dockerfile parser, frontend pull, APT update/simulation/install, package-index/archive download, image build or runtime operation has been performed. The original B-03 exact ten-package and signed-snapshot constraints remain unchanged.
