@@ -42,15 +42,23 @@ The names, lengths, hashes and fingerprints are fixed inputs from the accepted P
 
 The future preflight must use a dedicated workflow and job, separate from the future build workflow.
 
-- The job references only the dedicated protected Environment containing the two secrets.
-- The workflow is restricted to an owner-authorized repository/ref and an explicitly approved dispatch or equivalent trigger.
+- The job references the single protected Environment named `rt07-build-secrets` (proposed canonical name; not created or configured by this specification). Exactly two jobs may reference this Environment: this dedicated non-build preflight job and the separately authorized future RT-07 build job. No other workflow/job is permitted to reference it. The future build job must complete its same-job read-only builder identity/configuration capture before exposing Environment secrets.
+- The workflow is restricted to the canonical repository and the default-branch workflow revision, and accepts only `workflow_dispatch`. It requires a boolean `owner_approved` input that defaults to `false`; the job is skipped unless that input is explicitly `true` and the selected ref is the approved default branch. This input is a safety interlock, not a substitute for a separate owner approval scoped to the exact workflow revision, repository, ref and one run.
 - The job uses the approved GitHub-hosted runner family only if separately selected for execution; runner identity is not evaluated by this preflight.
 - The workflow contains no third-party actions, checkout, setup actions, Docker commands, Buildx/BuildKit commands, package managers, network calls or artifact uploads.
-- The workflow uses only the runner's already available Python 3 standard library. If a suitable interpreter is unavailable, it fails; it does not install one.
-- Secret values are mapped only into the environment of the single verification step. They are not placed in job-level environment, outputs, command-line arguments or workflow inputs.
+- The workflow uses only the runner's already available Python 3 standard library. If a suitable interpreter is unavailable, it fails; it does not install one. To preserve the no-checkout requirement while executing the tested implementation, the workflow embeds the exact contents of `scripts/p07/verify_rt07_secret_preflight.py` in the sole secret-consuming step's Python heredoc. A static guard extracts that heredoc and requires byte-for-byte equality with the tested module on every relevant PR CI run.
+- Secret values are mapped only into the environment of the single verification step. They are not placed in job-level environment, outputs, command-line arguments or workflow inputs. The workflow contains no checkout, third-party `uses`, artifact/cache upload, network command, package installation, external executable or build-related operation.
 - The job has the minimum available token permissions; no repository write permission is required.
 
 A separate future build job must still perform the builder identity/configuration capture required by the companion builder evidence specification before that build job exposes Environment secrets. This non-build workflow does not satisfy or replace that same-job requirement.
+
+### 4.3 Dispatch and workflow-source integrity
+
+- The workflow file is proposed at `.github/workflows/p07-rt07-secret-preflight.yml` and must be present on the repository default branch before GitHub will accept `workflow_dispatch`. A feature-branch copy is review-only and cannot be manually dispatched.
+- The workflow has no `push`, `pull_request`, `schedule` or other automatic trigger. Its only trigger is `workflow_dispatch`; the `owner_approved` boolean input defaults to false and the job additionally requires the approved default-branch ref.
+- The Python heredoc is the complete verifier module, not a separately maintained implementation. The repository static guard compares the extracted heredoc bytes with `scripts/p07/verify_rt07_secret_preflight.py` and fails on any drift.
+- A separate repository static guard scans all workflow files. The only permitted Environment references are in this dedicated preflight workflow and the future separately authorized RT-07 build workflow; the latter is an allowlisted future path and does not yet exist.
+- Proposed Environment name: `rt07-build-secrets`. Naming and consumer policy are accepted as design decisions only. Creating/configuring the Environment, setting allowed refs/reviewers, provisioning secrets, merging the workflow to the default branch and dispatching one exact run each remain separate owner-authorized actions.
 
 ### 4.2 In-memory-only processing
 
@@ -109,8 +117,9 @@ Before a separate execution authorization is considered, all of the following de
 
 - this specification and the companion secret-delivery specification are present on the exact proposed workflow branch;
 - the two input names and all expected pins match the accepted Package 1 evidence and Dockerfile/manifest bindings;
-- the proposed workflow has been statically reviewed to confirm no checkout, third-party action, network access, package installation, Docker/BuildKit operation, file write, artifact/cache/output or secret-bearing log path;
-- Environment access is limited to the dedicated job and the explicitly authorized ref;
+- the proposed workflow has been statically reviewed to confirm workflow_dispatch-only triggering, a default-false explicit approval input, no checkout/third-party actions/network/package installation/external executables/artifacts/caches/outputs, one in-memory secret-consuming step and no build operation;
+- the embedded Python heredoc matches the tested verifier module byte-for-byte, and the static Environment allowlist guard passes;
+- exactly two jobs are allowlisted for the single protected Environment (`rt07-build-secrets`): this preflight job and the future build job; all other workflow references are rejected by a static repository guard;
 - the workflow exposes values only to the one in-memory verification step;
 - the verifier's parser behavior is covered by synthetic positive/negative tests, including malformed Base64, non-canonical Base64, wrong lengths, wrong hashes, malformed armor, multiple primary keys, unsupported packet encodings, invalid checksum and wrong fingerprint;
 - the failure path is fail-closed and cannot reach any build-related step;
@@ -132,6 +141,6 @@ A single approval must be scoped to the named action(s), repository, Environment
 
 ## 10. Status
 
-**DESIGN ACCEPTED — OPERATIONAL ADMISSION NOT YET REVIEWED.** No Environment was created or changed. No secret was provisioned, accessed or exposed. No workflow was run. No secret bytes were written to disk. No builder, parser, image, package or runtime operation was performed.
+**DESIGN ACCEPTED — STATIC WORKFLOW PROPOSAL PENDING REVIEW; OPERATIONAL ADMISSION NOT READY.** No Environment was created or changed. No secret was provisioned, accessed or exposed. No workflow was run. No secret bytes were written to disk. No builder, parser, image, package or runtime operation was performed.
 
 Package 1 remains CLOSED for key identity only. Package 2 remains CLOSED — OWNER ACCEPTED for the historical capture only. Package 3 remains REVIEW COMPLETE — NOT READY. HLA remains NOT BUILD-READY / BUILD NOT AUTHORIZED. main remains unchanged; Revision-007 remains FROZEN / UNCHANGED.
