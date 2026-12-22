@@ -53,6 +53,10 @@ class RT07PreflightWorkflowTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             validate_environment_allowlist({PREFLIGHT_PATH: self.workflow, ".github/workflows/docs.yml": bad})
 
+    def test_unrelated_github_pages_environment_is_not_a_secret_consumer(self):
+        pages = "jobs:\\n  deploy:\\n    environment:\\n      name: github-pages\\n"
+        validate_environment_allowlist({PREFLIGHT_PATH: self.workflow, ".github/workflows/static.yml": pages})
+
     def test_wrong_environment_name_is_rejected(self):
         bad = self.workflow.replace(ENVIRONMENT_NAME, "another-environment")
         with self.assertRaises(AssertionError):
