@@ -132,15 +132,15 @@ Package 2 is CLOSED following the successful read-only capture in §7 and explic
 |---|---|---|---|
 | 1 — External keys | Official source provenance, matching byte lengths, SHA-256 and primary fingerprints | CLOSED | Future BuildKit secret delivery remains a separate operational prerequisite |
 | 2 — Builder identity | Selected builder, Buildx/BuildKit versions, driver, node/platform and configuration record | CLOSED — OWNER ACCEPTED | Recapture/compare in any future separately authorized build job |
-| 3 — Pre-Build Readiness Review | Separate review after Packages 1 and 2 closure | NOT STARTED | Separate explicit owner authorization |
+| 3 — Pre-Build Readiness Review | Static review after Packages 1 and 2 closure | REVIEW COMPLETE — NOT READY | Resolve secure BuildKit secret delivery, full manifest-instance validation, in-job builder recapture/configuration evidence and separately authorized parser validation |
 
-Packages 1 and 2 have their required identity evidence and owner acceptance. The next stage is Package 3 Pre-Build Readiness Review, which remains NOT STARTED and requires separate explicit owner authorization. Do not treat the closure of Packages 1 and 2 as authorization to begin Package 3 or any build-related operation.
+Packages 1 and 2 have their required identity evidence and owner acceptance. Package 3 Pre-Build Readiness Review is complete with a NOT READY outcome, documented in §8. The review does not authorize any build-related operation.
 
 ## 5. Verification and downstream boundary
 
 After the missing evidence is supplied, update this register with exact evidence references and hashes, then run the existing static-contract CI on the updated PR head. CI success validates repository-side static contracts only.
 
-Package 3 (Pre-Build Readiness Review) follows only after package 1 and package 2 are closed. Even a successful package 3 review does not authorize Dockerfile frontend pull/parser validation, image or package downloads, APT/uv execution, installation, image build, provisioning, container startup, endpoint tests, candidate load or benchmarks. Each such operation remains subject to separate explicit authorization.
+Package 3 (Pre-Build Readiness Review) is complete with unresolved operational/validation gates. Even a successful review does not authorize Dockerfile frontend pull/parser validation, image or package downloads, APT/uv execution, installation, image build, provisioning, container startup, endpoint tests, candidate load or benchmarks. Each such operation remains subject to separate explicit authorization.
 
 HLA PR #86 remains Draft/Open/Unmerged. No merge, main-branch update or Revision-007 change is part of this work.
 
