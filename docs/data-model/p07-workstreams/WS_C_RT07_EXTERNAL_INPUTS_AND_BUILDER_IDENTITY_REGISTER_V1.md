@@ -136,3 +136,14 @@ After the missing evidence is supplied, update this register with exact evidence
 Package 3 (Pre-Build Readiness Review) follows only after package 1 and package 2 are closed. Even a successful package 3 review does not authorize Dockerfile frontend pull/parser validation, image or package downloads, APT/uv execution, installation, image build, provisioning, container startup, endpoint tests, candidate load or benchmarks. Each such operation remains subject to separate explicit authorization.
 
 HLA PR #86 remains Draft/Open/Unmerged. No merge, main-branch update or Revision-007 change is part of this work.
+
+
+## 6. GitHub Actions ARM64 target selection (2026-12-22)
+
+The owner selected GitHub Actions as the intended build environment. For the fixed `linux/arm64/v8` target, `ubuntu-24.04-arm` is documented as the proposed GitHub-hosted ARM64 runner label. This is a proposed execution profile, not evidence of an observed runner or builder instance.
+
+A separate read-only capture procedure is defined in `WS_C_RT07_GITHUB_ACTIONS_ARM64_BUILDER_CAPTURE_PROCEDURE_V1.md` v1.0.0. It captures the actual runner image revision, Docker client/server, Buildx, selected default builder, driver, endpoint class, node/platform and BuildKit version without bootstrap or state changes. The profile expects the existing Docker driver; if another driver is selected or Docker is unavailable, capture must stop rather than create/start/repair a builder.
+
+GitHub-hosted runners are ephemeral. A captured instance is evidence for that run only; any future separately authorized build must repeat the identity capture in the same job and compare against the owner-accepted profile before any build-related operation. The capture procedure has not been run, no capture workflow was added, and Package 2 remains OPEN / NOT RECORDED pending actual read-only evidence and owner review.
+
+This selection does not close Package 1, authorize workflow execution, resolve the Mermaid tool-install caveat, or authorize frontend/image/package downloads, installation, build, provisioning or runtime operations. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
