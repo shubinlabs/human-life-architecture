@@ -4,8 +4,6 @@
 This module intentionally uses only Python's standard library. It never writes
 secret material to disk, invokes external commands, or emits supplied values.
 """
-from __future__ import annotations
-
 import base64
 import binascii
 import hashlib
