@@ -11,7 +11,6 @@ from verify_rt07_secret_preflight import (  # noqa: E402
     ExpectedInput,
     PreflightError,
     _crc24,
-    _parse_primary_fingerprint,
     verify_encoded_value,
     verify_environment,
 )
@@ -71,7 +70,7 @@ def fixture():
     raw = armor(stream)
     fingerprint = hashlib.sha1(b"\x99" + len(primary).to_bytes(2, "big") + primary).hexdigest().upper()
     expected = ExpectedInput(len(raw), hashlib.sha256(raw).hexdigest(), fingerprint)
-    return base64.b64encode(raw).decode("ascii"), expected, stream
+    return base64.b64encode(raw).decode("ascii"), expected
 
 
 class RT07SecretPreflightVerifierTests(unittest.TestCase):
@@ -80,12 +79,21 @@ class RT07SecretPreflightVerifierTests(unittest.TestCase):
             verify_encoded_value(encoded, expected)
         self.assertEqual(caught.exception.category, category)
 
-    def test_synthetic_valid_key_pair_member_passes(self):
-        encoded, expected, _ = fixture()
+    def expected_for(self, raw, fingerprint=None):
+        return ExpectedInput(
+            len(raw),
+            hashlib.sha256(raw).hexdigest(),
+            fingerprint or hashlib.sha1(
+                b"\x99" + len(rsa_public_key_body()).to_bytes(2, "big") + rsa_public_key_body()
+            ).hexdigest().upper(),
+        )
+
+    def test_synthetic_valid_key_passes(self):
+        encoded, expected = fixture()
         verify_encoded_value(encoded, expected)
 
     def test_synthetic_pair_both_pass(self):
-        encoded, expected, _ = fixture()
+        encoded, _ = fixture()
         statuses, passed = verify_environment(
             {
                 "RT07_DEBIAN_ARCHIVE_KEY_B64": encoded,
@@ -96,116 +104,96 @@ class RT07SecretPreflightVerifierTests(unittest.TestCase):
         self.assertEqual(set(statuses.values()), {"PASS"})
 
     def test_missing_value_fails(self):
-        _, expected, _ = fixture()
+        _, expected = fixture()
         self.assert_category("", expected, "missing")
 
     def test_invalid_base64_fails(self):
-        _, expected, _ = fixture()
+        _, expected = fixture()
         self.assert_category("%%%not-base64%%%", expected, "base64")
 
     def test_noncanonical_base64_fails(self):
-        encoded, expected, _ = fixture()
+        encoded, expected = fixture()
         self.assert_category(encoded + "\n", expected, "base64")
 
     def test_wrong_byte_length_fails_before_hash(self):
-        encoded, expected, _ = fixture()
+        encoded, expected = fixture()
         shorter = base64.b64encode(base64.b64decode(encoded)[:-1]).decode("ascii")
         self.assert_category(shorter, expected, "length")
 
     def test_wrong_sha256_fails(self):
-        encoded, expected, _ = fixture()
+        encoded, expected = fixture()
         wrong = ExpectedInput(expected.byte_length, "0" * 64, expected.fingerprint)
         self.assert_category(encoded, wrong, "sha256")
 
     def test_malformed_armor_fails(self):
-        _, expected, _ = fixture()
+        _, expected = fixture()
         raw = b"not an armored public key"
         malformed = base64.b64encode(raw).decode("ascii")
-        expected_raw = ExpectedInput(len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint)
-        self.assert_category(malformed, expected_raw, "armor")
+        self.assert_category(malformed, self.expected_for(raw), "armor")
 
     def test_invalid_armor_checksum_fails(self):
-        encoded, expected, _ = fixture()
+        encoded, expected = fixture()
         raw = base64.b64decode(encoded)
-        text = raw.decode("ascii").replace("-----BEGIN PGP", "-----BEGIN PGP", 1)
+        text = raw.decode("ascii")
         checksum_line = next(line for line in text.splitlines() if line.startswith("="))
-        altered = text.replace(checksum_line, "=AAAA")
-        altered_raw = altered.encode("ascii")
+        altered_raw = text.replace(checksum_line, "=AAAA").encode("ascii")
         altered_expected = ExpectedInput(
             len(altered_raw), hashlib.sha256(altered_raw).hexdigest(), expected.fingerprint
         )
         self.assert_category(base64.b64encode(altered_raw).decode("ascii"), altered_expected, "armor")
 
     def test_missing_primary_packet_fails(self):
-        _, expected, _ = fixture()
-        stream = packet(13, b"identity-without-primary")
-        raw = armor(stream)
-        altered_expected = ExpectedInput(
-            len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
+        raw = armor(packet(13, b"identity-without-primary"))
+        self.assert_category(
+            base64.b64encode(raw).decode("ascii"), self.expected_for(raw), "packet"
         )
-        self.assert_category(base64.b64encode(raw).decode("ascii"), altered_expected, "packet")
 
     def test_multiple_primary_packets_fail(self):
-        _, expected, _ = fixture()
         stream = packet(6, rsa_public_key_body()) + packet(6, rsa_public_key_body(2))
         raw = armor(stream)
-        altered_expected = ExpectedInput(
-            len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
+        self.assert_category(
+            base64.b64encode(raw).decode("ascii"), self.expected_for(raw), "packet"
         )
-        self.assert_category(base64.b64encode(raw).decode("ascii"), altered_expected, "packet")
 
     def test_unsupported_packet_tag_fails(self):
-        _, expected, _ = fixture()
         stream = packet(6, rsa_public_key_body()) + packet(11, b"literal-data")
         raw = armor(stream)
-        altered_expected = ExpectedInput(
-            len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
+        self.assert_category(
+            base64.b64encode(raw).decode("ascii"), self.expected_for(raw), "packet"
         )
-        self.assert_category(base64.b64encode(raw).decode("ascii"), altered_expected, "packet")
 
     def test_partial_packet_length_fails_closed(self):
-        _, expected, _ = fixture()
-        stream = bytes([0xC6, 224, 0])  # primary packet with unsupported partial length
-        raw = armor(stream)
-        altered_expected = ExpectedInput(
-            len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
+        raw = armor(bytes([0xC6, 224, 0]))
+        self.assert_category(
+            base64.b64encode(raw).decode("ascii"), self.expected_for(raw), "packet"
         )
-        self.assert_category(base64.b64encode(raw).decode("ascii"), altered_expected, "packet")
 
     def test_truncated_packet_fails(self):
-        _, expected, _ = fixture()
-        stream = bytes([0xC6, 40]) + b"short"
-        raw = armor(stream)
-        altered_expected = ExpectedInput(
-            len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
+        raw = armor(bytes([0xC6, 40]) + b"short")
+        self.assert_category(
+            base64.b64encode(raw).decode("ascii"), self.expected_for(raw), "packet"
         )
-        self.assert_category(base64.b64encode(raw).decode("ascii"), altered_expected, "packet")
 
     def test_malformed_rsa_mpi_fails(self):
-        _, expected, _ = fixture()
         malformed_body = b"\x04" + (1700000000).to_bytes(4, "big") + b"\x01\x00\x10\x01"
         raw = armor(packet(6, malformed_body))
-        altered_expected = ExpectedInput(
-            len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
+        self.assert_category(
+            base64.b64encode(raw).decode("ascii"), self.expected_for(raw), "packet"
         )
-        self.assert_category(base64.b64encode(raw).decode("ascii"), altered_expected, "packet")
 
     def test_wrong_primary_fingerprint_fails(self):
-        encoded, expected, _ = fixture()
+        encoded, expected = fixture()
         wrong = ExpectedInput(expected.byte_length, expected.sha256, "F" * 40)
         self.assert_category(encoded, wrong, "fingerprint")
 
     def test_old_indeterminate_packet_length_fails(self):
-        _, expected, _ = fixture()
-        stream = bytes([0x98 | 6, 3]) + rsa_public_key_body()
-        raw = armor(stream)
-        altered_expected = ExpectedInput(
-            len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
+        raw = armor(bytes([0x80 | (6 << 2) | 3]) + b"\x03" + rsa_public_key_body())
+        self.assert_category(
+            base64.b64encode(raw).decode("ascii"), self.expected_for(raw), "packet"
         )
-        self.assert_category(base64.b64encode(raw).decode("ascii"), altered_expected, "packet")
 
     def test_unexpected_nonempty_trailing_armor_data_fails(self):
-        encoded, expected, _ = fixture()
+        encoded, expected = fixture()
         raw = base64.b64decode(encoded) + b"unexpected\n"
         altered_expected = ExpectedInput(
             len(raw), hashlib.sha256(raw).hexdigest(), expected.fingerprint
