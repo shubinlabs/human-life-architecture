@@ -36,7 +36,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Run synthetic P-07 verifier unit tests
         run: python3 -m unittest discover -s tests/p07 -p 'test_*.py' -v
-      - name: Enforce positive-allowlist verifier AST boundary
+      - name: Enforce exact-import positive-allowlist verifier AST boundary
         run: python3 scripts/p07/check_rt07_verifier_boundary.py
       - name: Parse and sanity-check B-05 JSON Schemas
         run: |
