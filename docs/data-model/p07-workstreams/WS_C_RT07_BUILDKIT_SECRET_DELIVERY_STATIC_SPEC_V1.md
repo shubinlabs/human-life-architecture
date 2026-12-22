@@ -15,11 +15,11 @@ No image/frontend/package downloads, installations, Dockerfile frontend/parser i
 
 ## 2. Accepted provider and custody model
 
-- Provider: GitHub Actions **Environment secrets**, in a dedicated environment reserved for the future RT-07 build workflow.
+- Provider: GitHub Actions **Environment secrets**, in the single protected Environment named `rt07-build-secrets` (proposed canonical name; this specification does not create or configure it).
 - Values: Base64-encoded original file bytes, held as two distinct secrets. Base64 is transport encoding only; decoded bytes must match the existing pins exactly.
 - Names: `RT07_DEBIAN_ARCHIVE_KEY_B64` and `RT07_DEBIAN_SECURITY_KEY_B64`.
-- Scope: only the dedicated future build job may reference the protected Environment. Static CI, documentation workflows, manifest generation and builder-capture workflows must not reference it.
-- Environment protection: restrict deployment branches/tags to the explicitly authorized build ref. Environment reviewers, if configured, add a gate but do not replace explicit project authorization.
+- Scope: exactly two jobs may reference this protected Environment: (1) the dedicated non-build RT-07 secret-preflight job and (2) the separately authorized future RT-07 build job. No other workflow or job may reference it. Static CI, documentation workflows, manifest generation and builder-capture workflows are explicitly excluded. The future build job must complete its same-job, read-only builder identity/configuration capture before exposing Environment secrets; the non-build preflight does not replace that build-job gate.
+- Environment protection: restrict deployment branches/tags to the explicitly authorized ref for the relevant consumer workflow. Environment reviewers, if configured, add a gate but do not replace explicit project authorization. The exact allowed ref and protection/reviewer settings remain to be approved before Environment creation.
 - Never store values in repository files, ordinary Actions variables, job outputs, summaries, artifacts, caches, PR comments or logs.
 - Never pass values through Docker build arguments, `ARG`, `ENV`, `COPY`, or ordinary build-context files.
 
