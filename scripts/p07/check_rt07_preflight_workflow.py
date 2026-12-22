@@ -23,6 +23,8 @@ def extract_embedded_verifier(workflow_source: str) -> str:
     if len(ends) != 1:
         raise AssertionError("expected exactly one heredoc terminator")
     body = lines[start:ends[0]]
+    if body and body[-1] == "          ":
+        body = body[:-1]  # drop the YAML block-scalar separator blank line
     if not body or any(not line.startswith("          ") for line in body):
         raise AssertionError("verifier heredoc indentation is not canonical")
     return "\n".join(line[10:] for line in body) + "\n"
