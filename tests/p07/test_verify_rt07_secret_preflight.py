@@ -123,7 +123,7 @@ class RT07SecretPreflightVerifierTests(unittest.TestCase):
         primary = rsa_public_key_body()
         raw = armor(packet(6, primary), checksum=False)
         fingerprint = hashlib.sha1(
-            b"\\x99" + len(primary).to_bytes(2, "big") + primary
+            b"\x99" + len(primary).to_bytes(2, "big") + primary
         ).hexdigest().upper()
         expected = ExpectedInput(len(raw), hashlib.sha256(raw).hexdigest(), fingerprint)
         verify_encoded_value(base64.b64encode(raw).decode("ascii"), expected)
