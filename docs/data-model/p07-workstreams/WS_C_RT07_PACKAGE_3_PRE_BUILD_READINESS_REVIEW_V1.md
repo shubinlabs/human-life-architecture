@@ -1,7 +1,7 @@
 # P-07 WS-C — RT-07 Package 3 Pre-Build Readiness Review
 
 **Document ID:** P07-WS-C-RT07-PACKAGE-3-READINESS-REVIEW  
-**Version:** 1.0.1  
+**Version:** 1.1.0  
 **Date:** 2026-12-22  
 **Status:** REVIEW COMPLETE — NOT READY  
 **Reviewed repository:** `shubinlabs/human-life-architecture`  
@@ -116,3 +116,27 @@ Exact-head P-07 B-04/B-05 static contracts run [#50944399945](https://github.com
 Artifact ID: `17499431710`; artifact ZIP digest: `sha256:52e9403888c7fdb526c544787801f3cac60c179678097a0c26c21e3443c72f83`. The artifact was not downloaded or inspected.
 
 B-05 is now **PASS — STATIC MANIFEST VALIDATION**. This closes the specific manifest-instance validation gap only. Package 3 remains **REVIEW COMPLETE — NOT READY** because BuildKit secret delivery, future in-job builder configuration/entitlement evidence and separately authorized Dockerfile frontend/parser validation remain unresolved. Runtime launch controls remain outside this static review.
+
+
+## 8.2 Static continuation — BuildKit secret delivery and builder evidence (2026-12-22)
+
+The owner accepted GitHub Actions Environment secrets as the target static secret provider. Two companion specifications were added:
+
+- `WS_C_RT07_BUILDKIT_SECRET_DELIVERY_STATIC_SPEC_V1.md` v1.0.0 — dedicated protected Environment, two Base64 transport values, exact byte/hash/fingerprint preflight, out-of-context temporary files, BuildKit secret-only transfer, redacted evidence and cleanup.
+- `WS_C_RT07_BUILDER_CONFIGURATION_AND_ENTITLEMENTS_SPEC_V1.md` v1.0.0 — same-job recapture, workflow/runner provenance, Docker/Buildx/BuildKit identity, node/platform, safely observable configuration and entitlements, explicit NOT_EXPOSED semantics and fail-closed comparison.
+
+This work is specification/documentation only. No GitHub Environment or secret was provisioned or changed. No secret value was accessed or transmitted. No workflow was executed for preflight or recapture. No builder configuration was inspected or changed.
+
+Updated gate disposition:
+
+| Gate | Current result | Evidence / remaining action |
+|---|---|---|
+| B-05 manifest validation | PASS — STATIC | Exact-head validator and CI remain accepted |
+| BuildKit secret delivery | STATIC DESIGN COMPLETE — OPERATIONAL OPEN | Provider and contract defined; protected Environment, values and preflight not provisioned/performed |
+| Builder identity | Package 2 CLOSED — OWNER ACCEPTED | Historical capture accepted; future same-job recapture remains OPEN |
+| Builder configuration/entitlements | SPECIFIED — NOT CAPTURED | Docker-driver effective BuildKit config may be NOT_EXPOSED; required unknowns fail closed |
+| Dockerfile frontend/parser validation | NOT VERIFIED | Separate explicit authorization remains required before retrieval/invocation |
+| Runtime launch profile | OPEN | Candidate launch and deployment controls remain separate |
+| Build receipt | NOT CREATED | Requires a future separately authorized build |
+
+**Package 3 remains REVIEW COMPLETE — NOT READY. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.** This static continuation does not authorize secret provisioning, workflow execution, downloads, installations, parser invocation, builder bootstrap, build, provisioning, container startup, runtime tests, merge or changes to `main`. Revision-007 remains FROZEN / UNCHANGED.

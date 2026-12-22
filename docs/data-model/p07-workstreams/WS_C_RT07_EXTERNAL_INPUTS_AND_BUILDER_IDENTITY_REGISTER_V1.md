@@ -1,10 +1,10 @@
 # P-07 RT-07 — External Build Inputs and Builder Identity Register
 
 **Document ID:** P07-RT07-EXTERNAL-INPUTS-BUILDER-IDENTITY  
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Date:** 2026-12-22  
 **Status:** PACKAGE 1 CLOSED — PACKAGE 2 CLOSED (OWNER ACCEPTED) — PACKAGE 3 REVIEW COMPLETE — NOT READY  
-**Branch:** `docs/p07-rt07-a-b-inputs-procedure-2026-12-22`  
+**Branch:** `docs/p07-rt07-secrets-builder-static-spec-2026-12-22`  
 **Scope:** Documentary/static preparation only. No downloads, package installation, builder bootstrap, parser/frontend invocation, image build, provisioning or runtime operation.
 
 ## 1. Decision and boundary
@@ -212,3 +212,20 @@ Exact-head CI on the reviewed commit:
 - The generated manifest passed schema-instance validation, exact allow-list and cross-field semantics, clean-checkout/HEAD binding, generator SHA-256, input byte size/SHA-256 and Git blob SHA checks.
 - Manifest artifact ID: `17499431710`; artifact ZIP digest: `sha256:52e9403888c7fdb526c544787801f3cac60c179678097a0c26c21e3443c72f83`. Artifact was not downloaded or inspected.
 - No downloads, installations, Dockerfile parser/frontend invocation, image build or runtime operations occurred.
+
+
+## 9. Static continuation — secret delivery and builder evidence (2026-12-22)
+
+Owner decision: **GitHub Actions Environment secrets accepted as the target static provider**. This decision authorizes documentation/specification only; it does not authorize creating an Environment, adding or changing secret values, executing a preflight, or exposing values to any workflow.
+
+- Secret delivery contract: `WS_C_RT07_BUILDKIT_SECRET_DELIVERY_STATIC_SPEC_V1.md` v1.0.0.
+- Builder configuration/entitlements evidence contract: `WS_C_RT07_BUILDER_CONFIGURATION_AND_ENTITLEMENTS_SPEC_V1.md` v1.0.0.
+- Environment secret names, BuildKit IDs, mount targets, exact byte lengths, SHA-256 values and primary fingerprints are bound to the already accepted Package 1 pins.
+- Future preflight is fail-closed: exact Base64 decode, byte length, SHA-256, primary fingerprint, file type/permissions and exclusion from checkout/context; no secret values, Base64, paths or environment dumps in evidence.
+- Future in-job builder capture must occur on the same ephemeral runner/job as any separately authorized build, before Environment secrets are exposed. It must bind workflow provenance, runner image, Docker client/Engine, Buildx, selected builder/driver/nodes, BuildKit, platforms, safely observable configuration and entitlements.
+- Docker-driver limitation is explicit: complete effective BuildKit configuration/daemon entitlement state may be `NOT_EXPOSED`. Unknown is not equivalent to disabled; required unknowns fail closed.
+- No Environment or secrets were provisioned; no secret was accessed/transmitted; no builder recapture/configuration command was run.
+
+**Current open gates:** operational secret delivery/preflight OPEN; same-job builder recapture/configuration comparison OPEN; Dockerfile frontend/parser validation NOT VERIFIED; runtime launch profile OPEN; build receipt NOT CREATED.
+
+Package 1 remains CLOSED for key identity only. Package 2 remains CLOSED — OWNER ACCEPTED for the historical capture only. Package 3 remains REVIEW COMPLETE — NOT READY. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED. No downloads, installations, parser invocation, builder bootstrap, build, provisioning, container startup or runtime tests. `main` unchanged; Revision-007 FROZEN / UNCHANGED.
