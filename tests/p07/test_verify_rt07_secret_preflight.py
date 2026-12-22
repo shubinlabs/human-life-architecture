@@ -98,7 +98,11 @@ class RT07SecretPreflightVerifierTests(unittest.TestCase):
             {
                 "RT07_DEBIAN_ARCHIVE_KEY_B64": encoded,
                 "RT07_DEBIAN_SECURITY_KEY_B64": encoded,
-            }
+            },
+            {
+                "RT07_DEBIAN_ARCHIVE_KEY_B64": fixture()[1],
+                "RT07_DEBIAN_SECURITY_KEY_B64": fixture()[1],
+            },
         )
         self.assertTrue(passed)
         self.assertEqual(set(statuses.values()), {"PASS"})
