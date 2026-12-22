@@ -8,11 +8,14 @@ on:
       - "scripts/p07/assert_rt02_apt_plan.py"
       - "scripts/p07/generate_wsc_build_context_manifest.py"
       - "scripts/p07/validate_wsc_build_context_manifest.py"
+      - "scripts/p07/verify_rt07_secret_preflight.py"
       - "tests/p07/test_assert_rt02_apt_plan.py"
       - "tests/p07/test_validate_wsc_build_context_manifest.py"
+      - "tests/p07/test_verify_rt07_secret_preflight.py"
       - "docs/data-model/p07-workstreams/WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_RT07_EXTERNAL_INPUTS_AND_BUILDER_IDENTITY_REGISTER_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_RT07_NONBUILD_SECRET_PREFLIGHT_SPEC_V1.md"
       - "schemas/p07-wsc-build-context-manifest.schema.json"
       - "schemas/p07-wsc-build-receipt.schema.json"
       - ".github/workflows/p07-b04-b05-static.yml"
@@ -29,8 +32,34 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Run synthetic APT solver-guard unit tests
+      - name: Run synthetic P-07 verifier unit tests
         run: python3 -m unittest discover -s tests/p07 -p 'test_*.py' -v
+      - name: Enforce standard-library-only, no-I/O verifier boundary
+        run: |
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+
+          path = Path("scripts/p07/verify_rt07_secret_preflight.py")
+          source = path.read_text(encoding="utf-8")
+          tree = ast.parse(source, filename=str(path))
+          allowed = {"base64", "binascii", "hashlib", "os", "sys", "typing"}
+          imported = set()
+          for node in ast.walk(tree):
+              if isinstance(node, ast.Import):
+                  imported.update(alias.name.split(".")[0] for alias in node.names)
+              elif isinstance(node, ast.ImportFrom) and node.module:
+                  imported.add(node.module.split(".")[0])
+          assert imported <= allowed, f"unexpected imports: {sorted(imported - allowed)}"
+          forbidden_calls = {"open", "exec", "eval", "compile", "system", "popen", "run", "check_output"}
+          for node in ast.walk(tree):
+              if isinstance(node, ast.Call):
+                  if isinstance(node.func, ast.Name):
+                      assert node.func.id not in forbidden_calls, f"forbidden call: {node.func.id}"
+                  elif isinstance(node.func, ast.Attribute):
+                      assert node.func.attr not in forbidden_calls, f"forbidden call: {node.func.attr}"
+          print("RT-07 verifier static boundary: PASS (stdlib imports; no file/process/network calls)")
+          PY
       - name: Parse and sanity-check B-05 JSON Schemas
         run: |
           python3 - <<'PY'
