@@ -1,7 +1,7 @@
 # P-07 WS-C — RT-07 Package 3 Pre-Build Readiness Review
 
 **Document ID:** P07-WS-C-RT07-PACKAGE-3-READINESS-REVIEW  
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Date:** 2026-12-22  
 **Status:** REVIEW COMPLETE — NOT READY  
 **Reviewed repository:** `shubinlabs/human-life-architecture`  
@@ -93,3 +93,12 @@ Overall status remains:
 - Revision-007 remains FROZEN / UNCHANGED
 
 Completion of this review is not authorization for frontend/image/package downloads, installations, provisioning, build, container startup, endpoint/runtime tests, candidate loads or benchmarks. Each operation requires separate explicit owner authorization.
+
+
+## 6. B-05 manifest validator remediation (2026-12-22)
+
+A separate feature branch `fix/p07-b05-manifest-instance-validator-2026-12-22` adds `scripts/p07/validate_wsc_build_context_manifest.py` and synthetic tests. The verifier is Python Standard Library only, applies all keywords used by the manifest schema, rejects unsupported schema keywords, enforces project-specific cross-field constraints and can bind the manifest to the clean checkout, exact HEAD, generator bytes, input bytes and Git blob IDs.
+
+The static workflow now runs the verifier after exact-commit manifest generation and before artifact upload. CI trigger paths include the validator and its tests. No external schema validator, package installation, network access, Docker frontend, image pull, build or runtime operation is used.
+
+Disposition remains **B-05 IMPLEMENTED — EXACT-HEAD CI PENDING** until the new branch's tests and manifest verification pass. This remediation does not change Package 3's overall **NOT BUILD-READY / BUILD NOT AUTHORIZED** result or authorize any prohibited operation.
