@@ -1,7 +1,7 @@
 # WS-C — B-04 Executable Recipe Static Implementation
 
 **Document ID:** P07-WS-C-B04-RECIPE-STATIC-IMPLEMENTATION  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** STATIC IMPLEMENTATION COMPLETE — BUILD NOT AUTHORIZED  
 **Date:** 2026-12-22
 
@@ -118,16 +118,28 @@ B-04's five previous design blockers are resolved at the static contract/source 
 | B-02 locked wheel-only install | PASS — static | Exact uv 0.10.0 invocation and lock policy; exact final invocation not executed |
 | B-03 APT cleanup/stage exclusion | PASS — static | Exact package delta and same-layer cleanup contract implemented in Dockerfile; no image-layer verification |
 | B-04 recipe | PASS — static | Frontend pin, Dockerfile, solver guard, context allow-list and secret contract present; parser not run |
-| B-05 manifest/receipt schema | PARTIAL | Both schemas parse and selected invariants pass; exact-commit manifest generated; no complete manifest-instance schema validation |
+| B-05 manifest/receipt schema | PASS — STATIC VALIDATION | Exact generated manifest passes standard-library schema-instance and project cross-field validation, including clean-checkout/HEAD/input byte/Git blob binding. No build receipt exists. |
 | External secret files | IDENTITY VERIFIED — DELIVERY NOT READY | Both keys passed local size/hash/fingerprint checks; bytes remain outside repository and are not provisioned to BuildKit |
 | Build toolchain identity | CAPTURED — OWNER ACCEPTED | ARM64 GitHub-hosted Docker-driver profile accepted; ephemeral runner must be recaptured in any future build job; configuration/entitlements not fully recorded |
 | Dockerfile parser/static frontend validation | NOT RUN | Requires frontend retrieval/invocation; outside current authorization |
 | Image build/runtime verification | NOT AUTHORIZED | Requires separate explicit owner authorization |
 
-**Review outcome: COMPLETE — NOT READY. Overall: NOT BUILD-READY / BUILD NOT AUTHORIZED.** The static source review and Packages 1–2 evidence are accepted, but secure BuildKit secret delivery, full manifest-instance validation, in-job builder recapture/configuration evidence and Dockerfile parser acceptance remain unresolved. Runtime deployment controls and candidate launch arguments require a separate launch profile.
+**Review outcome: COMPLETE — NOT READY. Overall: NOT BUILD-READY / BUILD NOT AUTHORIZED.** The static source review and Packages 1–2 evidence are accepted, and B-05 manifest-instance validation now passes exact-head CI. Secure BuildKit secret delivery, in-job builder recapture/configuration evidence and Dockerfile parser acceptance remain unresolved. Runtime deployment controls and candidate launch arguments require a separate launch profile.
 
 The exact reviewed HEAD `2b56b38dbdbc4b5fa1d380e17ea3a3e12cc2c508` passed RT-02 package-manifest run [#50942416235](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416235), B-04/B-05 static-contract run [#50942416412](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416412), and Mermaid validation [#50942416397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416397). Static CI did not invoke a Dockerfile parser or build.
 
 ## 10. Authorization
 
 No image pull/layer download, Dockerfile frontend pull, package-index/archive download, installer download, package installation, image build, provisioning, container/engine startup, endpoint test, candidate load or benchmark is performed or authorized. CI success does not authorize these operations. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 10. B-05 manifest-instance validation remediation (2026-12-22)
+
+The companion feature branch `fix/p07-b05-manifest-instance-validator-2026-12-22` adds a fail-closed Python Standard Library validator and synthetic tests. The static CI workflow invokes it on the exact generated manifest before artifact upload, including a clean-checkout/HEAD/input-byte/Git-blob binding pass.
+
+This is metadata/schema validation only. It does not invoke the Dockerfile parser/frontend, download or install anything, build an image, provision secrets, start containers or run runtime tests. Exact-head CI run #50944399945 passed on commit `f312e83c26209dad27e8c170b4eb6205fa1d8983`; the generated manifest passed schema, semantic and clean-checkout bindings.
+
+
+## 11. B-05 exact-head CI result
+
+Run [#50944399945](https://github.com/shubinlabs/human-life-architecture/actions/runs/50944399945), commit `f312e83c26209dad27e8c170b4eb6205fa1d8983`: **SUCCESS**. All 19 synthetic tests passed; schema sanity checks, static Dockerfile/context checks, RT-07 register invariants, exact-commit manifest generation, full manifest-instance validation and artifact upload passed. No Dockerfile parser or build ran.

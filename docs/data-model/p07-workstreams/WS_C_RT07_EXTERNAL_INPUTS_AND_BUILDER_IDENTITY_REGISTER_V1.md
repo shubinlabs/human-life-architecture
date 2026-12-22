@@ -132,7 +132,7 @@ Package 2 is CLOSED following the successful read-only capture in §7 and explic
 |---|---|---|---|
 | 1 — External keys | Official source provenance, matching byte lengths, SHA-256 and primary fingerprints | CLOSED | Future BuildKit secret delivery remains a separate operational prerequisite |
 | 2 — Builder identity | Selected builder, Buildx/BuildKit versions, driver, node/platform and configuration record | CLOSED — OWNER ACCEPTED | Recapture/compare in any future separately authorized build job |
-| 3 — Pre-Build Readiness Review | Static review after Packages 1 and 2 closure | REVIEW COMPLETE — NOT READY | Resolve secure BuildKit secret delivery, full manifest-instance validation, in-job builder recapture/configuration evidence and separately authorized parser validation |
+| 3 — Pre-Build Readiness Review | Static review after Packages 1 and 2 closure | REVIEW COMPLETE — NOT READY | Resolve secure BuildKit secret delivery, in-job builder recapture/configuration evidence and separately authorized parser validation |
 
 Packages 1 and 2 have their required identity evidence and owner acceptance. Package 3 Pre-Build Readiness Review is complete with a NOT READY outcome, documented in §8. The review does not authorize any build-related operation.
 
@@ -182,7 +182,7 @@ Two initial capture attempts failed closed due to parser assumptions about where
 **Review outcome: COMPLETE — NOT READY.** The review is static/read-only and is bound to pre-review HLA HEAD `2b56b38dbdbc4b5fa1d380e17ea3a3e12cc2c508`, PR #86. It does not authorize or perform Dockerfile frontend/parser validation, image or package downloads, installation, build, provisioning, container startup, endpoint/runtime tests, candidate loads or benchmarks.
 
 - B-01 through B-04: PASS at static specification/source level only; no runtime or Dockerfile parser validation is implied.
-- B-05: PARTIAL. Both schemas parse and selected contract invariants pass; static CI generated the exact-commit manifest. The workflow does not validate the generated manifest instance against the complete JSON Schema.
+- B-05: PASS — STATIC MANIFEST VALIDATION. The standard-library verifier applies every keyword used by the committed manifest schema, checks project cross-field bindings, and in CI binds exact HEAD, generator bytes, input bytes/sizes and Git blob IDs. The build receipt remains uncreated.
 - Package 1: PASS — key bytes were owner-verified locally against the pinned sizes, SHA-256 values and primary fingerprints. BuildKit secret delivery is not provisioned or demonstrated.
 - Package 2: PASS — the actual GitHub-hosted ARM64 Docker-driver builder profile was captured and owner-accepted. The runner is ephemeral; identity must be recaptured and compared inside any future separately authorized build job. The capture does not fully record all BuildKit configuration/entitlement details listed in the broader identity requirements.
 - Build-context manifest: generated for the exact reviewed commit by static CI. Artifact ZIP SHA-256: `8f546779d5ad71e671ca6fb0a5d107233710aae9f875f2e7eb856a34db041d1e`; artifact ID `17498857242`. The artifact itself was not downloaded or inspected during this review.
@@ -202,3 +202,13 @@ Exact-head CI on the reviewed commit:
 - Mermaid validation run [#50942416397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416397): SUCCESS; detector passed and renderer/install job was skipped on the exact reviewed HEAD.
 
 **Disposition:** Package 3 review is complete, but the result is **NOT BUILD-READY / BUILD NOT AUTHORIZED**. Package 3 review completion does not authorize any build-related operation. Revision-007 remains **FROZEN / UNCHANGED**.
+
+
+### 8.1. B-05 manifest-instance validator — verified 2026-12-22
+
+- Validator: `scripts/p07/validate_wsc_build_context_manifest.py` (Python Standard Library only).
+- Tests: `tests/p07/test_validate_wsc_build_context_manifest.py`; all synthetic tests passed as part of the static CI unit-test suite.
+- Exact-head static CI run [#50944399945](https://github.com/shubinlabs/human-life-architecture/actions/runs/50944399945) on `f312e83c26209dad27e8c170b4eb6205fa1d8983`: SUCCESS.
+- The generated manifest passed schema-instance validation, exact allow-list and cross-field semantics, clean-checkout/HEAD binding, generator SHA-256, input byte size/SHA-256 and Git blob SHA checks.
+- Manifest artifact ID: `17499431710`; artifact ZIP digest: `sha256:52e9403888c7fdb526c544787801f3cac60c179678097a0c26c21e3443c72f83`. Artifact was not downloaded or inspected.
+- No downloads, installations, Dockerfile parser/frontend invocation, image build or runtime operations occurred.
