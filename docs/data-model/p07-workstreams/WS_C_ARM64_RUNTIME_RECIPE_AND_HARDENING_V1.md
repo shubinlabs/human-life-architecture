@@ -1,7 +1,7 @@
 # WS-C — Common ARM64 Python Runtime Recipe & Hardening
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
-**Version:** 0.1.2  
+**Version:** 0.1.3  
 **Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
@@ -88,6 +88,29 @@ USER 10001:10001
 ```
 
 The skeleton deliberately omits the APT install command and Python installer invocation. The base-aware OS package delta is verified by RT-02, and RT-03 confirms that the approved CA package is already present in the pinned base (zero incremental CA actions). The exact executable Python dependency-install path remains unresolved: RT-04 closes only owner-accepted metadata/export evidence and does not prove the existing pip-based project dependency-install path. The skeleton is not a runnable Dockerfile and must not be treated as one.
+
+### 3.1 B-01 — Static Python environment contract (v1.0.0)
+
+B-01 is **CLOSED at the static-specification level**. The authoritative contract is `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md`.
+
+The common environment is fixed as follows:
+
+| Property | Required value |
+|---|---|
+| Builder and final base | Same exact pinned Python ARM64 child digest from §1 |
+| Python executable in base | `/usr/local/bin/python3.13` |
+| Virtual environment | `/opt/venv` |
+| Venv interpreter | `/opt/venv/bin/python` |
+| Runtime `VIRTUAL_ENV` | `/opt/venv` |
+| Runtime `PATH` | `/opt/venv/bin:/usr/local/bin:/usr/bin:/bin` |
+| Interpreter entrypoint | `["/opt/venv/bin/python"]` |
+| Runtime UID/GID | `10001:10001` |
+
+The builder stage creates the environment at `/opt/venv`; the final stage starts from the same exact base digest and receives that directory at the identical absolute path. The environment is not relocated or recreated. The final stage must not receive the `uv` installer, build caches, package caches, temporary exports or toolchains. The runtime identity requires read/execute access to the environment, not write access.
+
+The common dependency project has `package = false` and no service module or console-script entrypoint. B-01 therefore fixes the interpreter entrypoint only; the owning candidate runtime profile must supply the approved application command in exec form. No application command is inferred here.
+
+This is a static contract, not implemented Dockerfile instructions or runtime evidence. B-02 through B-05 remain open, and the recipe remains **NOT BUILD-READY**.
 
 ## 4. CA trust-store comparison — Variant B approved by owner
 
