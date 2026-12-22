@@ -39,8 +39,8 @@
 
 | Временный ID | Источник | Функция в карточке | Что именно поддерживает |
 |---|---|---|---|
-| PILOT-SRC-01 | Immanuel Kant, *Groundwork of the Metaphysics of Morals* (1785), Akademie 4:429, 4:434–435 | Первичное философское обоснование | Формулу человечества как цели самой по себе, не только средства; различение достоинства и цены. |
-| PILOT-SRC-02 | United Nations, *Universal Declaration of Human Rights* (1948), преамбула, статьи 1–2 | Нормативно-правовое основание | Признание присущего человеку достоинства, равенства в достоинстве и правах и запрет различий по перечисленным основаниям. |
+| PILOT-SRC-01 | Immanuel [Kant, *Groundwork of the Metaphysics of Morals*](https://web.stanford.edu/~jsabol/certainty/readings/kant_groundwork.pdf) (1785), Akademie 4:429, 4:434–435 | Первичное философское обоснование | Формулу человечества как цели самой по себе, не только средства; различение достоинства и цены. |
+| PILOT-SRC-02 | United Nations, *[Universal Declaration of Human Rights](https://www.un.org/about-us/universal-declaration-of-human-rights)* (1948), преамбула, статьи 1–2 | Нормативно-правовое основание | Признание присущего человеку достоинства, равенства в достоинстве и правах и запрет различий по перечисленным основаниям. |
 | PILOT-SRC-03 | Robert Johnson and Adam Cureton, “Kant’s Moral Philosophy,” *Stanford Encyclopedia of Philosophy*, Winter 2025 Edition | Академическая реконструкция и контекст | Объясняет формулу человечества, значение уважения и ограничения упрощённого прочтения формулы Канта. |
 
 ### Ограничения и необходимые уточнения
@@ -114,13 +114,13 @@
 |---|---|---|---|
 | PILOT-SRC-01 | Kant, *Groundwork of the Metaphysics of Morals* | Первичный философский текст | Проверены фрагменты Ak 4:429 и 4:434–435; точная версия перевода/лицензия не подтверждены |
 | PILOT-SRC-02 | Universal Declaration of Human Rights | Нормативно-правовой документ | Официальный текст ООН, преамбула и статьи 1–2 проверены |
-| PILOT-SRC-03 | Johnson & Cureton, “Kant’s Moral Philosophy” | Академический справочник | Архив Winter 2025, авторы и ключевой раздел проверены |
-| PILOT-SRC-04 | NCBI Taxonomy: *Homo sapiens* | Таксономическая запись | Taxonomy ID 9606, ранг species и current name проверены |
-| PILOT-SRC-05 | Smithsonian: “Homo sapiens” | Институциональный обзор | Содержание страницы проверено |
-| PILOT-SRC-06 | Smithsonian: “Human Evolution Evidence” | Институциональный обзор | Содержание страницы о линиях доказательств проверено |
-| PILOT-SRC-07 | Hublin et al. (2017), *Nature* | Первичное исследование | Метаданные, DOI и аннотация PubMed проверены; полный текст не проверен |
-| PILOT-SRC-08 | Green et al. (2010), *Science* | Первичное исследование | Метаданные и DOI PubMed проверены; доступные фрагменты PMC просмотрены |
-| PILOT-SRC-09 | NHGRI: “Human Origins and Ancestry” | Институциональный обзор | Содержание страницы о древней ДНК и геномных сравнениях проверено |
+| PILOT-SRC-03 | [Johnson & Cureton, “Kant’s Moral Philosophy”](https://plato.stanford.edu/archives/win2025/entries/kant-moral/) | Академический справочник | Архив Winter 2025, авторы и ключевой раздел проверены |
+| PILOT-SRC-04 | [NCBI Taxonomy: *Homo sapiens*](https://ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=9606&lin=s&log_op=lineage_toggle&lvl=3&mode=Info) | Таксономическая запись | Taxonomy ID 9606, ранг species и current name проверены |
+| PILOT-SRC-05 | [Smithsonian: “Homo sapiens”](https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens) | Институциональный обзор | Содержание страницы проверено |
+| PILOT-SRC-06 | [Smithsonian: “Human Evolution Evidence”](https://humanorigins.si.edu/evidence) | Институциональный обзор | Содержание страницы о линиях доказательств проверено |
+| PILOT-SRC-07 | [Hublin et al. (2017), *Nature*](https://pubmed.ncbi.nlm.nih.gov/28593953/) · [DOI](https://doi.org/10.1038/nature22336) | Первичное исследование | Метаданные, DOI и аннотация PubMed проверены; полный текст не проверен |
+| PILOT-SRC-08 | [Green et al. (2010), *Science*](https://pmc.ncbi.nlm.nih.gov/articles/PMC5100745/) · [PubMed](https://pubmed.ncbi.nlm.nih.gov/20448178/) | Первичное исследование | Метаданные и DOI PubMed проверены; доступные фрагменты PMC просмотрены |
+| PILOT-SRC-09 | [NHGRI: “Human Origins and Ancestry”](https://www.genome.gov/dna-day/15-ways/human-origins-ancestry) | Институциональный обзор | Содержание страницы о древней ДНК и геномных сравнениях проверено |
 
 ## 5. Что показал пилот
 
