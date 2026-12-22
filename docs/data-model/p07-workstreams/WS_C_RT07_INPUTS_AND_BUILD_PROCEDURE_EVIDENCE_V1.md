@@ -1,8 +1,8 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.2.5  
-**Status:** B-01/B-02/B-03 STATIC SPECIFICATIONS COMPLETE — B-04 PARTIAL / B-05 CONTRACT CLOSED — NOT BUILD-READY  
+**Version:** 0.2.6  
+**Status:** B-01/B-02/B-03 STATIC SPECIFICATIONS COMPLETE — B-04 STATIC IMPLEMENTATION CLOSED / B-05 CONTRACT CLOSED — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
 
@@ -311,3 +311,21 @@ The manifest contract binds clean source commit, platform/base digests, Dockerfi
 A dedicated CI workflow `.github/workflows/p07-b04-b05-static.yml` parses both schemas and checks their core contract invariants. This validation is a JSON parse and schema-contract sanity check, not full JSON Schema meta-schema validation or validation of a future manifest/receipt instance.
 
 **Disposition:** B-05 CLOSED at schema/policy level only, pending exact-head CI success. No manifest instance, image, or build receipt exists. B-04 remains PARTIAL; runtime recipe remains **NOT BUILD-READY**. No download, installation, build, provisioning or runtime operation was performed.
+
+
+### 5.7 B-04 static implementation — 2026-12-22
+
+B-04 v0.2.0 is CLOSED at static implementation level. The repository now contains:
+- `Dockerfile` with pinned ARM64 base digest, immutable Dockerfile frontend index digest `sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e`, uv 0.10.0 archive/sidecar checksum inputs, locked wheel-only sync, and a single final-stage APT transaction.
+- `Dockerfile.dockerignore` default-deny context allow-list.
+- `scripts/p07/assert_rt02_apt_plan.py` fail-closed guard for source/manifest/key hashes and exact ten-package APT simulation result.
+- `tests/p07/test_assert_rt02_apt_plan.py` synthetic APT output tests.
+- `scripts/p07/generate_wsc_build_context_manifest.py` deterministic exact-commit B-05 manifest generator.
+
+The common image is a dependency runtime, not a candidate service. It uses the Python interpreter entrypoint without a baked CMD; candidate module arguments remain in candidate launch profiles. Debian signing keys are supplied only as external ephemeral read-only BuildKit secrets. Their machine-specific source paths and bytes are not committed.
+
+### 5.8 Repeat build-readiness review
+
+Static gates B-01 through B-04: PASS. B-05 schema/policy: PASS. The static CI workflow generates a build-context manifest JSON artifact and checksum sidecar bound to the exact clean source commit and allow-listed file bytes.
+
+Overall status remains **NOT BUILD-READY / BUILD NOT AUTHORIZED** pending external Debian key files and builder identity/version; Dockerfile frontend/parser validation has not been run. No image/frontend pull, package-index/archive download, installer download, APT/uv execution, package installation, image build, provisioning, container startup, endpoint test, candidate load or benchmark has occurred. CI is static only and does not expand the authorization boundary. Revision-007 remains FROZEN / UNCHANGED.
