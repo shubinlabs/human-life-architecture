@@ -58,8 +58,8 @@ RUN UV_PROJECT_ENVIRONMENT=/opt/venv \
 
 FROM --platform=linux/arm64/v8 docker.io/library/python:3.13.18-slim-trixie@sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72 AS runtime
 
-RUN --mount=type=secret,id=debian_archive_key,target=/run/secrets/debian-archive.asc,required=true \
-    --mount=type=secret,id=debian_security_key,target=/run/secrets/debian-security.asc,required=true \
+RUN --mount=type=secret,id=debian_archive_key,target=/run/secrets/debian-archive.asc,mode=0444,required=true \
+    --mount=type=secret,id=debian_security_key,target=/run/secrets/debian-security.asc,mode=0444,required=true \
     --mount=type=bind,source=scripts/p07/assert_rt02_apt_plan.py,target=/run/p07/assert_rt02_apt_plan.py,ro \
     --mount=type=bind,source=docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json,target=/run/p07/package-manifest.json,ro \
     --mount=type=bind,source=docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256,target=/run/p07/package-manifest.json.sha256,ro \
