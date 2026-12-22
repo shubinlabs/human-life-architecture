@@ -42,8 +42,12 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    if git("status", "--porcelain", "--untracked-files=all"):
-        raise SystemExit("FAIL: source checkout is not clean")
+    tracked_inputs = [*INPUTS, "scripts/p07/generate_wsc_build_context_manifest.py"]
+    dirty_context = git("status", "--porcelain", "--untracked-files=all", "--", *tracked_inputs)
+    if dirty_context:
+        raise SystemExit(f"FAIL: an allow-listed input or manifest producer is modified/untracked: {dirty_context}")
+    for relative in tracked_inputs:
+        git("ls-files", "--error-unmatch", relative)
     commit = git("rev-parse", "HEAD")
     inputs = []
     for relative in sorted(INPUTS):
