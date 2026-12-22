@@ -3,7 +3,7 @@
   "title": "P-07 WS-C Build Context Manifest",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "repository", "source", "target", "base_image", "recipe", "inputs", "external_inputs", "secret_inputs", "context_policy"],
+  "required": ["schema_version", "repository", "source", "target", "base_image", "recipe", "inputs", "external_inputs", "secret_inputs", "context_policy", "producer"],
   "properties": {
     "schema_version": { "const": "1.0.0" },
     "repository": { "type": "object", "additionalProperties": false, "required": ["full_name", "url"], "properties": { "full_name": { "const": "shubinlabs/human-life-architecture" }, "url": { "type": "string", "format": "uri" } } },
@@ -14,6 +14,7 @@
     "inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["path", "size_bytes", "sha256", "git_blob_sha"], "properties": { "path": { "type": "string", "minLength": 1 }, "size_bytes": { "type": "integer", "minimum": 0 }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "git_blob_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" } } } },
     "external_inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "immutable_reference", "sha256"], "properties": { "name": { "type": "string" }, "immutable_reference": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } } },
     "secret_inputs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "mount_target", "sha256", "primary_fingerprint", "delivery"], "properties": { "id": { "type": "string" }, "mount_target": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "primary_fingerprint": { "type": "string", "pattern": "^[0-9A-F]{40}$" }, "delivery": { "const": "ephemeral-read-only-build-secret" } } } },
-    "context_policy": { "type": "object", "additionalProperties": false, "required": ["allow_list_only", "contains_secret_bytes", "paths_sorted"], "properties": { "allow_list_only": { "const": true }, "contains_secret_bytes": { "const": false }, "paths_sorted": { "const": true } } }
+    "context_policy": { "type": "object", "additionalProperties": false, "required": ["allow_list_only", "contains_secret_bytes", "paths_sorted"], "properties": { "allow_list_only": { "const": true }, "contains_secret_bytes": { "const": false }, "paths_sorted": { "const": true } } },
+    "producer": { "type": "object", "additionalProperties": false, "required": ["generator", "generator_sha256", "schema_version"], "properties": { "generator": { "const": "scripts/p07/generate_wsc_build_context_manifest.py" }, "generator_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "schema_version": { "const": "1.0.0" } } }
   }
 }
