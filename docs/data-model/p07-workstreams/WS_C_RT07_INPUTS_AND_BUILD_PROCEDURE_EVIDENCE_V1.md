@@ -1,8 +1,8 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.2.2  
-**Status:** B-01 STATIC SPECIFICATION COMPLETE — B-02 THROUGH B-05 OPEN — NOT BUILD-READY  
+**Version:** 0.2.3  
+**Status:** B-01/B-02 STATIC SPECIFICATIONS COMPLETE — B-03 THROUGH B-05 OPEN — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
 
@@ -193,7 +193,7 @@ This section defines required fields only. No build receipt is claimed to exist.
 | A-01 | Exact `uv` ARM64 asset URL/name/SHA-256 absent from accepted RT-04 narrative | Immutable successful RT-04 workflow source and run now provide asset URL/name/platform, archive SHA-256, sidecar URL/SHA-256 and verification sequence | CLOSED — documentary provenance recovered |
 | A-02 | RT-02 machine-readable package list must be bound to the final recipe input file | Deterministic manifest generated from RT-02 source; source and manifest SHA-256 pinned; generator `--check` plus checksum and regeneration CI | CLOSED — MANIFEST BOUND AND HASHED |
 | B-01 | Final environment path and stage-transfer semantics | Static contract v1.0.0 fixes `/opt/venv`, same-digest stage transfer, interpreter, runtime PATH and interpreter entrypoint; see `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md` | **CLOSED — STATIC SPECIFICATION ONLY**; implementation/runtime verification pending |
-| B-02 | Binary-only enforcement must be proven for the exact final build invocation | Specify fail-closed flags and verify no source build fallback | OPEN |
+| B-02 | Exact locked wheel-only installation invocation and hash/fail-closed policy | Static specification v1.0.0 fixes the uv 0.10.0 invocation, wheel-only/no-cache policy, lock/hash handling and ARM64 wheel coverage; see `WS_C_B02_LOCKED_WHEEL_INSTALL_STATIC_SPEC_V1.md` | **CLOSED — STATIC SPECIFICATION ONLY**; exact final invocation not executed |
 | B-03 | Final image package cleanup and build-stage separation are not implemented | Specify same-layer cleanup and final-stage exclusion rules | OPEN |
 | B-04 | Build command/Dockerfile remains a non-executable skeleton | Produce and statically review an executable recipe only after A/B blockers are closed | OPEN |
 | B-05 | No exact build-context manifest/receipt schema is implemented | Define schema and deterministic hash coverage | OPEN |
@@ -234,6 +234,32 @@ The B-01 contract has now been specified in `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_
 **Disposition: B-01 CLOSED — STATIC SPECIFICATION COMPLETE.** This does not claim Dockerfile implementation, copied-environment integrity, or runtime behavior. Those require later static implementation review and, only after separate authorization, runtime verification.
 
 B-02, B-03, B-04 and B-05 remain OPEN. The overall runtime recipe remains **NOT BUILD-READY**. No B-02 work was started in this update; the next task is a separate B-01 completeness review before B-02 begins.
+
+### 5.3 B-02 static locked-wheel installation specification — 2026-12-22
+
+B-02 is now specified in `WS_C_B02_LOCKED_WHEEL_INSTALL_STATIC_SPEC_V1.md` v1.0.0 and incorporated into canonical runtime recipe v0.1.4.
+
+**Exact intended builder-stage command (not executed):**
+
+```sh
+UV_PROJECT_ENVIRONMENT=/opt/venv \
+uv sync \
+  --locked \
+  --no-install-project \
+  --no-build \
+  --no-cache \
+  --python /usr/local/bin/python3.13
+```
+
+Static lock inspection at Git blob `1b63a253ddbbc5ada48d243705252faf46bc22ab` established:
+- 16 lock records: 15 third-party registry packages and one virtual project record excluded by `--no-install-project`;
+- 67 wheel artifact records, all with SHA-256 hashes;
+- all 15 third-party packages have at least one Linux ARM64 / CPython 3.13-compatible wheel;
+- platform-specific ARM64 wheels exist for `charset-normalizer==3.5.3`, `grpcio==1.86.1` and `protobuf==7.37.1`; the other 12 have compatible universal wheels.
+
+The uv 0.10.0 ARM64 dependency audit previously executed the core `uv sync --locked --no-install-project --no-build` command successfully on Python 3.13.18. This does not validate the exact final command, `/opt/venv` path, pinned base or multi-stage transfer. Astral documents `--no-build` as equivalent to `--only-binary :all:`; source builds fail when required, while the current project is excluded from installation and the lock contains no local/editable third-party dependencies. `--no-cache` prevents persistent cached wheels from bypassing the wheel-only source policy. Hash verification remains enabled and no hash-bypass setting is permitted.
+
+**Disposition: B-02 CLOSED — STATIC SPECIFICATION COMPLETE.** No installation or package download was performed. B-03, B-04 and B-05 remain OPEN; runtime recipe remains **NOT BUILD-READY**. No B-03 work was started in this update.
 
 ## 6. Explicit non-actions and authorization gates
 
