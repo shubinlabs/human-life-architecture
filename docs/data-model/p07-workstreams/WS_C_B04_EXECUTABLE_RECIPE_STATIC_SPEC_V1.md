@@ -1,7 +1,7 @@
 # WS-C — B-04 Executable Recipe Static Implementation
 
 **Document ID:** P07-WS-C-B04-RECIPE-STATIC-IMPLEMENTATION  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Status:** STATIC IMPLEMENTATION COMPLETE — BUILD NOT AUTHORIZED  
 **Date:** 2026-12-22
 
@@ -131,3 +131,10 @@ The exact reviewed HEAD `2b56b38dbdbc4b5fa1d380e17ea3a3e12cc2c508` passed RT-02 
 ## 10. Authorization
 
 No image pull/layer download, Dockerfile frontend pull, package-index/archive download, installer download, package installation, image build, provisioning, container/engine startup, endpoint test, candidate load or benchmark is performed or authorized. CI success does not authorize these operations. Revision-007 remains FROZEN / UNCHANGED.
+
+
+## 10. B-05 manifest-instance validation remediation (2026-12-22)
+
+The companion feature branch `fix/p07-b05-manifest-instance-validator-2026-12-22` adds a fail-closed Python Standard Library validator and synthetic tests. The static CI workflow invokes it on the exact generated manifest before artifact upload, including a clean-checkout/HEAD/input-byte/Git-blob binding pass.
+
+This is metadata/schema validation only. It does not invoke the Dockerfile parser/frontend, download or install anything, build an image, provision secrets, start containers or run runtime tests. Exact-head CI must pass before this remediation is considered verified.
