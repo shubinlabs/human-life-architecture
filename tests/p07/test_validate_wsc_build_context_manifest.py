@@ -40,7 +40,7 @@ def valid_manifest():
         "target": {"platform": "linux/arm64/v8", "architecture": "arm64"},
         "base_image": {
             "reference": "docker.io/library/python:3.13.18-slim-trixie",
-            "index_digest": "sha256:" + "1" * 64,
+            "index_digest": "sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534",
             "child_digest": "sha256:fef1bf0551bb3484ded65b80d46c43ac63aad610c92c162baccf0350554ece72",
         },
         "recipe": {
