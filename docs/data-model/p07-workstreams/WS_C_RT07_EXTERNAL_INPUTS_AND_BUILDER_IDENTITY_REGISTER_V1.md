@@ -3,7 +3,7 @@
 **Document ID:** P07-RT07-EXTERNAL-INPUTS-BUILDER-IDENTITY  
 **Version:** 1.0.0  
 **Date:** 2026-12-22  
-**Status:** INPUT CONTRACT DEFINED — EXTERNAL KEY BYTES NOT PRESENTED — ACTUAL BUILDER NOT IDENTIFIED  
+**Status:** PACKAGE 1 CLOSED — PACKAGE 2 CLOSED (OWNER ACCEPTED) — PACKAGE 3 NOT STARTED  
 **Branch:** `docs/p07-rt07-a-b-inputs-procedure-2026-12-22`  
 **Scope:** Documentary/static preparation only. No downloads, package installation, builder bootstrap, parser/frontend invocation, image build, provisioning or runtime operation.
 
@@ -11,14 +11,15 @@
 
 This register consolidates RT-07 pre-build package 1 (external Debian signing inputs) and package 2 (builder identity).
 
-The repository already fixes the two Debian key digests/fingerprints and the BuildKit secret IDs/mount targets. The actual key bytes and the identity of the builder intended for a future build have not been supplied or captured. The GitHub Actions runner used for static CI is not evidence of the future build builder.
+The repository fixes the two Debian key digests/fingerprints and BuildKit secret IDs/mount targets. The owner retrieved both official Debian key files locally and verified their byte lengths, SHA-256 values and primary OpenPGP fingerprints against these pins. The owner-authorized read-only GitHub Actions capture also identified the existing ARM64 runner and Docker-driver builder; the owner explicitly accepted that captured profile for Package 2. The captured GitHub-hosted runner is ephemeral, so any future separately authorized build must recapture identity in-job.
 
 **Current disposition:**
-- Package 1: INPUT SPECIFIED; exact external files remain NOT PRESENTED.
-- Package 2: CAPTURE CONTRACT SPECIFIED; actual builder identity remains NOT RECORDED.
+- Package 1: CLOSED — both official key files passed byte-length, SHA-256 and primary-fingerprint checks.
+- Package 2: CLOSED — actual ARM64 GitHub Actions builder identity captured and explicitly accepted by owner.
+- Package 3: NOT STARTED — Pre-Build Readiness Review remains pending separate owner authorization.
 - Overall: NOT BUILD-READY / BUILD NOT AUTHORIZED.
 
-This document does not authorize retrieving or downloading the keys, starting or bootstrapping a builder, pulling any image/frontend, invoking Dockerfile parsing, or building an image. Revision-007 remains FROZEN / UNCHANGED.
+The two public signing-key files were retrieved solely for the authorized byte/hash/fingerprint verification. This does not authorize further image/frontend or package downloads, package installation, starting or bootstrapping a builder, Dockerfile parsing, or image building. Revision-007 remains FROZEN / UNCHANGED.
 
 ## 2. Package 1 — Debian signing-key inputs
 
@@ -46,7 +47,7 @@ Official references:
 - Trixie key files directory: https://sources.debian.org/src/debian-archive-keyring/2025.1/apt-trusted-asc/
 - Debian package metadata: https://packages.debian.org/trixie/debian-archive-keyring
 
-These source paths are the preferred provenance candidate, not yet a verified byte-for-byte acceptance. Before either file is accepted, its bytes must independently match the SHA-256 and primary fingerprint in §2.1. If the official source object does not match either pin, STOP: do not substitute another key, update a digest, or change the Dockerfile/manifest without a new evidence review and owner decision.
+These source paths are the preferred provenance candidate, not yet a verified byte-for-byte acceptance. Both official source objects have now been checked locally by the owner. Their exact byte lengths, SHA-256 values and primary fingerprints match §2.1; see §2.5 for the recorded results. No key pin, Dockerfile value or manifest digest was changed.
 
 ### 2.3 Required external-input preflight
 
@@ -64,15 +65,24 @@ The preflight must fail closed on missing files, digest mismatch, fingerprint mi
 
 ### 2.4 Package 1 acceptance
 
-Package 1 can be marked CLOSED only when both exact files have been presented through an approved external secret channel and the two independent digest/fingerprint checks have passed. Merely identifying the official Debian source tree does not close the package.
+Package 1 is CLOSED for external-input identity verification. The owner retrieved both exact files from the official Debian `debian-archive-keyring` 2025.1 source objects and supplied local verification output. Both byte lengths and SHA-256 values match the pre-existing pins. Both primary OpenPGP fingerprints match the pre-existing pins. The key bytes remain outside Git, PCS, PR attachments, CI artifacts and the Docker build context. Their later delivery to BuildKit must use the separately specified external read-only secret channel; this closure does not assert that a build secret has been provisioned.
+
+### 2.5 Verified key evidence (2026-12-22)
+
+| Official source object | Bytes | SHA-256 | Primary OpenPGP fingerprint | Result |
+|---|---:|---|---|---|
+| `apt-trusted-asc/debian-archive-trixie-automatic.asc` | 11,861 | `6f1d277429dd7ffedcc6f8688a7ad9a458859b1139ffa026d1eeaadcbffb0da7` | `04B54C3CDCA79751B16BC6B5225629DF75B188BD` | PASS |
+| `apt-trusted-asc/debian-archive-trixie-security-automatic.asc` | 11,873 | `844c07d242db37f283afab9d5531270a0550841e90f9f1a9c3bd599722b808b7` | `5E04A1E3223A19A20706E20F9904613D4CCE68C6` | PASS |
+
+The security key fingerprint was inspected with the pre-installed GPG tool during the earlier local check. The automatic key was OpenPGP version 4; its primary fingerprint was calculated from the primary public-key packet using Python standard-library Base64 decoding and SHA-1, because GPG and third-party Python OpenPGP libraries were unavailable on the owner's Mac. No software was installed. This is owner-supplied local verification evidence; the key bytes themselves are intentionally not stored in this repository.
 
 ## 3. Package 2 — builder identity
 
 ### 3.1 Current evidence boundary
 
-The existing static-contract workflow `.github/workflows/p07-b04-b05-static.yml` runs on GitHub-hosted `ubuntu-latest` to execute Python static checks and generate a metadata-only manifest. It does not select or inspect the future Buildx builder and does not establish BuildKit identity/version. Its runner identity must not be substituted for the actual future build builder.
+The existing static-contract workflow `.github/workflows/p07-b04-b05-static.yml` runs on GitHub-hosted `ubuntu-latest` to execute Python static checks and generate a metadata-only manifest. It is distinct from the owner-authorized read-only capture on `ubuntu-24.04-arm` recorded in §7. The capture inspected the already selected `default` Docker-driver builder and its Engine-integrated BuildKit without creating, switching, bootstrapping or changing builder state.
 
-No local Mac/desktop builder is connected to this work session. No Docker daemon, Buildx builder or BuildKit instance has been inspected or started for this task.
+No local Mac/desktop builder is connected to this work session. The captured identity is the GitHub-hosted ARM64 runner and its existing Docker-driver builder, not a local Mac builder.
 
 ### 3.2 Required builder identity record
 
@@ -110,24 +120,21 @@ docker buildx inspect <existing-builder-name>
 
 Do not add `--bootstrap`. Do not create, switch, start, restart, update or remove a builder. Do not run `docker build`, `buildx build`, `buildctl build`, image pulls, container commands or provisioning commands as part of identity capture. If inspection would require starting/bootstrapping a BuildKit instance or changing builder state, stop and request separate authorization.
 
-The command list is a future capture specification only; none of these commands was run in this task.
+The command list is the read-only capture specification. The owner-authorized workflow executed the bounded identity capture and recorded its redacted result in §7; it did not bootstrap or mutate the builder.
 
 ### 3.4 Package 2 acceptance
 
-Package 2 can be marked CLOSED only when a real selected builder has been inspected without bootstrap/state changes and all mandatory fields in §3.2 are recorded and read back. A GitHub Actions static CI run or a version string from an unrelated host is insufficient.
+Package 2 is CLOSED following the successful read-only capture in §7 and explicit owner acceptance recorded in the HLA PR #86 discussion. The acceptance is limited to Package 2 identity evidence. The ephemeral runner identity must be recaptured and compared in any future separately authorized build job.
 
 ## 4. Combined package status and next inputs
 
 | Package | Required evidence | Current state | What is missing |
 |---|---|---|---|
-| 1 — External keys | Two exact key files, official provenance, matching SHA-256 and primary fingerprints | INPUT SPECIFIED / NOT CLOSED | Both external file bytes and independent preflight |
-| 2 — Builder identity | Selected builder, Buildx/BuildKit versions, driver, node/platform and configuration record | CAPTURE CONTRACT / NOT CLOSED | Access to the actual intended builder and authorized read-only inspection |
+| 1 — External keys | Official source provenance, matching byte lengths, SHA-256 and primary fingerprints | CLOSED | Future BuildKit secret delivery remains a separate operational prerequisite |
+| 2 — Builder identity | Selected builder, Buildx/BuildKit versions, driver, node/platform and configuration record | CLOSED — OWNER ACCEPTED | Recapture/compare in any future separately authorized build job |
+| 3 — Pre-Build Readiness Review | Separate review after Packages 1 and 2 closure | NOT STARTED | Separate explicit owner authorization |
 
-The next handoff should provide:
-- the two external key files through an approved secret channel, without uploading them to GitHub or this repository; and
-- access to the actual intended builder, or a redacted read-only identity capture from that host.
-
-If either input is unavailable, retain the corresponding package as OPEN. Do not fabricate values or treat a template as evidence.
+Packages 1 and 2 have their required identity evidence and owner acceptance. The next stage is Package 3 Pre-Build Readiness Review, which remains NOT STARTED and requires separate explicit owner authorization. Do not treat the closure of Packages 1 and 2 as authorization to begin Package 3 or any build-related operation.
 
 ## 5. Verification and downstream boundary
 
@@ -144,7 +151,7 @@ The owner selected GitHub Actions as the intended build environment. For the fix
 
 A separate read-only capture procedure is defined in `WS_C_RT07_GITHUB_ACTIONS_ARM64_BUILDER_CAPTURE_PROCEDURE_V1.md` v1.0.0. It captures the actual runner image revision, Docker client/server, Buildx, selected default builder, driver, endpoint class, node/platform and BuildKit version without bootstrap or state changes. The profile expects the existing Docker driver; if another driver is selected or Docker is unavailable, capture must stop rather than create/start/repair a builder.
 
-GitHub-hosted runners are ephemeral. A captured instance is evidence for that run only; any future separately authorized build must repeat the identity capture in the same job and compare against the owner-accepted profile before any build-related operation. The capture procedure has not been run, no capture workflow was added, and Package 2 remains OPEN / NOT RECORDED pending actual read-only evidence and owner review.
+GitHub-hosted runners are ephemeral. A captured instance is evidence for that run only; any future separately authorized build must repeat the identity capture in the same job and compare against the owner-accepted profile before any build-related operation. The capture procedure was executed through the owner-authorized read-only workflow. The final capture is recorded in §7 and Package 2 is CLOSED following explicit owner acceptance. The runner is ephemeral; any future separately authorized build must recapture identity in-job.
 
 This selection does not close Package 1, authorize workflow execution, resolve the Mermaid tool-install caveat, or authorize frontend/image/package downloads, installation, build, provisioning or runtime operations. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
 
@@ -167,4 +174,4 @@ This selection does not close Package 1, authorize workflow execution, resolve t
 
 No builder bootstrap, create/switch/remove, daemon lifecycle operation, image pull, package download/install, build, provisioning or runtime test was performed. The endpoint host/path and raw context metadata were not recorded. The capture identifies one ephemeral runner instance; future separately authorized build jobs must recapture and compare identity in-job.
 
-Two initial capture attempts failed closed due to parser assumptions about where BuildKit version appears in Buildx inspection output. The parser was corrected; the final run above passed. Package 2 evidence is submitted for owner acceptance and is not yet marked CLOSED. Package 1 remains OPEN pending exact Debian key bytes and verification. Package 3 remains NOT STARTED. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
+Two initial capture attempts failed closed due to parser assumptions about where BuildKit version appears in Buildx inspection output. The parser was corrected; the final run above passed. The owner explicitly accepted the captured profile for Package 2; Package 2 is CLOSED. Package 1 is CLOSED after both key files passed local byte-length, SHA-256 and primary-fingerprint checks (§2.5). Package 3 remains NOT STARTED. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
