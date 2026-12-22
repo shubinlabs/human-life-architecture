@@ -8,7 +8,7 @@ import base64
 import binascii
 import hashlib
 import os
-import sys
+from types import MappingProxyType
 from typing import NamedTuple
 
 
@@ -26,7 +26,7 @@ class PreflightError(ValueError):
         super().__init__(category)
 
 
-EXPECTED_INPUTS = {
+EXPECTED_INPUTS = MappingProxyType({
     "RT07_DEBIAN_ARCHIVE_KEY_B64": ExpectedInput(
         11861,
         "6f1d277429dd7ffedcc6f8688a7ad9a458859b1139ffa026d1eeaadcbffb0da7",
@@ -37,7 +37,7 @@ EXPECTED_INPUTS = {
         "844c07d242db37f283afab9d5531270a0550841e90f9f1a9c3bd599722b808b7",
         "5E04A1E3223A19A20706E20F9904613D4CCE68C6",
     ),
-}
+})
 
 _ARMOR_BEGIN = "-----BEGIN PGP PUBLIC KEY BLOCK-----"
 _ARMOR_END = "-----END PGP PUBLIC KEY BLOCK-----"
@@ -273,20 +273,28 @@ def verify_encoded_value(encoded_value: str, expected: ExpectedInput) -> None:
         raise PreflightError("fingerprint")
 
 
-def verify_environment(environ=None, expected_inputs=None) -> tuple[dict[str, str], bool]:
-    """Return sanitized per-input statuses and whether the pair passed."""
-    source = os.environ if environ is None else environ
-    inputs = EXPECTED_INPUTS if expected_inputs is None else expected_inputs
-    statuses = {}
-    for name, expected in inputs.items():
+def _verify_environment_with_expected_inputs(environ, expected_inputs) -> tuple[dict[str, str], bool]:
+    """Private test seam; reject anything except the exact required input-name pair."""
+    required_names = frozenset(EXPECTED_INPUTS)
+    statuses = {name: "NOT VERIFIED" for name in EXPECTED_INPUTS}
+    if frozenset(expected_inputs) != required_names:
+        return statuses, False
+
+    for name in EXPECTED_INPUTS:
         try:
-            verify_encoded_value(source.get(name), expected)
+            verify_encoded_value(environ.get(name), expected_inputs[name])
             statuses[name] = "PASS"
         except PreflightError as exc:
             statuses[name] = "FAIL (" + exc.category + ")"
         except Exception:
             statuses[name] = "NOT VERIFIED"
-    return statuses, all(value == "PASS" for value in statuses.values())
+    return statuses, all(statuses[name] == "PASS" for name in EXPECTED_INPUTS)
+
+
+def verify_environment(environ=None) -> tuple[dict[str, str], bool]:
+    """Verify the fixed production pair; callers cannot replace expected pins."""
+    source = os.environ if environ is None else environ
+    return _verify_environment_with_expected_inputs(source, EXPECTED_INPUTS)
 
 
 def main() -> int:

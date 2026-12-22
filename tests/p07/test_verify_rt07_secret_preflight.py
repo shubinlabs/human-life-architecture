@@ -13,6 +13,7 @@ from verify_rt07_secret_preflight import (  # noqa: E402
     _crc24,
     verify_encoded_value,
     verify_environment,
+    _verify_environment_with_expected_inputs,
 )
 
 
@@ -92,20 +93,73 @@ class RT07SecretPreflightVerifierTests(unittest.TestCase):
         encoded, expected = fixture()
         verify_encoded_value(encoded, expected)
 
-    def test_synthetic_pair_both_pass(self):
-        encoded, _ = fixture()
-        statuses, passed = verify_environment(
+    def synthetic_pair(self):
+        encoded, expected = fixture()
+        return (
             {
                 "RT07_DEBIAN_ARCHIVE_KEY_B64": encoded,
                 "RT07_DEBIAN_SECURITY_KEY_B64": encoded,
             },
             {
-                "RT07_DEBIAN_ARCHIVE_KEY_B64": fixture()[1],
-                "RT07_DEBIAN_SECURITY_KEY_B64": fixture()[1],
+                "RT07_DEBIAN_ARCHIVE_KEY_B64": expected,
+                "RT07_DEBIAN_SECURITY_KEY_B64": expected,
             },
         )
+
+    def test_synthetic_pair_both_pass(self):
+        environ, expected = self.synthetic_pair()
+        statuses, passed = _verify_environment_with_expected_inputs(environ, expected)
         self.assertTrue(passed)
+        self.assertEqual(set(statuses), set(expected))
         self.assertEqual(set(statuses.values()), {"PASS"})
+
+    def test_missing_archive_value_fails_pair(self):
+        environ, expected = self.synthetic_pair()
+        del environ["RT07_DEBIAN_ARCHIVE_KEY_B64"]
+        statuses, passed = _verify_environment_with_expected_inputs(environ, expected)
+        self.assertFalse(passed)
+        self.assertEqual(statuses["RT07_DEBIAN_ARCHIVE_KEY_B64"], "FAIL (missing)")
+        self.assertNotEqual(set(statuses.values()), {"PASS"})
+
+    def test_missing_security_value_fails_pair(self):
+        environ, expected = self.synthetic_pair()
+        del environ["RT07_DEBIAN_SECURITY_KEY_B64"]
+        statuses, passed = _verify_environment_with_expected_inputs(environ, expected)
+        self.assertFalse(passed)
+        self.assertEqual(statuses["RT07_DEBIAN_SECURITY_KEY_B64"], "FAIL (missing)")
+        self.assertNotEqual(set(statuses.values()), {"PASS"})
+
+    def test_one_valid_one_invalid_fails_pair(self):
+        environ, expected = self.synthetic_pair()
+        environ["RT07_DEBIAN_SECURITY_KEY_B64"] = "%%%invalid%%%"
+        statuses, passed = _verify_environment_with_expected_inputs(environ, expected)
+        self.assertFalse(passed)
+        self.assertEqual(statuses["RT07_DEBIAN_ARCHIVE_KEY_B64"], "PASS")
+        self.assertEqual(statuses["RT07_DEBIAN_SECURITY_KEY_B64"], "FAIL (base64)")
+
+    def test_empty_expected_mapping_cannot_pass(self):
+        environ, _ = self.synthetic_pair()
+        statuses, passed = _verify_environment_with_expected_inputs(environ, {})
+        self.assertFalse(passed)
+        self.assertEqual(set(statuses), {
+            "RT07_DEBIAN_ARCHIVE_KEY_B64", "RT07_DEBIAN_SECURITY_KEY_B64"
+        })
+        self.assertEqual(set(statuses.values()), {"NOT VERIFIED"})
+
+    def test_one_entry_expected_mapping_cannot_pass(self):
+        environ, expected = self.synthetic_pair()
+        statuses, passed = _verify_environment_with_expected_inputs(
+            environ, {"RT07_DEBIAN_ARCHIVE_KEY_B64": expected["RT07_DEBIAN_ARCHIVE_KEY_B64"]}
+        )
+        self.assertFalse(passed)
+        self.assertEqual(set(statuses), {
+            "RT07_DEBIAN_ARCHIVE_KEY_B64", "RT07_DEBIAN_SECURITY_KEY_B64"
+        })
+        self.assertEqual(set(statuses.values()), {"NOT VERIFIED"})
+
+    def test_production_entry_point_does_not_accept_expected_pins_argument(self):
+        with self.assertRaises(TypeError):
+            verify_environment({}, {})
 
     def test_missing_value_fails(self):
         _, expected = fixture()
