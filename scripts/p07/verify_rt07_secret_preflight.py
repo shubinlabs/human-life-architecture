@@ -272,11 +272,12 @@ def verify_encoded_value(encoded_value: str, expected: ExpectedInput) -> None:
         raise PreflightError("fingerprint")
 
 
-def verify_environment(environ=None) -> tuple[dict[str, str], bool]:
+def verify_environment(environ=None, expected_inputs=None) -> tuple[dict[str, str], bool]:
     """Return sanitized per-input statuses and whether the pair passed."""
     source = os.environ if environ is None else environ
+    inputs = EXPECTED_INPUTS if expected_inputs is None else expected_inputs
     statuses = {}
-    for name, expected in EXPECTED_INPUTS.items():
+    for name, expected in inputs.items():
         try:
             verify_encoded_value(source.get(name), expected)
             statuses[name] = "PASS"
