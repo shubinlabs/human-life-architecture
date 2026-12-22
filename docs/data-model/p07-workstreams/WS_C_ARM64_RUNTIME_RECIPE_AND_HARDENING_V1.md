@@ -314,8 +314,13 @@ The static CI workflow also generates the B-05 exact-commit build-context manife
 
 The static review is recorded in `WS_C_RT07_PACKAGE_3_PRE_BUILD_READINESS_REVIEW_V1.md`. Its outcome is **REVIEW COMPLETE — NOT READY**.
 
-Packages 1 and 2 are closed; their evidence has been owner-verified/accepted. The current Dockerfile and B-01 through B-04 implementation pass static source review. B-05 schema contracts and exact-commit manifest generation exist, but current CI only parses the schemas and checks selected invariants; it does not validate the generated manifest instance against the complete schema.
+Packages 1 and 2 are closed; their evidence has been owner-verified/accepted. The current Dockerfile and B-01 through B-04 implementation pass static source review. B-05 now includes a fail-closed standard-library validator that applies every keyword used by the committed manifest schema and verifies cross-field bindings against the exact clean checkout. Exact-head static CI run #50944399945 passed the synthetic tests and generated-manifest verification. The build receipt remains uncreated.
 
 The Debian key bytes remain outside the repository and have not been provisioned to the future BuildKit execution environment. The accepted GitHub-hosted ARM64 builder is ephemeral and must be recaptured/compared in the actual future build job; relevant BuildKit configuration and entitlements remain to be recorded. Dockerfile frontend/parser validation has not been performed and remains outside the current authorization boundary. Runtime hardening controls beyond the image's non-root UID/GID require a separately reviewed launch profile and runtime verification.
 
 **Overall: NOT BUILD-READY / BUILD NOT AUTHORIZED.** No frontend/image/package download, installation, parser invocation, build, provisioning, container startup, endpoint/runtime test, candidate load or benchmark was performed. Revision-007 remains **FROZEN / UNCHANGED**.
+
+
+### B-05 manifest-instance validation update (2026-12-22)
+
+The validator and CI integration are implemented in HLA PR #89. Exact-head run [#50944399945](https://github.com/shubinlabs/human-life-architecture/actions/runs/50944399945) passed on `f312e83c26209dad27e8c170b4eb6205fa1d8983`, including schema-instance validation, cross-field semantics, clean-checkout/HEAD binding, generator digest and all context input byte/Git-blob bindings. This is a static metadata check only; it does not validate Dockerfile syntax, fetch a frontend, build an image or verify runtime behavior.
