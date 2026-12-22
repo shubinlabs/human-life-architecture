@@ -38,7 +38,7 @@ class RT07EnvironmentProtectionSpecTests(unittest.TestCase):
 
     def test_creation_precedes_merge_and_dispatch(self):
         self.assertIn("Do not merge the workflow or dispatch it while the Environment is absent", self.source)
-        self.assertIn("workflow can cause GitHub to create that Environment automatically", self.source)
+        self.assertIn("workflow referencing a nonexistent Environment can cause GitHub to create that Environment automatically", self.source)
         self.assertIn("Four independent operational decisions", self.source)
         self.assertIn("No secret inventory or value was accessed", self.source)
 
