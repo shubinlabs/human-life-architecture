@@ -63,10 +63,10 @@ The exact-head CI run #50958065287 passed 56 tests in total (6 APT, 13 B-05, 26 
 | Accepted design and companion delivery specification | PASS — DOCUMENTARY | PRs #90 and #91 contain the static contracts; both remain unmerged |
 | Immutable pin consistency | PASS — REPOSITORY CROSS-CHECK | §3.1; no claim about live Environment values |
 | Synthetic parser and fail-closed coverage | PASS — SYNTHETIC ONLY | 26 verifier tests and exact-head static CI; actual pinned files remain untested |
-| Dedicated non-build workflow exists on a proposed branch | NOT MET | No such workflow exists at PR #92 HEAD |
+| Dedicated non-build workflow proposal | IN PROGRESS | Owner-approved design is now being implemented on a separate feature branch; no workflow has been merged or run |
 | Workflow static security review | NOT MET | Cannot review a workflow that has not been proposed |
-| Tested verifier source is connected to the no-checkout workflow | NOT SPECIFIED | The preflight spec prohibits checkout and third-party actions; define an inline-stdlib implementation and a static drift check that proves the workflow's embedded verifier is byte-for-byte aligned with the tested module |
-| Protected Environment name and consumer policy | NOT DECIDED | No Environment name or access policy has been accepted for this preflight |
+| Tested verifier source is connected to the no-checkout workflow | DESIGN APPROVED — STATIC PROOF PENDING | Embed the exact tested module in the single secret-consuming heredoc and add a byte-for-byte source synchronization guard; verify in PR CI |
+| Protected Environment name and consumer policy | DESIGN APPROVED — NOT PROVISIONED | Canonical proposed name `rt07-build-secrets`; exactly two permitted consumers: dedicated non-build preflight job and separately authorized future build job |
 | Environment configuration / branch restrictions / reviewers | NOT VERIFIED | No Environment was queried, created or changed in this review |
 | Secret provisioning | NOT AUTHORIZED / NOT VERIFIED | No secret values were accessed or checked |
 | Exact repository, workflow commit and authorized ref | NOT SELECTED | Must be fixed in the proposed workflow and owner approval |
@@ -86,7 +86,7 @@ There is a conflict between the two accepted static specifications:
 
 Both cannot be true if the non-build preflight must verify the exact values that the future build will consume.
 
-**Recommended resolution for owner decision:** use one dedicated protected Environment as the source of truth and explicitly permit exactly two consumers: (1) the dedicated non-build preflight verification job and (2) the separately authorized future build job. No other workflow/job may reference it. Amend PR #90's consumer statement to name both allowed jobs and add a repository-side static guard that scans workflow files for unauthorized Environment references. The Environment's branch/ref restrictions and any required reviewers remain separate controls; they do not replace the workflow allowlist or owner authorization.
+**Owner decision — APPROVED:** use one protected Environment named `rt07-build-secrets` as the source of truth and permit exactly two consumers: (1) the dedicated non-build preflight job and (2) the separately authorized future build job. No other workflow/job may reference it. PR #90's consumer statement has been amended accordingly; the workflow proposal adds a repository-side static guard for unauthorized Environment references. The Environment has not been created or configured. Its allowed refs and protection/reviewer settings still require a separate decision before provisioning.
 
 A separate Environment for preflight would avoid the wording conflict but would require duplicate secret provisioning and would not prove that the future build Environment contains the same values. It is therefore not the preferred design if the objective is to validate the actual future build secret store.
 
@@ -139,7 +139,7 @@ No approval is inferred from another. The following decisions remain separate:
 
 | Decision | Exact scope that must be stated | Current status |
 |---|---|---|
-| A. Resolve design conflicts | Select the Environment consumer model and approve the no-checkout verifier source-of-truth approach | NOT APPROVED |
+| A. Resolve design conflicts | Select one `rt07-build-secrets` Environment with exactly two consumers and approve embedded verifier + byte-for-byte source guard | APPROVED by owner on 2026-12-22 |
 | B. Create/configure Environment | Exact repository, Environment name, allowed refs, protection/reviewer settings and permitted consumer workflows/jobs | NOT AUTHORIZED |
 | C. Provision secrets | Exact two secret names and approved source values; no readback or exposure beyond the designated workflow | NOT AUTHORIZED |
 | D. Merge workflow to default branch | Exact workflow PR/commit; this is required for manual dispatch availability and does not authorize execution | NOT AUTHORIZED |
@@ -150,11 +150,11 @@ The owner may authorize one decision without authorizing any later row. An execu
 
 ## 8. Immediate next work after this review
 
-1. Obtain owner decision on §5.1 and §5.2; resolve the conflicting Environment consumer wording in the relevant specification.
-2. Create a dedicated non-build workflow proposal on a feature branch only after those design decisions. Do not add an automatic push trigger or run it.
-3. Implement and statically test the embedded-verifier/source synchronization guard; statically review every workflow step, permission and secret exposure path.
+1. Owner has approved both design resolutions; PR #90 and PR #91 now encode the same Environment consumer policy and no-checkout source synchronization model.
+2. Prepare the dedicated non-build workflow proposal on a feature branch only, with `workflow_dispatch` as its sole trigger and a default-false explicit approval input. Do not dispatch it.
+3. Implement and statically test the embedded-verifier/source synchronization guard and Environment workflow allowlist; statically review every step, permission and secret exposure path.
 4. Record the exact workflow commit/ref and Environment policy in the admission evidence.
-5. Reassess every gate in §4. Only after the assessment is READY should separate owner authorization be requested for Environment creation, secret provisioning, default-branch merge and one exact preflight execution.
+5. Reassess every gate in §4. Environment creation/configuration, secret provisioning, default-branch merge and one exact preflight execution remain separate owner authorizations.
 
 ## 9. Actions not taken in this review
 
