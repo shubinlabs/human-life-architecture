@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./HLA_SOURCE_RECORD_JSON_SCHEMA_V0.1.json",
+  "title": "HLA Source Registry Record",
+  "description": "Draft schema for a single source manifestation/edition in the shared HLA source registry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "work_id",
+    "title",
+    "source_type",
+    "authors",
+    "identifiers",
+    "links",
+    "access",
+    "verification",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "pattern": "^(HLA|PILOT)-SRC-[A-Z0-9-]+$"
+    },
+    "work_id": {
+      "type": "string",
+      "pattern": "^(HLA|PILOT)-WORK-[A-Z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_type": {
+      "enum": [
+        "primary_research",
+        "systematic_review",
+        "meta_analysis",
+        "review_article",
+        "monograph",
+        "book_chapter",
+        "primary_philosophical_text",
+        "primary_historical_document",
+        "legal_or_normative_document",
+        "academic_reference_entry",
+        "dataset",
+        "institutional_report",
+        "other"
+      ]
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "display_name",
+          "role"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "author_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "enum": [
+              "author",
+              "editor",
+              "translator",
+              "compiler",
+              "issuing_organization",
+              "other"
+            ]
+          },
+          "sequence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "publisher": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "journal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pages": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "edition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edition_statement": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "translator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "editor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "identifiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "doi": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "isbn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pmid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pmcid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "other": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scheme",
+              "value"
+            ],
+            "properties": {
+              "scheme": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "official_landing_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "full_text_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "repository_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full_text_access"
+      ],
+      "properties": {
+        "full_text_access": {
+          "enum": [
+            "public_full_text",
+            "landing_page_only",
+            "restricted_full_text",
+            "unknown"
+          ]
+        },
+        "access_checked_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "access_notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "reuse_rights_verified": {
+          "type": "boolean"
+        },
+        "rights_notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadata_status",
+        "text_review_status",
+        "publication_notice_status",
+        "checked_at"
+      ],
+      "properties": {
+        "metadata_status": {
+          "enum": [
+            "candidate",
+            "metadata_verified",
+            "metadata_issue"
+          ]
+        },
+        "text_review_status": {
+          "enum": [
+            "not_checked",
+            "abstract_checked",
+            "full_text_checked",
+            "cited_passage_checked"
+          ]
+        },
+        "publication_notice_status": {
+          "enum": [
+            "not_checked",
+            "no_notice_found",
+            "corrected",
+            "retracted",
+            "expression_of_concern"
+          ]
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "checked_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
