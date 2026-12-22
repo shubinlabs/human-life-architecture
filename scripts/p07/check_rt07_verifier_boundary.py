@@ -4,6 +4,7 @@ import ast
 from pathlib import Path
 
 ALLOWED_IMPORTS = {"base64", "binascii", "hashlib", "os", "types", "typing"}
+ALLOWED_FROM_IMPORTS = {"types": {"MappingProxyType"}, "typing": {"NamedTuple"}}
 
 
 def validate_source(source: str) -> None:
@@ -16,10 +17,11 @@ def validate_source(source: str) -> None:
                 if alias.name not in ALLOWED_IMPORTS or alias.asname not in (None, alias.name):
                     raise AssertionError("disallowed import")
         elif isinstance(node, ast.ImportFrom):
-            if node.level or node.module not in ALLOWED_IMPORTS:
-                raise AssertionError("disallowed import")
-            if node.module == "os":
-                raise AssertionError("os symbols must not be imported or aliased")
+            if node.level or node.module not in ALLOWED_FROM_IMPORTS:
+                raise AssertionError("disallowed from-import")
+            allowed_names = ALLOWED_FROM_IMPORTS[node.module]
+            if any(alias.name not in allowed_names or alias.asname not in (None, alias.name) for alias in node.names):
+                raise AssertionError("disallowed imported symbol or alias")
 
         if isinstance(node, ast.Name) and node.id == "os":
             parent = parents.get(node)
@@ -35,8 +37,11 @@ def validate_source(source: str) -> None:
             if node.attr != "environ":
                 raise AssertionError("disallowed os attribute")
 
+        if isinstance(node, ast.Name) and node.id == "__builtins__":
+            raise AssertionError("dynamic builtins access is disallowed")
+
         if isinstance(node, ast.Call):
-            if isinstance(node.func, ast.Name) and node.func.id in {"getattr", "setattr", "delattr", "exec", "eval", "compile", "open", "__import__"}:
+            if isinstance(node.func, ast.Name) and node.func.id in {"getattr", "setattr", "delattr", "exec", "eval", "compile", "open", "__import__", "vars", "globals", "locals"}:
                 raise AssertionError("dynamic or I/O call is disallowed")
 
 
