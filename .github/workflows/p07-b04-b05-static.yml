@@ -8,11 +8,20 @@ on:
       - "scripts/p07/assert_rt02_apt_plan.py"
       - "scripts/p07/generate_wsc_build_context_manifest.py"
       - "scripts/p07/validate_wsc_build_context_manifest.py"
+      - "scripts/p07/verify_rt07_secret_preflight.py"
+      - "scripts/p07/check_rt07_verifier_boundary.py"
+      - "scripts/p07/check_rt07_preflight_workflow.py"
+      - "tests/p07/test_rt07_preflight_workflow.py"
+      - ".github/workflows/p07-rt07-secret-preflight.yml"
       - "tests/p07/test_assert_rt02_apt_plan.py"
       - "tests/p07/test_validate_wsc_build_context_manifest.py"
+      - "tests/p07/test_verify_rt07_secret_preflight.py"
+      - "tests/p07/test_rt07_verifier_boundary.py"
       - "docs/data-model/p07-workstreams/WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md"
       - "docs/data-model/p07-workstreams/WS_C_RT07_EXTERNAL_INPUTS_AND_BUILDER_IDENTITY_REGISTER_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_RT07_NONBUILD_SECRET_PREFLIGHT_SPEC_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_RT07_NONBUILD_PREFLIGHT_ADMISSION_REVIEW_V1.md"
       - "schemas/p07-wsc-build-context-manifest.schema.json"
       - "schemas/p07-wsc-build-receipt.schema.json"
       - ".github/workflows/p07-b04-b05-static.yml"
@@ -29,8 +38,12 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Run synthetic APT solver-guard unit tests
+      - name: Run synthetic P-07 verifier unit tests
         run: python3 -m unittest discover -s tests/p07 -p 'test_*.py' -v
+      - name: Enforce exact-import positive-allowlist verifier AST boundary
+        run: python3 scripts/p07/check_rt07_verifier_boundary.py
+      - name: Enforce RT-07 no-checkout preflight workflow and Environment boundary
+        run: python3 scripts/p07/check_rt07_preflight_workflow.py
       - name: Parse and sanity-check B-05 JSON Schemas
         run: |
           python3 - <<'PY'
