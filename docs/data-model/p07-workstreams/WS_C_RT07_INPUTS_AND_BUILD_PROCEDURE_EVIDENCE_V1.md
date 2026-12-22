@@ -1,8 +1,8 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.2.3  
-**Status:** B-01/B-02 STATIC SPECIFICATIONS COMPLETE — B-03 THROUGH B-05 OPEN — NOT BUILD-READY  
+**Version:** 0.2.4  
+**Status:** B-01/B-02/B-03 STATIC SPECIFICATIONS COMPLETE — B-04/B-05 OPEN — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
 
@@ -17,7 +17,7 @@ It does not close RT-07. It does not create a Dockerfile, execute a build, pull 
 
 ## 2. Baseline and authoritative references
 
-The canonical recipe is `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md` v0.1.3. The B-01 static contract is `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md` v1.0.0. This package supplements its unresolved build-input/procedure boundary; it does not silently replace or approve the recipe skeleton.
+The canonical recipe is `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md` v0.1.5. The B-01, B-02 and B-03 static specifications are maintained as separate versioned documents. The B-01 static contract is `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md` v1.0.0. This package supplements its unresolved build-input/procedure boundary; it does not silently replace or approve the recipe skeleton.
 
 | Input | Current value | Evidence / disposition |
 |---|---|---|
@@ -194,7 +194,7 @@ This section defines required fields only. No build receipt is claimed to exist.
 | A-02 | RT-02 machine-readable package list must be bound to the final recipe input file | Deterministic manifest generated from RT-02 source; source and manifest SHA-256 pinned; generator `--check` plus checksum and regeneration CI | CLOSED — MANIFEST BOUND AND HASHED |
 | B-01 | Final environment path and stage-transfer semantics | Static contract v1.0.0 fixes `/opt/venv`, same-digest stage transfer, interpreter, runtime PATH and interpreter entrypoint; see `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md` | **CLOSED — STATIC SPECIFICATION ONLY**; implementation/runtime verification pending |
 | B-02 | Exact locked wheel-only installation invocation and hash/fail-closed policy | Static specification v1.0.0 fixes the uv 0.10.0 invocation, wheel-only/no-cache policy, lock/hash handling and ARM64 wheel coverage; see `WS_C_B02_LOCKED_WHEEL_INSTALL_STATIC_SPEC_V1.md` | **CLOSED — STATIC SPECIFICATION ONLY**; exact final invocation not executed |
-| B-03 | Final image package cleanup and build-stage separation are not implemented | Specify same-layer cleanup and final-stage exclusion rules | OPEN |
+| B-03 | Final image package cleanup and build-stage separation | Static specification v1.0.0 fixes the exact RT-02 package delta, one-RUN APT transaction/cleanup, temporary trust/source handling and builder/final-stage exclusions; see `WS_C_B03_APT_LAYER_CLEANUP_AND_STAGE_EXCLUSIONS_STATIC_SPEC_V1.md` | **CLOSED — STATIC SPECIFICATION ONLY**; Dockerfile implementation/layer verification pending |
 | B-04 | Build command/Dockerfile remains a non-executable skeleton | Produce and statically review an executable recipe only after A/B blockers are closed | OPEN |
 | B-05 | No exact build-context manifest/receipt schema is implemented | Define schema and deterministic hash coverage | OPEN |
 
@@ -260,6 +260,18 @@ Static lock inspection at Git blob `1b63a253ddbbc5ada48d243705252faf46bc22ab` es
 The uv 0.10.0 ARM64 dependency audit previously executed the core `uv sync --locked --no-install-project --no-build` command successfully on Python 3.13.18. This does not validate the exact final command, `/opt/venv` path, pinned base or multi-stage transfer. Astral documents `--no-build` as equivalent to `--only-binary :all:`; source builds fail when required, while the current project is excluded from installation and the lock contains no local/editable third-party dependencies. `--no-cache` prevents persistent cached wheels from bypassing the wheel-only source policy. Hash verification remains enabled and no hash-bypass setting is permitted.
 
 **Disposition: B-02 CLOSED — STATIC SPECIFICATION COMPLETE.** No installation or package download was performed. B-03, B-04 and B-05 remain OPEN; runtime recipe remains **NOT BUILD-READY**. No B-03 work was started in this update.
+
+### 5.4 B-03 APT layer cleanup and stage exclusions — 2026-12-22
+
+B-03 is specified in `WS_C_B03_APT_LAYER_CLEANUP_AND_STAGE_EXCLUSIONS_STATIC_SPEC_V1.md` v1.0.0 and incorporated into canonical runtime recipe v0.1.5.
+
+**Runtime package set:** the exact ten RT-02 base-aware ARM64 package/version pairs are fixed in the specification and bound to manifest `P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json` (source SHA-256 `6eb8be254dd72b1125a80be41769684054f3a5e1dc79323cccac70bc36320132`; manifest SHA-256 `968bd95d00cde88285f387574d24f83fddf6b9424413160397467e3ca74d1c09`). Expected delta: 10 packages, 1,070,980 bytes from signed metadata, zero upgrades, zero removals and zero not-upgraded packages. The approved CA package is already in the pinned base (RT-03: zero incremental CA actions); it is not part of the install list.
+
+**Same-layer contract:** APT snapshot source configuration, signed `apt-get update`, exact pinned install with `--no-install-recommends`, `apt-get clean`, deletion of `/var/lib/apt/lists/*` and `/var/cache/apt/archives/*`, and removal of temporary source/configuration files must all occur in one final-stage Dockerfile `RUN` instruction. Only the approved signed snapshot suites are allowed; no live mirror, recommendations, upgrades or unpinned packages. Signature validation remains enabled.
+
+**Stage boundary:** `uv`, its installer/checksum material, caches, temporary package/wheel archives, fetch/verification utilities and any future justified build-only tools remain in the builder stage or ephemeral mounts. The final stage receives only runtime OS libraries, the B-01 `/opt/venv`, and separately enumerated application/runtime inputs. Preserve dpkg state, runtime libraries, the system CA bundle and base-managed trust files; remove only transient recipe-specific APT state and exclude build-only materials.
+
+**Disposition: B-03 CLOSED — STATIC SPECIFICATION COMPLETE.** No Dockerfile was created and no image layer was built or inspected. B-04 and B-05 remain OPEN; runtime recipe remains **NOT BUILD-READY**. No package archive or repository index was downloaded, and no package was installed in this task.
 
 ## 6. Explicit non-actions and authorization gates
 
