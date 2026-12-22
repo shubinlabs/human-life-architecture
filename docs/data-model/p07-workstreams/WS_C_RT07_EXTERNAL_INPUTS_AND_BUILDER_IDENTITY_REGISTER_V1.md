@@ -3,7 +3,7 @@
 **Document ID:** P07-RT07-EXTERNAL-INPUTS-BUILDER-IDENTITY  
 **Version:** 1.0.0  
 **Date:** 2026-12-22  
-**Status:** PACKAGE 1 CLOSED — PACKAGE 2 CLOSED (OWNER ACCEPTED) — PACKAGE 3 NOT STARTED  
+**Status:** PACKAGE 1 CLOSED — PACKAGE 2 CLOSED (OWNER ACCEPTED) — PACKAGE 3 REVIEW COMPLETE — NOT READY  
 **Branch:** `docs/p07-rt07-a-b-inputs-procedure-2026-12-22`  
 **Scope:** Documentary/static preparation only. No downloads, package installation, builder bootstrap, parser/frontend invocation, image build, provisioning or runtime operation.
 
@@ -16,7 +16,7 @@ The repository fixes the two Debian key digests/fingerprints and BuildKit secret
 **Current disposition:**
 - Package 1: CLOSED — both official key files passed byte-length, SHA-256 and primary-fingerprint checks.
 - Package 2: CLOSED — actual ARM64 GitHub Actions builder identity captured and explicitly accepted by owner.
-- Package 3: NOT STARTED — Pre-Build Readiness Review remains pending separate owner authorization.
+- Package 3: REVIEW COMPLETE — NOT READY. The static pre-build review is recorded in `WS_C_RT07_PACKAGE_3_PRE_BUILD_READINESS_REVIEW_V1.md`; operational and parser-validation gates remain open.
 - Overall: NOT BUILD-READY / BUILD NOT AUTHORIZED.
 
 The two public signing-key files were retrieved solely for the authorized byte/hash/fingerprint verification. This does not authorize further image/frontend or package downloads, package installation, starting or bootstrapping a builder, Dockerfile parsing, or image building. Revision-007 remains FROZEN / UNCHANGED.
@@ -158,7 +158,7 @@ This selection does not close Package 1, authorize workflow execution, resolve t
 
 ## 7. GitHub Actions ARM64 builder identity capture — evidence (2026-12-22)
 
-**Status: CAPTURED — PENDING OWNER ACCEPTANCE.** The read-only workflow completed successfully:
+**Status: CAPTURED — OWNER ACCEPTED.** The read-only workflow completed successfully:
 
 - Run: https://github.com/shubinlabs/human-life-architecture/actions/runs/50938910229
 - Capture commit: `dde1bc11bf767da5167f798c206fa80d9585b44b`
@@ -174,4 +174,31 @@ This selection does not close Package 1, authorize workflow execution, resolve t
 
 No builder bootstrap, create/switch/remove, daemon lifecycle operation, image pull, package download/install, build, provisioning or runtime test was performed. The endpoint host/path and raw context metadata were not recorded. The capture identifies one ephemeral runner instance; future separately authorized build jobs must recapture and compare identity in-job.
 
-Two initial capture attempts failed closed due to parser assumptions about where BuildKit version appears in Buildx inspection output. The parser was corrected; the final run above passed. The owner explicitly accepted the captured profile for Package 2; Package 2 is CLOSED. Package 1 is CLOSED after both key files passed local byte-length, SHA-256 and primary-fingerprint checks (§2.5). Package 3 remains NOT STARTED. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
+Two initial capture attempts failed closed due to parser assumptions about where BuildKit version appears in Buildx inspection output. The parser was corrected; the final run above passed. The owner explicitly accepted the captured profile for Package 2; Package 2 is CLOSED. Package 1 is CLOSED after both key files passed local byte-length, SHA-256 and primary-fingerprint checks (§2.5). Package 3 review is complete with a NOT READY outcome; see §8. Overall remains NOT BUILD-READY / BUILD NOT AUTHORIZED.
+
+
+## 8. Package 3 — Pre-Build Readiness Review (2026-12-22)
+
+**Review outcome: COMPLETE — NOT READY.** The review is static/read-only and is bound to pre-review HLA HEAD `2b56b38dbdbc4b5fa1d380e17ea3a3e12cc2c508`, PR #86. It does not authorize or perform Dockerfile frontend/parser validation, image or package downloads, installation, build, provisioning, container startup, endpoint/runtime tests, candidate loads or benchmarks.
+
+- B-01 through B-04: PASS at static specification/source level only; no runtime or Dockerfile parser validation is implied.
+- B-05: PARTIAL. Both schemas parse and selected contract invariants pass; static CI generated the exact-commit manifest. The workflow does not validate the generated manifest instance against the complete JSON Schema.
+- Package 1: PASS — key bytes were owner-verified locally against the pinned sizes, SHA-256 values and primary fingerprints. BuildKit secret delivery is not provisioned or demonstrated.
+- Package 2: PASS — the actual GitHub-hosted ARM64 Docker-driver builder profile was captured and owner-accepted. The runner is ephemeral; identity must be recaptured and compared inside any future separately authorized build job. The capture does not fully record all BuildKit configuration/entitlement details listed in the broader identity requirements.
+- Build-context manifest: generated for the exact reviewed commit by static CI. Artifact ZIP SHA-256: `8f546779d5ad71e671ca6fb0a5d107233710aae9f875f2e7eb856a34db041d1e`; artifact ID `17498857242`. The artifact itself was not downloaded or inspected during this review.
+- Dockerfile frontend/parser: NOT VERIFIED. Validation would require obtaining/invoking the pinned frontend, which remains outside the current authorization boundary.
+- Runtime security: image declares non-root UID/GID `10001:10001`; read-only root filesystem, capability drop, no-new-privileges, private network, egress restriction and read-only runtime secret mounts remain deployment/runtime configuration controls requiring a future launch profile and verification.
+
+**Blocking items before any build-readiness claim:**
+1. Establish a secure, ephemeral BuildKit secret-delivery mechanism for both verified Debian keys and prove the preflight without exposing bytes or source paths.
+2. In the actual future build job, recapture and compare the selected runner/builder identity; record relevant BuildKit configuration and entitlements.
+3. Validate the generated context-manifest instance against the complete B-05 schema (or add an equivalent fail-closed structural/semantic verifier).
+4. Obtain separate explicit authorization for Dockerfile frontend/parser validation; do not fetch or invoke it before that authorization.
+5. Keep runtime deployment controls and candidate launch arguments in a separately reviewed launch profile; do not infer them from the shared dependency image.
+
+Exact-head CI on the reviewed commit:
+- RT-02 package manifest run [#50942416235](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416235): SUCCESS.
+- B-04/B-05 static contracts run [#50942416412](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416412): SUCCESS; all static-contract steps completed, including six synthetic APT tests, selected schema sanity checks, static Dockerfile/context checks, register invariants and manifest artifact generation/upload. No Dockerfile parser/build ran.
+- Mermaid validation run [#50942416397](https://github.com/shubinlabs/human-life-architecture/actions/runs/50942416397): SUCCESS; detector passed and renderer/install job was skipped on the exact reviewed HEAD.
+
+**Disposition:** Package 3 review is complete, but the result is **NOT BUILD-READY / BUILD NOT AUTHORIZED**. Package 3 review completion does not authorize any build-related operation. Revision-007 remains **FROZEN / UNCHANGED**.
