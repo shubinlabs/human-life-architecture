@@ -53,7 +53,7 @@ jobs:
                       result["builder_name"] = stripped.split(":", 1)[1].strip()
                   elif not in_nodes and stripped.startswith("Driver:"):
                       result["driver"] = stripped.split(":", 1)[1].strip()
-                  elif not in_nodes and stripped.startswith("BuildKit:"):
+                  elif not in_nodes and (stripped.startswith("BuildKit:") or stripped.startswith("BuildKit version:")):
                       result["buildkit_version"] = stripped.split(":", 1)[1].strip()
                   elif in_nodes:
                       if stripped.startswith("Name:"):
@@ -65,7 +65,7 @@ jobs:
                           node["endpoint_class"] = "reported; value redacted"
                       elif node and stripped.startswith("Status:"):
                           node["status"] = stripped.split(":", 1)[1].strip()
-                      elif node and stripped.startswith("BuildKit:"):
+                      elif node and (stripped.startswith("BuildKit:") or stripped.startswith("BuildKit version:")):
                           node["buildkit_version"] = stripped.split(":", 1)[1].strip()
                       elif node and stripped.startswith("Platforms:"):
                           node["platforms"] = [x.strip() for x in stripped.split(":", 1)[1].split(",") if x.strip()]
