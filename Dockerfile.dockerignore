@@ -1,0 +1,15 @@
+# Dockerfile-specific allow-list. Any new build input must be reviewed and added explicitly.
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!scripts/
+!scripts/p07/
+!scripts/p07/assert_rt02_apt_plan.py
+!docs/
+!docs/data-model/
+!docs/data-model/p07-workstreams/
+!docs/data-model/p07-workstreams/evidence/
+!docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json
+!docs/data-model/p07-workstreams/evidence/P07_RT02_BASE_AWARE_PACKAGE_MANIFEST_V1.json.sha256
+!docs/data-model/p07-workstreams/evidence/WS_C_RT02_BASE_AWARE_LIBPQ5_APT_SIMULATION_V1.json
