@@ -1,8 +1,8 @@
 # WS-C — RT-07A Inputs & RT-07B Build Procedure Evidence Package
 
 **Document ID:** P07-WS-C-RT07-A-B-EVIDENCE  
-**Version:** 0.2.1  
-**Status:** PRE-BUILD DOCUMENTATION PACKAGE — TECHNICAL REVIEW COMPLETED — NOT BUILD-READY  
+**Version:** 0.2.2  
+**Status:** B-01 STATIC SPECIFICATION COMPLETE — B-02 THROUGH B-05 OPEN — NOT BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Evidence consolidation and static specification for the common `linux/arm64/v8` Python runtime used by PG-FTS, OS-AUTH and HYBRID. This package does not authorize or perform image pulls, image-layer downloads, package downloads/installation, image builds, provisioning, container creation/startup, engine startup, endpoint tests, candidate loads or benchmarks.
 
@@ -17,7 +17,7 @@ It does not close RT-07. It does not create a Dockerfile, execute a build, pull 
 
 ## 2. Baseline and authoritative references
 
-The canonical recipe remains `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md` v0.1.1. This package supplements its unresolved build-input/procedure boundary; it does not silently replace or approve the recipe skeleton.
+The canonical recipe is `WS_C_ARM64_RUNTIME_RECIPE_AND_HARDENING_V1.md` v0.1.3. The B-01 static contract is `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md` v1.0.0. This package supplements its unresolved build-input/procedure boundary; it does not silently replace or approve the recipe skeleton.
 
 | Input | Current value | Evidence / disposition |
 |---|---|---|
@@ -192,7 +192,7 @@ This section defines required fields only. No build receipt is claimed to exist.
 |---|---|---|---|
 | A-01 | Exact `uv` ARM64 asset URL/name/SHA-256 absent from accepted RT-04 narrative | Immutable successful RT-04 workflow source and run now provide asset URL/name/platform, archive SHA-256, sidecar URL/SHA-256 and verification sequence | CLOSED — documentary provenance recovered |
 | A-02 | RT-02 machine-readable package list must be bound to the final recipe input file | Deterministic manifest generated from RT-02 source; source and manifest SHA-256 pinned; generator `--check` plus checksum and regeneration CI | CLOSED — MANIFEST BOUND AND HASHED |
-| B-01 | Final environment path and stage-transfer semantics are not specified | Define venv path, runtime PATH/entrypoint and multi-stage copy contract | OPEN |
+| B-01 | Final environment path and stage-transfer semantics | Static contract v1.0.0 fixes `/opt/venv`, same-digest stage transfer, interpreter, runtime PATH and interpreter entrypoint; see `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md` | **CLOSED — STATIC SPECIFICATION ONLY**; implementation/runtime verification pending |
 | B-02 | Binary-only enforcement must be proven for the exact final build invocation | Specify fail-closed flags and verify no source build fallback | OPEN |
 | B-03 | Final image package cleanup and build-stage separation are not implemented | Specify same-layer cleanup and final-stage exclusion rules | OPEN |
 | B-04 | Build command/Dockerfile remains a non-executable skeleton | Produce and statically review an executable recipe only after A/B blockers are closed | OPEN |
@@ -213,6 +213,27 @@ A-02 closes only the identity and deterministic derivation of the OS package inp
 **No B-item is closed by A-02.** This re-audit is documentary/static only; no image, package, container or provisioning operation was performed.
 
 **Readiness decision (technical review 2026-12-22, A-02 closure update):** RT07-A is **CLOSED within its bounded input-consolidation scope**: A-01 is CLOSED from immutable RT-04 workflow evidence; A-02 is CLOSED by the deterministic RT-02 package manifest, source/manifest SHA-256 binding and offline regeneration/hash workflow. RT07-B remains SPECIFIED AT CONTRACT LEVEL / NOT IMPLEMENTED: environment path and stage transfer, exact fail-closed binary-only install invocation, same-layer cleanup/final-stage exclusion, executable Dockerfile and build-context manifest/receipt schema remain unresolved (B-01 through B-05). RT-01 is CLOSED within its accepted bounded scope by the digest-bound 87-record inventory JSON (87 installed records: 74 arm64, 13 all; artifact #17481295994). **Conclusion: the runtime recipe is NOT BUILD-READY.**
+
+### 5.2 B-01 static specification completion — 2026-12-22
+
+The B-01 contract has now been specified in `WS_C_B01_PYTHON_ENVIRONMENT_STATIC_SPEC_V1.md` v1.0.0 and incorporated into the canonical runtime recipe v0.1.3.
+
+| B-01 acceptance item | Static disposition |
+|---|---|
+| Absolute virtual-environment path | `/opt/venv` — defined |
+| Base interpreter | `/usr/local/bin/python3.13`, Python `3.13.18` — defined |
+| Builder/final-stage compatibility | Same exact pinned ARM64 base digest and platform — defined |
+| Stage transfer | `/opt/venv` to identical `/opt/venv`, no relocation/recreation — defined |
+| Runtime interpreter | `/opt/venv/bin/python` — defined |
+| Runtime environment | `VIRTUAL_ENV=/opt/venv`; `PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin` — defined |
+| Entrypoint | Exec-form interpreter entrypoint — defined |
+| Candidate application command | Explicitly delegated to the owning candidate runtime profile; not guessed |
+| Build-only material | Installer, caches, exports and toolchains excluded from final-stage transfer — defined |
+| Runtime permissions | UID/GID `10001:10001` requires read/execute, not venv write access — defined |
+
+**Disposition: B-01 CLOSED — STATIC SPECIFICATION COMPLETE.** This does not claim Dockerfile implementation, copied-environment integrity, or runtime behavior. Those require later static implementation review and, only after separate authorization, runtime verification.
+
+B-02, B-03, B-04 and B-05 remain OPEN. The overall runtime recipe remains **NOT BUILD-READY**. No B-02 work was started in this update; the next task is a separate B-01 completeness review before B-02 begins.
 
 ## 6. Explicit non-actions and authorization gates
 
