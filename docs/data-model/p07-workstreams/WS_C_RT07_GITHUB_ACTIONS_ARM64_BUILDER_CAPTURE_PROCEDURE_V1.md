@@ -123,10 +123,10 @@ The capture workflow itself must not contain a build step, Dockerfile parser/fro
 ## 6. Current status
 
 - GitHub Actions selected by owner.
-- `ubuntu-24.04-arm` proposed as the ARM64 runner label; exact runner instance not yet observed.
-- Capture procedure defined; no capture workflow has been added or run.
-- Docker Engine, Buildx, selected builder and BuildKit versions remain **NOT RECORDED**.
-- Package 2 remains **OPEN**.
+- `ubuntu-24.04-arm` observed as the ARM64 runner label in successful capture run `50938910229`; runner image `ubuntu24-arm64` version `20261213.212.1`. This is evidence for that ephemeral run only.
+- Capture-only workflow added and successfully executed; see §8. The workflow uses no actions, setup steps, package manager, installer, image pull or build.
+- Docker Engine, Buildx, selected builder and BuildKit identity captured; pending owner acceptance (see §8).
+- Package 2 evidence is **CAPTURED — PENDING OWNER ACCEPTANCE**; do not close until the owner reviews the recorded profile.
 - Package 1 remains **OPEN** pending both exact external Debian key files and independent SHA-256/fingerprint checks.
 - Overall remains **NOT BUILD-READY / BUILD NOT AUTHORIZED**.
 - No build, image/frontend pull, package download/installation, provisioning, container startup, endpoint test, candidate load or benchmark is authorized by this document.
@@ -138,3 +138,51 @@ The capture workflow itself must not contain a build step, Dockerfile parser/fro
 - GitHub-hosted runner labels and architecture: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 - Choosing a runner for a job: https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job
 - ARM64 runner image inventory (Docker and Docker Buildx listed among installed tools): https://github.com/actions/partner-runner-images/blob/main/images/arm-ubuntu-24-image.md
+
+
+## 8. Actual read-only capture evidence — 2026-12-22
+
+**Result:** PASS — capture completed on the intended GitHub-hosted ARM64 runner.  
+**Workflow run:** [50938910229](https://github.com/shubinlabs/human-life-architecture/actions/runs/50938910229)  
+**Capture commit:** `dde1bc11bf767da5167f798c206fa80d9585b44b`  
+**Captured record SHA-256:** `c2cbe5c1a8e10e74f76c74e3039aa567c1258c0fe4306b14c4b91c3da339e5a5`  
+**Capture timestamp:** `2026-12-22T00:50:36Z`
+
+### Observed identity
+
+| Field | Captured value |
+|---|---|
+| Runner label | `ubuntu-24.04-arm` |
+| Runner environment | `github-hosted` |
+| Runner architecture | `ARM64` / `aarch64` |
+| OS | Ubuntu 24.04.5 LTS |
+| Runner image | `ubuntu24-arm64`, version `20261213.212.1` |
+| Kernel | `7.0.0-1020-azure` |
+| Docker context | `default` |
+| Endpoint transport | `unix`; host/path intentionally redacted |
+| Docker CLI | `28.0.4`, API `1.48`, Git commit `b8034c0` |
+| Docker Engine | `28.0.4`, API `1.48`, minimum API `1.24`, Git commit `6430e49` |
+| Buildx | `v0.39.1`, commit `334b63fe2bb0f0e89a8fd067704a0d113f57ec25` |
+| Selected builder | `default` |
+| Driver | `docker` |
+| Node | `default`, status `running` at capture |
+| BuildKit | `v0.20.2` |
+| BuildKit image digest | N/A — Docker driver uses Engine-integrated BuildKit |
+| Advertised platforms | `linux/arm64`, `linux/arm/v7`, `linux/arm/v6` |
+| Required target | `linux/arm64/v8`; ARM64 capability advertised as `linux/arm64` |
+
+The record intentionally omits endpoint host/path and raw Docker context metadata. The builder was already selected and available; the capture did not start, bootstrap, create, switch or modify it.
+
+### Execution boundary
+
+- The workflow contains one job and one inline Python standard-library capture step; no checkout/setup/install actions are used.
+- The commands are read-only: runner metadata, `docker context show/inspect --format` (scheme only), `docker version`, `docker buildx version`, `docker buildx ls`, and `docker buildx inspect` without `--bootstrap`.
+- No image pull, Dockerfile parser/frontend validation, package-index/archive download, package installation, provisioning, build, container launch, endpoint test, candidate load or benchmark was run.
+- Two early capture attempts failed closed because the parser initially expected a top-level BuildKit field; the parser was corrected to read the node-level BuildKit version. The final capture passed. These failures did not change the builder or runner.
+- The existing PR static-contract workflow also ran automatically on the PR update; it is separate from this capture and does not constitute a build or runtime test.
+
+### Status and acceptance
+
+Package 2 now has complete read-only identity evidence and is **PENDING OWNER ACCEPTANCE**, not automatically closed. GitHub-hosted runners are ephemeral; the recorded image/tool versions identify this captured instance only. Any future separately authorized build must repeat and compare identity in the same job before build operations.
+
+Package 1 remains OPEN pending the exact two Debian key files and independent hash/fingerprint verification. Package 3 remains NOT STARTED until Packages 1 and 2 are formally closed. Overall remains **NOT BUILD-READY / BUILD NOT AUTHORIZED**. Revision-007 remains FROZEN / UNCHANGED.
