@@ -1,7 +1,7 @@
 # WS-C — Common ARM64 Python Runtime Recipe & Hardening
 
 **Document ID:** P07-WS-C-ARM64-RUNTIME-RECIPE  
-**Version:** 0.1.4  
+**Version:** 0.1.5  
 **Status:** OWNER DECISIONS RECORDED — VARIANT B AND HARDENING BASELINE APPROVED — FINAL IMAGE RECIPE NOT YET BUILD-READY  
 **Date:** 2026-12-22  
 **Scope:** Common adapter runtime for PG-FTS, OS-AUTH and HYBRID; disposable synthetic validation only.
@@ -133,6 +133,18 @@ The command binds the environment to the B-01 path and exact interpreter; `--loc
 Static inspection of the current `uv.lock` (Git blob `1b63a253ddbbc5ada48d243705252faf46bc22ab`; accepted RT-04 file SHA-256 `78d6aba1753e0c98ed73c2b697579ae85571776adbb9ffdc5763f13951e713e4`) found 16 package records: 15 third-party registry dependencies and one virtual project record excluded by the command. All 67 wheel records have SHA-256 values, and every one of the 15 third-party packages has at least one compatible Linux ARM64 / CPython 3.13 wheel. Native ARM64 wheels are present for `charset-normalizer`, `grpcio` and `protobuf`; the remaining packages have compatible universal wheels.
 
 The previous ARM64 audit ran `uv sync --locked --no-install-project --no-build` successfully with uv 0.10.0 and Python 3.13.18. That is command-level evidence only; the exact final invocation above and the pinned-base stage path have not been executed. This contract is not implementation or runtime proof. B-03 through B-05 remain open and the recipe remains **NOT BUILD-READY**.
+
+### 3.3 B-03 — APT same-layer cleanup and stage exclusion contract
+
+B-03 is **CLOSED at the static-specification level**. The authoritative contract is `WS_C_B03_APT_LAYER_CLEANUP_AND_STAGE_EXCLUSIONS_STATIC_SPEC_V1.md` v1.0.0.
+
+The final runtime stage may add only the exact ten-package RT-02 ARM64 delta (with the pinned versions in the B-03 specification), and only if a future base-aware solver plan still matches the immutable RT-02 manifest: 10 packages, zero upgrades, zero removals and zero not-upgraded packages. The approved `ca-certificates=20250419+deb13u1` package is already present in the pinned base and must not be redundantly installed. Recommendations and the conservative empty-status 18/21-package closures are not install lists.
+
+All transient APT work in the final stage MUST be performed in one Dockerfile `RUN` instruction: enable only the two signed Debian snapshot suites at `20261219T084158Z`; validate the approved archive-key fingerprints and SHA-256 values; run `apt-get update`; install the ten exact version-pinned packages with `--no-install-recommends`; run `apt-get clean`; and remove `/var/lib/apt/lists/*`, `/var/cache/apt/archives/*`, and temporary source/configuration files before that layer commits. Signature verification remains enabled; only the historical snapshot's `Valid-Until` freshness check may be disabled.
+
+The builder stage owns `uv`, its installer/checksum material, any specifically justified fetch/verification utility, and all caches, temporary files or build tools. The final stage MUST NOT receive `uv`, installer archives, APT indexes/archives, wheel caches, temporary snapshot source/key material, compilers, linkers, headers, build backends, credentials, build logs or builder home directories. The approved cross-stage environment transfer remains only B-01's `/opt/venv`, plus separately enumerated application/runtime inputs. Preserve `/var/lib/dpkg`, installed runtime libraries, the approved system CA bundle and base-managed trust files.
+
+This is a static behavior contract, not a Dockerfile or image-layer verification. B-04 and B-05 remain open; the recipe remains **NOT BUILD-READY**.
 
 ## 4. CA trust-store comparison — Variant B approved by owner
 
