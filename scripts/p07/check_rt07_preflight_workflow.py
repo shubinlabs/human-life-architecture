@@ -90,9 +90,9 @@ def validate_workflow(workflow_source: str, verifier_source: str) -> None:
 
 def _protected_environment_reference_count(source: str) -> int:
     patterns = (
-        r"(?m)^    environment:\\s*\\n      name:\\s*" + re.escape(ENVIRONMENT_NAME) + r"\\s*$",
-        r"(?m)^    environment:\\s*" + re.escape(ENVIRONMENT_NAME) + r"\\s*$",
-        r"(?m)^    environment:\\s*\\{[^}]*name:\\s*" + re.escape(ENVIRONMENT_NAME),
+        r"(?m)^    environment:\s*\n      name:\s*" + re.escape(ENVIRONMENT_NAME) + r"\s*$",
+        r"(?m)^    environment:\s*" + re.escape(ENVIRONMENT_NAME) + r"\s*$",
+        r"(?m)^    environment:\s*\{[^}]*name:\s*" + re.escape(ENVIRONMENT_NAME),
     )
     return sum(len(re.findall(pattern, source)) for pattern in patterns)
 
