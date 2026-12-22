@@ -1,0 +1,54 @@
+name: P-07 B-04/B-05 static contracts
+
+on:
+  pull_request:
+    paths:
+      - "docs/data-model/p07-workstreams/WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md"
+      - "docs/data-model/p07-workstreams/WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md"
+      - "schemas/p07-wsc-build-context-manifest.schema.json"
+      - "schemas/p07-wsc-build-receipt.schema.json"
+      - ".github/workflows/p07-b04-b05-static.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse and sanity-check B-05 JSON Schemas
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("schemas/p07-wsc-build-context-manifest.schema.json").read_text())
+          receipt = json.loads(Path("schemas/p07-wsc-build-receipt.schema.json").read_text())
+
+          assert manifest["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+          assert manifest["type"] == "object"
+          assert set(manifest["required"]) >= {
+              "schema_version", "repository", "source", "target", "base_image",
+              "recipe", "inputs", "external_inputs", "secret_inputs", "context_policy"
+          }
+          assert manifest["properties"]["schema_version"]["const"] == "1.0.0"
+          assert manifest["properties"]["target"]["properties"]["platform"]["const"] == "linux/arm64/v8"
+          assert manifest["properties"]["context_policy"]["properties"]["contains_secret_bytes"]["const"] is False
+
+          assert receipt["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+          assert receipt["type"] == "object"
+          assert set(receipt["required"]) >= {
+              "schema_version", "outcome", "source", "manifest", "builder", "target",
+              "base_image", "debian", "python", "output", "attestations", "evidence",
+              "started_at", "completed_at"
+          }
+          assert receipt["properties"]["outcome"]["enum"] == ["success", "failure"]
+          assert receipt["properties"]["target"]["properties"]["platform"]["const"] == "linux/arm64/v8"
+          print("B-05 schema JSON parse and contract sanity checks: PASS")
+          PY
+      - name: Verify B-04/B-05 boundary declarations
+        run: |
+          grep -q "STATIC DESIGN REVIEW COMPLETE" docs/data-model/p07-workstreams/WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md
+          grep -q "B-04 is \\*\\*PARTIAL\\*\\*" docs/data-model/p07-workstreams/WS_C_B04_EXECUTABLE_RECIPE_STATIC_SPEC_V1.md
+          grep -q "CLOSED at the contract/policy level" docs/data-model/p07-workstreams/WS_C_B05_BUILD_CONTEXT_AND_RECEIPT_SCHEMA_V1.md
